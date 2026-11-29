@@ -248,7 +248,7 @@
 
   <div class="screen hidden" id="play">
     <div id="play-head">
-      <button id="btn-back" class="ibtn pressable" aria-label="Back to gallery"><svg class="ico"><use href="#s-back"/></svg></button>
+      <button id="btn-back" class="ibtn pressable" aria-label="All pictures"><svg class="ico"><use href="#s-back"/></svg></button>
       <div id="head-mid"><div id="pic-name"></div><div id="pbar"><div id="pbar-fill"></div></div></div>
       <div id="pct">0%</div>
       <button id="peek-btn" class="ibtn pressable" aria-label="Hold to see the finished picture"><svg class="ico"><use href="#s-eye"/></svg></button>
@@ -281,7 +281,7 @@
 <script>
 (function () {
   'use strict';
-  var GAME_VERSION = '1.6.0';
+  var GAME_VERSION = '1.7.0';
   var GAME_TITLE = 'Cozy Coloring';
   var NS = 'http://www.w3.org/2000/svg';
   var CP = window.ColoringPics, PICS = CP.ORDER;
@@ -663,8 +663,8 @@
     placeLabels(pic, view);
     view.svg.addEventListener('pointerdown', onArtDown); view.svg.addEventListener('pointerup', onArtUp);
     if (filled.size === pic.rg.length) showDonePanel(false);
-    sendMsg('gameplay_started');
-    analytics('picture_open', { id: pic.id, mode: mode, filled: filled.size, total: pic.rg.length });
+    if (booted) { sendMsg('gameplay_started'); analytics('picture_open', { id: pic.id, mode: mode, filled: filled.size, total: pic.rg.length }); }
+    else openedAtBoot = { id: pic.id, mode: mode, filled: filled.size, total: pic.rg.length };   // reported right after game_ready
   }
   function setMode(m) {
     if (!cur || cur.mode === m) return;
@@ -1146,6 +1146,15 @@
       text.split('').forEach(function (ch) { if (ch === ' ') { el.appendChild(document.createTextNode(' ')); return; } var sp = document.createElement('span'); sp.textContent = ch; sp.className = 'l' + (k % 8 + 1); k++; el.appendChild(sp); });
     });
   }
+  // which picture to open on launch: the one you were coloring most recently, else the first unfinished one in order
+  var booted = false, openedAtBoot = null;
+  function startPic() {
+    var best = null;
+    PICS.forEach(function (pic) { var n = fillCount(pic); if (n > 0 && !isDone(pic) && !isLocked(pic) && (!best || lastOf(pic.id) > lastOf(best.id))) best = pic; });
+    if (best) return best;
+    for (var k = 0; k < PICS.length; k++) if (!isDone(PICS[k]) && !isLocked(PICS[k])) return PICS[k];
+    return null;   // everything finished: the gallery is the start
+  }
   function boot() {
     paintWordmarks();
     var init = B ? B.initialize().then(function () { bridgeReady = true; }).catch(function () { bridgeReady = false; }) : Promise.resolve();
@@ -1170,11 +1179,13 @@
       setReason('user', !!store.settings.muted);
       renderMute();
       layout();
-      renderHome();
+      renderHome();   // the gallery is built behind the picture: one tap on Back away
       if (COVER) setupCover();
-      if (hash.indexOf('sample') >= 0 && CP.SAMPLES && CP.SAMPLES.length) openPic(CP.SAMPLES[0]);   // preview of a new picture style
+      else { var sp = startPic(); if (sp) openPic(sp); }   // straight into a picture: a color is picked and its pieces blink, so the first tap paints
       $('loading').classList.add('hidden');
       sendMsg('game_ready');
+      booted = true;
+      if (openedAtBoot) { sendMsg('gameplay_started'); analytics('picture_open', openedAtBoot); openedAtBoot = null; }
       fetchAudio();
       if (DEBUG) installDebug();
     });
