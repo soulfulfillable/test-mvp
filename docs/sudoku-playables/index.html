@@ -259,7 +259,7 @@
 <div id="app">
   <div id="hud">
     <div id="hud-top">
-      <button id="back-btn" class="ibtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="back-btn" class="ibtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div id="mode-label"><span id="mode-main">Level 1</span><small id="mode-sub">9×9 · Easy</small></div>
       <div id="timer">0:00</div>
       <button id="pause-btn" class="ibtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -343,9 +343,11 @@
   <h2><svg viewBox="0 0 24 24" fill="none" stroke="#3b6fd6" stroke-width="2.6" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg><span>Paused</span></h2>
   <div class="btns">
     <button id="resume-btn" class="btn-main"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg>Resume</button>
+    <button id="menu-daily-btn" class="btn-ghost">Today's puzzle</button>
+    <button id="menu-levels-btn" class="btn-ghost">All levels</button>
     <button id="pause-mute-btn" class="btn-ghost">Sound: on</button>
     <button id="pause-bgm-btn" class="btn-ghost">Music: Ukulele</button>
-    <button id="quit-btn" class="btn-ghost">Quit to title</button>
+    <button id="quit-btn" class="btn-ghost">Title screen</button>
   </div>
   <div class="pause-keys" id="pause-keys"></div>
 </div>
@@ -354,7 +356,7 @@
 (function () {
   'use strict';
 
-  var GAME_VERSION = '1.2.1';
+  var GAME_VERSION = '1.3.0';
   var GAME_TITLE = 'Kitty Sudoku';
   var S = window.SudokuCore;
   var MAX_LEVEL = S.MAX_LEVEL, MAX_SMALL = S.MAX_SMALL;
@@ -530,7 +532,7 @@
   var mistakes = 0, MAX_MISTAKES = 3, filledRight = 0;
   var runStart = 0, accumBase = 0, pausedAt = 0, pausedTotal = 0;
   var practice = false, lastTotal = 0, won = false, overAt = 0;
-  var userPaused = false, adOpen = false, resumeGuardUntil = 0;
+  var userPaused = false, adOpen = false, resumeGuardUntil = 0, waitFirstTouch = false;
   var continueUsed = false, hintUsed = false, firstEntryDone = false;
   var rewardPending = null, rewardEarned = null, rewardT = null, adSeenClosed = false, adSeq = 0, adFailStreak = 0;
   var isDesktop = false, isWeb = true;
@@ -632,9 +634,10 @@
 
   // ---------- moves ----------
   function pushUndo(entry) { undoStack.push(entry); if (undoStack.length > 200) undoStack.shift(); }
+  function firstTouch() { if (!waitFirstTouch) return; waitFirstTouch = false; runStart = performance.now(); pausedTotal = 0; pausedAt = 0; }
   function select(i) {
     if (state !== STATE_PLAY || frozen()) return;
-    unlockAudio();
+    unlockAudio(); firstTouch();
     sel = i;
     updateHighlights();
   }
@@ -723,7 +726,7 @@
 
   // ---------- timer ----------
   function elapsedNow() {
-    if (state !== STATE_PLAY) return accumBase;
+    if (state !== STATE_PLAY || waitFirstTouch) return accumBase;
     var now = userPaused || frozen() ? (pausedAt || performance.now()) : performance.now();
     return accumBase + (now - runStart - pausedTotal) / 1000;
   }
@@ -794,7 +797,7 @@
     boardEl.classList.remove('won');
     updateHighlights(); updatePad();
   }
-  function startLevel(n) {
+  function startLevel(n, quiet) {
     level = Math.min(MAX_LEVEL, Math.max(1, n));
     mode = 'level';
     loadPuzzle(S.genLevel(level));
@@ -803,8 +806,8 @@
     $('mode-sub').textContent = N + '×' + N + ' · ' + diffName(difficulty);
     $('timer').className = '';
     accumBase = 0;
-    sendMsg('level_started', { level: String(level) });
-    analytics('level_start', { level: level, size: N, difficulty: difficulty });
+    if (!quiet) sendMsg('level_started', { level: String(level) });
+    analytics('level_start', { level: level, size: N, difficulty: difficulty, auto: quiet ? 1 : 0 });
   }
   function startSmall(i) {
     small = Math.min(MAX_SMALL, Math.max(1, i));
@@ -838,7 +841,7 @@
     $('title-panel').classList.add('hidden'); $('levels-panel').classList.add('hidden');
     boardEl.classList.remove('enter'); void boardEl.offsetWidth; boardEl.classList.add('enter');
     continueUsed = false; hintUsed = false; rewardPending = null; rewardEarned = null;
-    userPaused = false; pausedTotal = 0; pausedAt = 0; practice = false; firstEntryDone = false;
+    waitFirstTouch = false; userPaused = false; pausedTotal = 0; pausedAt = 0; practice = false; firstEntryDone = false;
     runStart = performance.now();
     state = STATE_PLAY;
     // the only words of instruction in the game: one line under the first board, gone after the first number
@@ -876,6 +879,11 @@
     sendMsg('level_resumed', { level: levelId() });
   }
   function levelId() { return mode === 'daily' ? puzzleDay : mode === 'small' ? 'small-' + small : String(level); }
+  // leaving a board from the menu: keep today's clock if it was the daily, then drop the pause
+  function leaveRun() {
+    if (mode === 'daily' && state === STATE_PLAY && !practice) { var d = dailyRecord(); d.accum = elapsedNow(); saveStore(['progress']); }
+    userPaused = false; hidePanels();
+  }
   function quitToTitle() {
     if (mode === 'daily' && state === STATE_PLAY && !practice) { var d = dailyRecord(); d.accum = elapsedNow(); saveStore(['progress']); }
     userPaused = false; hidePanels();
@@ -1219,6 +1227,8 @@
   $('pause-btn').addEventListener('click', function () { unlockAudio(); if (state === STATE_PLAY) pauseGame(false); });
   $('resume-btn').addEventListener('click', function () { unlockAudio(); resumeGame(); });
   $('quit-btn').addEventListener('click', function () { quitToTitle(); });
+  $('menu-daily-btn').addEventListener('click', function () { unlockAudio(); if (state === STATE_PLAY && mode === 'daily') { resumeGame(); return; } leaveRun(); startDaily(); });
+  $('menu-levels-btn').addEventListener('click', function () { unlockAudio(); leaveRun(); showLevels(); });
   $('mute-btn').addEventListener('click', toggleMute);
   $('title-mute-btn').addEventListener('click', toggleMute);
   $('pause-mute-btn').addEventListener('click', toggleMute);
@@ -1289,13 +1299,17 @@
       setReason('user', !!store.settings.muted);
       renderMute(); renderBgm();
       if (readHashChallenge()) absorbChallenge();
-      // a first board behind the title so the layout is measured before the first tap
-      loadPuzzle(S.genLevel(Math.min(MAX_LEVEL, store.progress.cleared + 1)));
-      updateHud(); layout();
       fillTitle();
-      if (COVER) setupCover();
+      if (COVER) { loadPuzzle(S.genLevel(Math.min(MAX_LEVEL, store.progress.cleared + 1))); updateHud(); layout(); setupCover(); }
+      else {
+        // player data 11-08..29: 70% left from the title screen without pressing Play → open straight into the next unsolved board
+        startLevel(Math.min(MAX_LEVEL, store.progress.cleared + 1), true);
+        waitFirstTouch = true;
+        renderTimer();
+      }
       $('loading').classList.add('hidden');
       sendMsg('game_ready');
+      if (!COVER) sendMsg('level_started', { level: String(level) });
       fetchAudio();
       if (DEBUG) installDebug();
     });
@@ -1320,7 +1334,7 @@
       get frozen() { return frozen(); }, get userPaused() { return userPaused; }, get hintUsed() { return hintUsed; }, get continueUsed() { return continueUsed; }, get rewardEarned() { return rewardEarned; },
       get isDesktop() { return isDesktop; }, get isWeb() { return isWeb; }, get puzzleDay() { return puzzleDay; }, get practice() { return practice; }, get elapsed() { return elapsedNow(); }, get difficulty() { return difficulty; },
       get challenge() { return { time: chTime, name: chName, day: chDay, today: chIsToday() }; }, clashes: clashes, get counts() { return counts(); }, get shareText() { return shareText(); },
-      get small() { return small; }, startSmall: startSmall,
+      get small() { return small; }, startSmall: startSmall, get waitFirstTouch() { return waitFirstTouch; },
       select: select, enter: enter, erase: erase, undo: undo, toggleNotes: toggleNotes, startLevel: startLevel, startDaily: startDaily, showLevels: showLevels, quitToTitle: quitToTitle, pauseGame: pauseGame, resumeGame: resumeGame,
       requestHint: requestHint, requestContinue: requestContinue, onRewardedState: onRewardedState, adStateChanged: adStateChanged, gameOver: gameOver,
       saveStore: saveStore, layout: layout, core: S,

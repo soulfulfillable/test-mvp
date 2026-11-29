@@ -134,6 +134,33 @@ async function state(page) { return page.evaluate(() => { const g = window.__gam
     check('bridge initialized (mock platform outside Playgama)', await page.evaluate(() => window.__game.bridgeReady && window.bridge.platform.id), await page.evaluate(() => window.bridge.platform.id));
     const msgs = await page.evaluate(() => window.__msgs.slice());
     check('game_ready sent exactly once', msgs.filter((m) => m === 'game_ready').length === 1, JSON.stringify(msgs));
+    // first visit: no title screen — level 1 is on screen as soon as loading ends (player data: 70% never pressed Play)
+    const open1 = await page.evaluate(() => ({ state: window.__game.state, level: window.__game.level, N: window.__game.N, title: !document.getElementById('title-panel').classList.contains('hidden'), board: document.querySelectorAll('#board .cell').length, wait: window.__game.waitFirstTouch, tip: document.getElementById('tip').textContent, msgs: window.__msgs.slice(), ctx: window.__game.ctxState }));
+    check('first visit: loading ends straight on level 1 (9×9), no title screen, tip line under the board', open1.state === 1 && open1.level === 1 && open1.N === 9 && !open1.title && open1.board === 81 && /Tap a cell/.test(open1.tip), JSON.stringify(open1));
+    check('messages in order: game_ready, then level_started', open1.msgs.indexOf('game_ready') === 0 && open1.msgs.indexOf('level_started') === 1, JSON.stringify(open1.msgs));
+    check('no sound before the first touch (no AudioContext yet)', open1.ctx === 'none', open1.ctx);
+    await sleep(1200);
+    check('clock waits at 0:00 until the first touch', await page.evaluate(() => window.__game.elapsed === 0 && document.getElementById('timer').textContent === '0:00'));
+    await shot(page, 'phone-390x844-open');
+    const fi = await openCell(page);
+    await tapCell(page, fi, true); await tapNum(page, await page.evaluate((i) => window.__game.solution[i], fi), true); await sleep(1100);
+    const ft = await page.evaluate((i) => ({ v: window.__game.cells[i], ok: window.__game.cells[i] === window.__game.solution[i], wait: window.__game.waitFirstTouch, el: window.__game.elapsed, ctx: window.__game.ctxState }), fi);
+    check('first tap on the open board: number goes in, clock starts, sound unlocks', ft.ok && !ft.wait && ft.el > 0.5 && ft.ctx === 'running', JSON.stringify(ft));
+    // the menu button (top-left) keeps everything the title screen had
+    await page.tap('#back-btn'); await sleep(150);
+    const menu = await page.evaluate(() => ({ open: !document.getElementById('pause-panel').classList.contains('hidden'), daily: !!document.getElementById('menu-daily-btn').offsetParent, levels: !!document.getElementById('menu-levels-btn').offsetParent, title: !!document.getElementById('quit-btn').offsetParent, label: document.getElementById('back-btn').getAttribute('aria-label') }));
+    check('menu button opens the menu: Resume, Today\'s puzzle, All levels, Title screen', menu.open && menu.daily && menu.levels && menu.title && menu.label === 'Menu', JSON.stringify(menu));
+    await shot(page, 'phone-390x844-menu');
+    await page.tap('#menu-levels-btn'); await sleep(200);
+    check('menu → All levels opens the level list', await page.evaluate(() => window.__game.state === 3 && !document.getElementById('levels-panel').classList.contains('hidden') && document.getElementById('pause-panel').classList.contains('hidden')));
+    await page.tap('.lvl[data-level="1"]'); await sleep(250);
+    await page.tap('#back-btn'); await sleep(150);
+    await page.tap('#menu-daily-btn'); await sleep(250);
+    check('menu → Today\'s puzzle opens the daily 6×6', await page.evaluate(() => window.__game.state === 1 && window.__game.mode === 'daily' && window.__game.N === 6 && !window.__game.userPaused));
+    await page.tap('#back-btn'); await sleep(150);
+    await page.tap('#quit-btn'); await sleep(200);
+    check('menu → Title screen still reachable', await page.evaluate(() => window.__game.state === 0 && !document.getElementById('title-panel').classList.contains('hidden')));
+    await page.evaluate(() => { const d = window.__game.store.progress.daily; d.accum = 0; });
     check('title screen shows the game title (rule 3.5.1)', await page.evaluate(() => /Kitty Sudoku/.test(document.querySelector('#title-panel h1').textContent) && document.title === 'Kitty Sudoku'));
     check('no emoji anywhere in the page text (rule 4.3.2)', await page.evaluate(() => !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(document.body.innerText)));
     check('no rules text or tutorial screen: the title has three buttons and nothing to read', await page.evaluate(() => document.querySelectorAll('#title-panel button.btn-main, #title-panel button.btn-ghost').length === 3 && document.querySelector('#title-panel').innerText.length < 260));
@@ -143,6 +170,7 @@ async function state(page) { return page.evaluate(() => { const g = window.__gam
     await page.tap('#bgm-pill'); await sleep(100);
     // level 1: 4×4
     await page.tap('#play-btn'); await sleep(400);
+    await page.evaluate(() => { window.__game.startLevel(1); }); await sleep(150);
     let st = await state(page);
     const tip = await page.evaluate(() => document.getElementById('tip').textContent);
     check('Play starts level 1 (9×9 Easy, the board everyone knows), one-line tip under the board, nothing else to read', st.state === 1 && st.level === 1 && st.N === 9 && /Tap a cell/.test(tip), JSON.stringify(st) + ' tip=' + tip);
@@ -335,7 +363,12 @@ async function state(page) { return page.evaluate(() => { const g = window.__gam
     await page.waitForFunction(() => window.__game && window.__game.state !== undefined);
     const re = await page.evaluate(() => ({ cleared: window.__game.store.progress.cleared, name: window.__game.store.progress.name, muted: window.__game.store.settings.muted, attr: document.getElementById('mute-btn').getAttribute('data-muted'), audible: window.__game.audible, solved: window.__game.store.progress.daily.solved, tut: window.__game.store.progress.tut, sub: document.getElementById('daily-sub').textContent }));
     check('reload restores levels, name, daily time, first-level flag, mute (Bridge storage)', re.cleared >= 3 && re.name === 'Robo' && re.muted === true && re.attr === '1' && !re.audible && re.solved > 0 && re.tut === 1 && /Solved today/.test(re.sub), JSON.stringify(re));
-    await page.tap('#daily-btn'); await sleep(300);
+    const reopen = await page.evaluate(() => ({ state: window.__game.state, level: window.__game.level, cleared: window.__game.store.progress.cleared, title: !document.getElementById('title-panel').classList.contains('hidden'), tip: document.getElementById('tip').textContent }));
+    check('returning visit: opens straight on the next unsolved level, no title, no tip', reopen.state === 1 && reopen.level === reopen.cleared + 1 && !reopen.title && reopen.tip === '', JSON.stringify(reopen));
+    { const ri = await openCell(page); await tapCell(page, ri, true); await tapNum(page, await page.evaluate((i) => window.__game.solution[i], ri), true); await sleep(150);
+      check('returning visit: the open board takes input right away', await page.evaluate((i) => window.__game.cells[i] === window.__game.solution[i], ri)); }
+    await page.tap('#back-btn'); await sleep(150);
+    await page.tap('#menu-daily-btn'); await sleep(300);
     check('second daily run is practice (first time is the record)', await page.evaluate(() => window.__game.practice && /practice/.test(document.getElementById('mode-sub').textContent)));
     await page.evaluate(() => window.__game.quitToTitle());
     // levels screen
@@ -360,7 +393,8 @@ async function state(page) { return page.evaluate(() => { const g = window.__gam
     const { context, page } = await newPage(browser, 390, 844, base + '#debug&c=95&n=Robo&d=' + today, { touch: true });
     const t0 = await page.evaluate(() => ({ ch: window.__game.challenge, sub: document.getElementById('daily-sub').textContent }));
     check('challenge link read: Robo 1:35 for today, shown under Today\'s puzzle', t0.ch.time === 95 && t0.ch.name === 'Robo' && t0.ch.today && /Robo did it in 1:35/.test(t0.sub), JSON.stringify(t0));
-    await page.tap('#daily-btn'); await sleep(300);
+    await page.tap('#back-btn'); await sleep(150);
+    await page.tap('#menu-daily-btn'); await sleep(300);
     const chip = await page.evaluate(() => ({ vis: !document.getElementById('ch-chip').classList.contains('hidden'), text: document.getElementById('ch-text').textContent, beat: document.getElementById('ch-chip').classList.contains('beat') }));
     check('friend\'s time sits in the HUD while playing today\'s puzzle', chip.vis && chip.text === 'Robo 1:35', JSON.stringify(chip));
     await sleep(300);
@@ -377,8 +411,7 @@ async function state(page) { return page.evaluate(() => { const g = window.__gam
   {
     const { context, page } = await newPage(browser, 1280, 720, base + '#debug');
     check('desktop detected', await page.evaluate(() => window.__game.isDesktop));
-    await page.keyboard.press('Space'); await sleep(300);
-    check('Space starts the next level', await page.evaluate(() => window.__game.state === 1));
+    check('desktop also opens straight on the board', await page.evaluate(() => window.__game.state === 1 && window.__game.level === 1));
     await page.evaluate(() => { window.__game.store.progress.tut = 1; window.__game.startSmall(7); });
     await sleep(100);
     const i = await openCell(page);

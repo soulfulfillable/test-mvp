@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-10T03:52:25.040Z",
+  "startedAt": "2026-11-29T01:08:39.993Z",
   "consoleErrors": [],
   "pageErrors": [],
   "externalRequests": [],
@@ -7,7 +7,7 @@
     {
       "name": "levels 1..300: unique solution, difficulty matches the label (node, same code as the game)",
       "ok": true,
-      "detail": "1701ms {\"9-easy\":{\"easy\":100},\"9-medium\":{\"medium\":100},\"9-hard\":{\"hard\":41,\"medium\":59}}"
+      "detail": "1717ms {\"9-easy\":{\"easy\":100},\"9-medium\":{\"medium\":100},\"9-hard\":{\"hard\":41,\"medium\":59}}"
     },
     {
       "name": "level ladder is 9×9 only: easy 1–100, medium 101–200, hard 201–300",
@@ -42,7 +42,52 @@
     {
       "name": "game_ready sent exactly once",
       "ok": true,
-      "detail": "[\"game_ready\"]"
+      "detail": "[\"game_ready\",\"level_started\"]"
+    },
+    {
+      "name": "first visit: loading ends straight on level 1 (9×9), no title screen, tip line under the board",
+      "ok": true,
+      "detail": "{\"state\":1,\"level\":1,\"N\":9,\"title\":false,\"board\":81,\"wait\":true,\"tip\":\"Tap a cell, then tap a number.\",\"msgs\":[\"game_ready\",\"level_started\"],\"ctx\":\"none\"}"
+    },
+    {
+      "name": "messages in order: game_ready, then level_started",
+      "ok": true,
+      "detail": "[\"game_ready\",\"level_started\"]"
+    },
+    {
+      "name": "no sound before the first touch (no AudioContext yet)",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "clock waits at 0:00 until the first touch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first tap on the open board: number goes in, clock starts, sound unlocks",
+      "ok": true,
+      "detail": "{\"v\":7,\"ok\":true,\"wait\":false,\"el\":1.2099000000000086,\"ctx\":\"running\"}"
+    },
+    {
+      "name": "menu button opens the menu: Resume, Today's puzzle, All levels, Title screen",
+      "ok": true,
+      "detail": "{\"open\":true,\"daily\":true,\"levels\":true,\"title\":true,\"label\":\"Menu\"}"
+    },
+    {
+      "name": "menu → All levels opens the level list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "menu → Today's puzzle opens the daily 6×6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "menu → Title screen still reachable",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "title screen shows the game title (rule 3.5.1)",
@@ -82,7 +127,7 @@
     {
       "name": "sound files decoded (effects + music)",
       "ok": true,
-      "detail": "clear,mark,cat,win,wrong,heart,lose,start,mute-on,mute-off,hint,bgm_ragtime,bgm_ukulele"
+      "detail": "mark,clear,cat,win,wrong,lose,heart,start,hint,mute-on,mute-off,bgm_ukulele,bgm_ragtime"
     },
     {
       "name": "music looping",
@@ -312,17 +357,17 @@
     {
       "name": "daily solved by taps: time recorded, rank list and \"Challenge a friend\" shown (web build)",
       "ok": true,
-      "detail": "{\"state\":2,\"won\":true,\"solved\":1.7881999999999534,\"ranks\":1,\"day\":\"20261110\",\"rankVis\":true,\"share\":true,\"label\":\"Challenge a friend\"}"
+      "detail": "{\"state\":2,\"won\":true,\"solved\":1.7918000000000174,\"ranks\":1,\"day\":\"20261129\",\"rankVis\":true,\"share\":true,\"label\":\"Challenge a friend\"}"
     },
     {
       "name": "share text carries a challenge link with the time, name and day",
       "ok": true,
-      "detail": "Kitty Sudoku Nov 10: I solved today’s 6×6 in 0:02 with no mistakes. Same puzzle for everyone today. Can you beat my time? https://soulfulfil"
+      "detail": "Kitty Sudoku Nov 29: I solved today’s 6×6 in 0:02 with no mistakes. Same puzzle for everyone today. Can you beat my time? https://soulfulfil"
     },
     {
       "name": "Challenge a friend copies or shares the text",
       "ok": true,
-      "detail": "Kitty Sudoku Nov 10: I solved today’s 6×6 in 0:02 with no mi"
+      "detail": "Kitty Sudoku Nov 29: I solved today’s 6×6 in 0:02 with no mi"
     },
     {
       "name": "Title button leaves the results panel",
@@ -337,7 +382,17 @@
     {
       "name": "reload restores levels, name, daily time, first-level flag, mute (Bridge storage)",
       "ok": true,
-      "detail": "{\"cleared\":3,\"name\":\"Robo\",\"muted\":true,\"attr\":\"1\",\"audible\":false,\"solved\":1.7881999999999534,\"tut\":1,\"sub\":\"Solved today in 0:02 · practice runs\"}"
+      "detail": "{\"cleared\":3,\"name\":\"Robo\",\"muted\":true,\"attr\":\"1\",\"audible\":false,\"solved\":1.7918000000000174,\"tut\":1,\"sub\":\"Solved today in 0:02 · practice runs\"}"
+    },
+    {
+      "name": "returning visit: opens straight on the next unsolved level, no title, no tip",
+      "ok": true,
+      "detail": "{\"state\":1,\"level\":4,\"cleared\":3,\"title\":false,\"tip\":\"\"}"
+    },
+    {
+      "name": "returning visit: the open board takes input right away",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "second daily run is practice (first time is the record)",
@@ -367,7 +422,7 @@
     {
       "name": "challenge link read: Robo 1:35 for today, shown under Today's puzzle",
       "ok": true,
-      "detail": "{\"ch\":{\"time\":95,\"name\":\"Robo\",\"day\":\"20261110\",\"today\":true},\"sub\":\"Robo did it in 1:35 today. Beat it!\"}"
+      "detail": "{\"ch\":{\"time\":95,\"name\":\"Robo\",\"day\":\"20261129\",\"today\":true},\"sub\":\"Robo did it in 1:35 today. Beat it!\"}"
     },
     {
       "name": "friend's time sits in the HUD while playing today's puzzle",
@@ -390,7 +445,7 @@
       "detail": ""
     },
     {
-      "name": "Space starts the next level",
+      "name": "desktop also opens straight on the board",
       "ok": true,
       "detail": ""
     },
@@ -435,9 +490,9 @@
       "detail": ""
     },
     {
-      "name": "layout phone-360x640 (portrait): board 326px, cells 36px, pad keys 33×54, no overlap, on screen, fills ≥ 55% of the short side",
+      "name": "layout phone-360x640 (portrait): board 340px, cells 37px, pad keys 33×54, no overlap, on screen, fills ≥ 55% of the short side",
       "ok": true,
-      "detail": "{\"fill\":\"0.91\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
+      "detail": "{\"fill\":\"0.94\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
       "name": "results panel fits at phone-360x640",
@@ -455,9 +510,9 @@
       "detail": "{\"fill\":\"0.95\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
-      "name": "layout land-844x390 (landscape): board 359px, cells 39px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
+      "name": "layout land-844x390 (landscape): board 374px, cells 41px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
       "ok": true,
-      "detail": "{\"fill\":\"0.92\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
+      "detail": "{\"fill\":\"0.96\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
       "name": "results panel fits at land-844x390",
@@ -470,14 +525,14 @@
       "detail": "{\"fits\":true,\"scrolls\":true,\"cell\":64}"
     },
     {
-      "name": "layout land-915x412 (landscape): board 380px, cells 42px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
+      "name": "layout land-915x412 (landscape): board 396px, cells 44px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
       "ok": true,
-      "detail": "{\"fill\":\"0.92\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
+      "detail": "{\"fill\":\"0.96\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
-      "name": "layout tablet-768x1024 (portrait): board 746px, cells 82px, pad keys 79×54, no overlap, on screen, fills ≥ 55% of the short side",
+      "name": "layout tablet-768x1024 (portrait): board 718px, cells 79px, pad keys 79×54, no overlap, on screen, fills ≥ 55% of the short side",
       "ok": true,
-      "detail": "{\"fill\":\"0.97\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
+      "detail": "{\"fill\":\"0.93\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
       "name": "layout tablet-1024x768 (landscape): board 622px, cells 69px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
@@ -485,9 +540,9 @@
       "detail": "{\"fill\":\"0.81\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
-      "name": "layout square-640x640 (portrait): board 404px, cells 44px, pad keys 40×54, no overlap, on screen, fills ≥ 55% of the short side",
+      "name": "layout square-640x640 (portrait): board 388px, cells 43px, pad keys 40×54, no overlap, on screen, fills ≥ 55% of the short side",
       "ok": true,
-      "detail": "{\"fill\":\"0.63\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
+      "detail": "{\"fill\":\"0.61\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
       "name": "results panel fits at square-640x640",
@@ -500,9 +555,9 @@
       "detail": "{\"fits\":true,\"scrolls\":true,\"cell\":81}"
     },
     {
-      "name": "layout iframe-800x450 (landscape): board 422px, cells 46px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
+      "name": "layout iframe-800x450 (landscape): board 407px, cells 45px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
       "ok": true,
-      "detail": "{\"fill\":\"0.94\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
+      "detail": "{\"fill\":\"0.90\",\"hudOverBoard\":false,\"footOverBoard\":false,\"hudOverFoot\":false,\"inside\":true}"
     },
     {
       "name": "layout iframe-1280x720 (landscape): board 676px, cells 75px, pad keys 110×54, no overlap, on screen, fills ≥ 55% of the short side",
@@ -546,6 +601,8 @@
     }
   ],
   "screenshots": [
+    "phone-390x844-open.png",
+    "phone-390x844-menu.png",
     "phone-390x844-title.png",
     "phone-390x844-level1.png",
     "phone-390x844-highlight.png",
@@ -588,7 +645,7 @@
     "tall-9x21-390x910-play.png",
     "wide-21x9-910x390-play.png"
   ],
-  "taps": 549,
-  "passed": 108,
+  "taps": 553,
+  "passed": 119,
   "failed": 0
 }
