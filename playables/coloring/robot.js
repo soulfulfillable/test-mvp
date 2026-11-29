@@ -2,7 +2,7 @@
 // Cozy Coloring (Playgama build) — headless play robot.
 // Serves playables/coloring over local http, plays the game in Chromium at the Playgama size matrix and writes
 // screenshots + a JSON report. Run: node playables/coloring/robot.js [outDir]
-//   checks: pictures module (20 pictures ordered by piece count, every color index valid, 400 dailies deterministic,
+//   checks: launch opens a picture (first visit: the easiest; return: the one in progress), pictures module (20 pictures ordered by piece count, every color index valid, 400 dailies deterministic,
 //           page = node), console errors 0 (a hidden number label is a console error), no external requests,
 //           game_ready once, no emoji, no page scroll, gallery lock order, three pictures colored to 100% by real
 //           taps (number mode, free mode, number mode + rewarded "fill this color"), wrong-number tap colors nothing,
@@ -152,6 +152,18 @@ async function swipe(page, x, y0, y1, steps = 10) {
     check('bridge initialized (mock platform outside Playgama)', await page.evaluate(() => window.__game.bridgeReady && window.bridge.platform.id), await page.evaluate(() => window.bridge.platform.id));
     const msgs = await page.evaluate(() => window.__msgs.slice());
     check('game_ready sent exactly once', msgs.filter((m) => m === 'game_ready').length === 1, JSON.stringify(msgs));
+    {
+      const o = await page.evaluate(() => { const g = window.__game, c = g.cur; return { home: g.home, id: c && c.pic.id, mode: c && c.mode, sel: c ? c.sel : -1, hl: document.querySelectorAll('#art-tf .region.hl').length, msgs: window.__msgs.slice(), vp: g.rect('art-vp') }; });
+      const first0 = Pics.ORDER[0].id, gr = o.msgs.indexOf('game_ready'), gs = o.msgs.indexOf('gameplay_started');
+      check('first visit: right after loading the easiest picture is open (no gallery), a color is picked and its pieces blink', !o.home && o.id === first0 && o.mode === 'num' && o.sel >= 0 && o.hl > 0 && o.vp.w > 200, JSON.stringify({ home: o.home, id: o.id, sel: o.sel, hl: o.hl }));
+      check('game_ready comes before gameplay_started (picture reported once it is on screen)', gr >= 0 && gs > gr, JSON.stringify(o.msgs));
+      await shot(page, 'phone-390x844-first-launch');
+      const target = await page.evaluate(() => { const g = window.__game; return g.cur.pic.rg.findIndex((rg, i) => rg.c === g.cur.sel + 1 && !g.cur.filled.has(i)); });
+      await tapPiece(page, target, true); await sleep(350);
+      check('first tap on a blinking piece paints it', await page.evaluate((i) => window.__game.cur.filled.has(i) && window.__game.cur.filled.size === 1, target), 'piece ' + target);
+      await tapEl(page, '#btn-back', true); await sleep(250);
+      check('Back button opens the gallery (all pictures)', await page.evaluate(() => window.__game.home && !document.getElementById('home').classList.contains('hidden')));
+    }
     check('title on screen matches the publication title (rule 3.5.1)', await page.evaluate(() => /Cozy Coloring/.test(document.querySelector('#home-head h1').textContent) && document.title === 'Cozy Coloring'));
     check('no emoji anywhere in the page text (rule 4.3.2)', await page.evaluate(() => !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(document.body.innerText)));
     check('no browser page scroll (rule 1.6.3)', await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.body.scrollHeight <= innerHeight + 1));
@@ -173,7 +185,7 @@ async function swipe(page, x, y0, y1, steps = 10) {
     await tapEl(page, '#grid .card', true); await sleep(250);
     let st = await state(page);
     const first = Pics.ORDER[0].id;
-    check('first card opens picture 01 (' + first + ') in number mode', !st.home && st.id === first && st.mode === 'num' && st.filled === 0, JSON.stringify(st));
+    check('first card opens picture 01 (' + first + ') in number mode, with the piece from the first tap kept', !st.home && st.id === first && st.mode === 'num' && st.filled === 1, JSON.stringify(st));
     // peek: hold the eye button → finished picture; lift the finger → gone at once; nothing gets colored
     {
       const r = await page.evaluate(() => { const b = document.getElementById('peek-btn').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
@@ -188,7 +200,7 @@ async function swipe(page, x, y0, y1, steps = 10) {
       await sleep(80);
       const pk2 = await page.evaluate(() => ({ gone: !document.getElementById('peek'), filled: window.__game.cur.filled.size, scroll: document.documentElement.scrollTop + document.body.scrollTop }));
       report.taps++;
-      check('hold the eye button (even after the iOS long-press pointercancel): the finished picture shows the whole time; lift: it is gone at once; nothing colored, no page scroll', pk1.on && pk1.op > 0.9 && pk1.colored === pk1.total && pk1.filled === 0 && !pk1.home && pk2.gone && pk2.filled === 0 && pk2.scroll === 0, JSON.stringify([pk1, pk2]));
+      check('hold the eye button (even after the iOS long-press pointercancel): the finished picture shows the whole time; lift: it is gone at once; nothing colored, no page scroll', pk1.on && pk1.op > 0.9 && pk1.colored === pk1.total && pk1.filled === 1 && !pk1.home && pk2.gone && pk2.filled === 1 && pk2.scroll === 0, JSON.stringify([pk1, pk2]));
     }
     check('every number label is placed on a visible point of its piece (no hidden-label console error)', report.consoleErrors.length === 0, report.consoleErrors.join(' | '));
     await shot(page, 'phone-390x844-first-picture');
@@ -350,12 +362,14 @@ async function swipe(page, x, y0, y1, steps = 10) {
     await page.waitForFunction(() => window.__game && window.__game.PICS, null, { timeout: 15000 });
     const re = await page.evaluate((fifth) => { const g = window.__game, p = g.store.progress; return { done: Object.keys(p.done).length, daily: (p.fills[fifth] || []).length, unlocked: Object.keys(p.unlocked), boost: Object.keys(p.boost), muted: g.store.settings.muted, attr: document.getElementById('home-mute').getAttribute('data-muted'), audible: g.audible, doneChips: document.querySelectorAll('#grid .card.done').length, free: Object.keys(p.free) }; }, fifth);
     check('reload restores 3 finished pictures, 5 colored pieces of picture 05, the ad unlock, the used boost and mute (Bridge storage)', re.done === 3 && re.daily === 5 && re.unlocked.length === 1 && re.boost.length === 1 && re.muted && re.attr === '1' && !re.audible && re.doneChips === 3, JSON.stringify(re));
-    await shot(page, 'phone-390x844-gallery-after-reload');
+    const back = await page.evaluate(() => ({ home: window.__game.home, id: window.__game.cur && window.__game.cur.pic.id, filled: window.__game.cur && window.__game.cur.filled.size }));
+    check('returning visit: loading goes straight back into the picture you were coloring (05, 5 pieces in)', !back.home && back.id === fifth && back.filled === 5, JSON.stringify(back));
+    await shot(page, 'phone-390x844-return-launch');
     // Continue row appears for the unfinished picture 05
     check('Continue row shows the unfinished picture', await page.evaluate(() => !document.getElementById('cont-row').classList.contains('hidden') && /Resume/.test(document.querySelector('#cont-row .btn-red').textContent)));
     // Esc does nothing
     await page.keyboard.press('Escape'); await sleep(100);
-    check('Esc does nothing (rule 1.5.2)', await page.evaluate(() => window.__game.home && !document.getElementById('home').classList.contains('hidden')));
+    check('Esc does nothing (rule 1.5.2)', await page.evaluate((id) => !window.__game.home && window.__game.cur.pic.id === id, fifth));
     // interstitial state from the platform: silent while open
     await page.evaluate(() => window.__game.adStateChanged('opened'));
     const adS = await page.evaluate(() => ({ ad: window.__game.reasons.ad, audible: window.__game.audible }));
@@ -371,9 +385,8 @@ async function swipe(page, x, y0, y1, steps = 10) {
   // ── 3. desktop: mouse, wheel zoom, keyboard ──
   {
     const { context, page } = await newPage(browser, 1366, 768, base + '#debug');
-    await tapEl(page, '#grid .card', false); await sleep(250);
     let st = await state(page);
-    check('desktop: click opens picture 01 in landscape layout', !st.home && st.id === Pics.ORDER[0].id && await page.evaluate(() => document.getElementById('play').classList.contains('land')));
+    check('desktop: picture 01 is open at launch, landscape layout', !st.home && st.id === Pics.ORDER[0].id && await page.evaluate(() => document.getElementById('play').classList.contains('land')));
     const vp = await page.evaluate(() => window.__game.rect('art-vp'));
     await page.mouse.move(vp.left + vp.w / 2, vp.top + vp.h / 2);
     await page.mouse.wheel(0, -300); await sleep(100);
@@ -401,6 +414,9 @@ async function swipe(page, x, y0, y1, steps = 10) {
   // ── 4. size matrix: play layout + gallery ──
   for (const [name, w, h] of SIZES) {
     const { context, page } = await newPage(browser, w, h, base + '#debug', { touch: w < 700 });
+    const st0 = await page.evaluate(() => { const g = window.__game, r = g.rect('art-vp'); return { home: g.home, id: g.cur && g.cur.pic.id, inside: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.w > 100 }; });
+    check(`launch ${name}: the first picture is on screen right after loading`, !st0.home && st0.id === Pics.ORDER[0].id && st0.inside, JSON.stringify(st0));
+    await page.evaluate(() => window.__game.goHome()); await sleep(150);
     const lay0 = await page.evaluate(() => { const W = innerWidth, H = innerHeight; const g = window.__game, head = g.rect('home-head'), card = document.querySelector('#grid .card').getBoundingClientRect(), sc = document.getElementById('home-scroll'); return { headInside: head.right <= W + 1 && head.bottom <= H + 1, cardW: Math.round(card.width), scrolls: sc.scrollHeight > sc.clientHeight, scroll: document.documentElement.scrollHeight <= H + 1 }; });
     check(`gallery ${name}: header on screen, cards ≥ 130px (${lay0.cardW}px), list scrolls inside, no page scroll`, lay0.headInside && lay0.cardW >= 130 && lay0.scrolls && lay0.scroll, JSON.stringify(lay0));
     if (name === 'land-844x390' || name === 'square-640x640' || name === 'desk-1920x1080') await shot(page, name + '-gallery');

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-10T09:09:40.540Z",
+  "startedAt": "2026-11-29T01:10:25.237Z",
   "consoleErrors": [],
   "pageErrors": [],
   "externalRequests": [],
@@ -42,7 +42,27 @@
     {
       "name": "game_ready sent exactly once",
       "ok": true,
-      "detail": "[\"game_ready\"]"
+      "detail": "[\"game_ready\",\"gameplay_started\"]"
+    },
+    {
+      "name": "first visit: right after loading the easiest picture is open (no gallery), a color is picked and its pieces blink",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"sel\":0,\"hl\":13}"
+    },
+    {
+      "name": "game_ready comes before gameplay_started (picture reported once it is on screen)",
+      "ok": true,
+      "detail": "[\"game_ready\",\"gameplay_started\"]"
+    },
+    {
+      "name": "first tap on a blinking piece paints it",
+      "ok": true,
+      "detail": "piece 3"
+    },
+    {
+      "name": "Back button opens the gallery (all pictures)",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "title on screen matches the publication title (rule 3.5.1)",
@@ -72,7 +92,7 @@
     {
       "name": "gallery list scrolls with a finger",
       "ok": true,
-      "detail": "620px"
+      "detail": "385px"
     },
     {
       "name": "tapping a locked picture keeps you in the gallery (with a note)",
@@ -80,14 +100,14 @@
       "detail": ""
     },
     {
-      "name": "first card opens picture 01 (ladybug) in number mode",
+      "name": "first card opens picture 01 (ladybug) in number mode, with the piece from the first tap kept",
       "ok": true,
-      "detail": "{\"home\":false,\"id\":\"ladybug\",\"mode\":\"num\",\"filled\":0,\"total\":130,\"sel\":0,\"done\":[],\"panel\":false,\"ads\":[],\"z\":1}"
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"mode\":\"num\",\"filled\":1,\"total\":130,\"sel\":0,\"done\":[],\"panel\":false,\"ads\":[],\"z\":1}"
     },
     {
       "name": "hold the eye button (even after the iOS long-press pointercancel): the finished picture shows the whole time; lift: it is gone at once; nothing colored, no page scroll",
       "ok": true,
-      "detail": "[{\"on\":true,\"op\":1,\"colored\":130,\"total\":130,\"filled\":0,\"home\":false},{\"gone\":true,\"filled\":0,\"scroll\":0}]"
+      "detail": "[{\"on\":true,\"op\":1,\"colored\":130,\"total\":130,\"filled\":1,\"home\":false},{\"gone\":true,\"filled\":1,\"scroll\":0}]"
     },
     {
       "name": "every number label is placed on a visible point of its piece (no hidden-label console error)",
@@ -102,12 +122,12 @@
     {
       "name": "finish burst: pieces pop in a wave, shine sweep, sparkles, glow, palette confetti, big word — panel not yet",
       "ok": true,
-      "detail": "{\"won\":true,\"sparkles\":18,\"confetti\":330,\"cheer\":\"Masterpiece!\",\"glow\":true,\"shine\":true,\"panel\":false}"
+      "detail": "{\"won\":true,\"sparkles\":18,\"confetti\":330,\"cheer\":\"Gorgeous!\",\"glow\":true,\"shine\":true,\"panel\":false}"
     },
     {
-      "name": "picture 01 colored to 100% by 129 real taps (1 under the zoom buttons → debug tap): done panel, confetti, Next picture offered, saved",
+      "name": "picture 01 colored to 100% by 128 real taps (1 under the zoom buttons → debug tap): done panel, confetti, Next picture offered, saved",
       "ok": true,
-      "detail": "{\"confetti\":94,\"panel\":true,\"title\":\"Beautiful!\",\"next\":true,\"pct\":\"100%\",\"saved\":130} in 11658ms misses []"
+      "detail": "{\"confetti\":90,\"panel\":true,\"title\":\"Beautiful!\",\"next\":true,\"pct\":\"100%\",\"saved\":130} in 11505ms misses []"
     },
     {
       "name": "Next picture button counts down (auto-advance armed)",
@@ -250,6 +270,11 @@
       "detail": "{\"done\":3,\"daily\":5,\"unlocked\":[\"cactus\"],\"boost\":[\"kitten\"],\"muted\":true,\"attr\":\"1\",\"audible\":false,\"doneChips\":3,\"free\":[\"sail\"]}"
     },
     {
+      "name": "returning visit: loading goes straight back into the picture you were coloring (05, 5 pieces in)",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"cactus\",\"filled\":5}"
+    },
+    {
       "name": "Continue row shows the unfinished picture",
       "ok": true,
       "detail": ""
@@ -272,10 +297,10 @@
     {
       "name": "audio files decoded or fetched (ogg/mp3 shipped in the archive)",
       "ok": true,
-      "detail": "pick,color-done,dab,finish,swoosh,mute-off,mute-on"
+      "detail": "pick,finish,dab,swoosh,color-done,mute-on,mute-off"
     },
     {
-      "name": "desktop: click opens picture 01 in landscape layout",
+      "name": "desktop: picture 01 is open at launch, landscape layout",
       "ok": true,
       "detail": ""
     },
@@ -305,6 +330,11 @@
       "detail": ""
     },
     {
+      "name": "launch phone-360x640: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery phone-360x640: header on screen, cards ≥ 130px (158px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":158,\"scrolls\":true,\"scroll\":true}"
@@ -320,6 +350,11 @@
       "detail": "panel 155px of 640"
     },
     {
+      "name": "launch phone-390x844: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery phone-390x844: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":173,\"scrolls\":true,\"scroll\":true}"
@@ -330,6 +365,11 @@
       "detail": "{\"fill\":\"0.94\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":10.2}"
     },
     {
+      "name": "launch phone-430x932: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery phone-430x932: header on screen, cards ≥ 130px (193px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":193,\"scrolls\":true,\"scroll\":true}"
@@ -338,6 +378,11 @@
       "name": "layout phone-430x932 (portrait): picture 406×501px, swatch 54px, smallest number 11.3px, no overlap, on screen, fills ≥ 55% of the screen, no page scroll",
       "ok": true,
       "detail": "{\"fill\":\"0.94\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":11.3}"
+    },
+    {
+      "name": "launch land-844x390: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
     },
     {
       "name": "gallery land-844x390: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
@@ -355,6 +400,11 @@
       "detail": "panel 155px of 390"
     },
     {
+      "name": "launch land-915x412: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery land-915x412: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":173,\"scrolls\":true,\"scroll\":true}"
@@ -363,6 +413,11 @@
       "name": "layout land-915x412 (landscape): picture 283×346px, swatch 54px, smallest number 7.9px, no overlap, on screen, fills ≥ 55% of the screen, no page scroll",
       "ok": true,
       "detail": "{\"fill\":\"0.84\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":7.9}"
+    },
+    {
+      "name": "launch tablet-768x1024: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
     },
     {
       "name": "gallery tablet-768x1024: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
@@ -375,6 +430,11 @@
       "detail": "{\"fill\":\"0.88\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":18.8}"
     },
     {
+      "name": "launch tablet-1024x768: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery tablet-1024x768: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":173,\"scrolls\":true,\"scroll\":true}"
@@ -383,6 +443,11 @@
       "name": "layout tablet-1024x768 (landscape): picture 574×702px, swatch 54px, smallest number 15.9px, no overlap, on screen, fills ≥ 55% of the screen, no page scroll",
       "ok": true,
       "detail": "{\"fill\":\"0.91\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":15.9}"
+    },
+    {
+      "name": "launch square-640x640: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
     },
     {
       "name": "gallery square-640x640: header on screen, cards ≥ 130px (195px), list scrolls inside, no page scroll",
@@ -400,6 +465,11 @@
       "detail": "panel 155px of 640"
     },
     {
+      "name": "launch iframe-800x450: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery iframe-800x450: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":173,\"scrolls\":true,\"scroll\":true}"
@@ -408,6 +478,11 @@
       "name": "layout iframe-800x450 (landscape): picture 314×384px, swatch 54px, smallest number 8.7px, no overlap, on screen, fills ≥ 55% of the screen, no page scroll",
       "ok": true,
       "detail": "{\"fill\":\"0.85\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":8.7}"
+    },
+    {
+      "name": "launch iframe-1280x720: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
     },
     {
       "name": "gallery iframe-1280x720: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
@@ -420,6 +495,11 @@
       "detail": "{\"fill\":\"0.91\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":14.9}"
     },
     {
+      "name": "launch desk-1366x768: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery desk-1366x768: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":173,\"scrolls\":true,\"scroll\":true}"
@@ -428,6 +508,11 @@
       "name": "layout desk-1366x768 (landscape): picture 574×702px, swatch 54px, smallest number 15.9px, no overlap, on screen, fills ≥ 55% of the screen, no page scroll",
       "ok": true,
       "detail": "{\"fill\":\"0.91\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":15.9}"
+    },
+    {
+      "name": "launch desk-1920x1080: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
     },
     {
       "name": "gallery desk-1920x1080: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
@@ -440,6 +525,11 @@
       "detail": "{\"fill\":\"0.94\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":23}"
     },
     {
+      "name": "launch tall-9x21-390x910: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
+    },
+    {
       "name": "gallery tall-9x21-390x910: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
       "ok": true,
       "detail": "{\"headInside\":true,\"cardW\":173,\"scrolls\":true,\"scroll\":true}"
@@ -448,6 +538,11 @@
       "name": "layout tall-9x21-390x910 (portrait): picture 366×452px, swatch 54px, smallest number 10.2px, no overlap, on screen, fills ≥ 55% of the screen, no page scroll",
       "ok": true,
       "detail": "{\"fill\":\"0.94\",\"headOverArt\":false,\"footOverArt\":false,\"inside\":true,\"lblPx\":10.2}"
+    },
+    {
+      "name": "launch wide-21x9-910x390: the first picture is on screen right after loading",
+      "ok": true,
+      "detail": "{\"home\":false,\"id\":\"ladybug\",\"inside\":true}"
     },
     {
       "name": "gallery wide-21x9-910x390: header on screen, cards ≥ 130px (173px), list scrolls inside, no page scroll",
@@ -501,6 +596,7 @@
     }
   ],
   "screenshots": [
+    "phone-390x844-first-launch.png",
     "phone-390x844-gallery-first.png",
     "phone-390x844-peek.png",
     "phone-390x844-first-picture.png",
@@ -511,7 +607,7 @@
     "phone-390x844-boost.png",
     "phone-390x844-unlock.png",
     "phone-390x844-zoomed.png",
-    "phone-390x844-gallery-after-reload.png",
+    "phone-390x844-return-launch.png",
     "desk-1366x768-play.png",
     "phone-360x640-play.png",
     "phone-360x640-done.png",
@@ -536,7 +632,7 @@
   ],
   "taps": 437,
   "debugTaps": 3,
-  "finishedAt": "2026-11-10T09:11:21.365Z",
-  "passed": 99,
+  "finishedAt": "2026-11-29T01:12:03.095Z",
+  "passed": 118,
   "failed": 0
 }
