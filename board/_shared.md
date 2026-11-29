@@ -25,6 +25,8 @@ Claude 세션이 그런 단계에 닿으면 사용자에게 캡처를 반복 요
 - **실제 사이트를 이제 세션에서 열 수 있다(2026-11-28)**: Default 환경 허용 목록에 `soulfulfillable.github.io` 추가(사용자 승인). 올린 뒤 `curl https://soulfulfillable.github.io/test-mvp/<경로>?t=<시각>` 로 받아 main 의 파일과 같은지 비교하거나, Playwright 로 실제 주소를 연다(브라우저는 `proxy: { server: HTTPS_PROXY 의 호스트, username, password }` 로 띄운다). "github.io 직접 열기는 확인 못 함"은 더 이상 쓰지 않는다.
 - **스레드(Threads) 공개 글은 글 내용까지 읽을 수 있다(2026-11-28 확인)**: Default 환경 허용 목록에 `www.threads.com` 추가(사용자 승인). 평범한 요청으로 공유 링크를 열면 글쓴이·본문이 페이지 제목/설명에 들어 있다. 사진·영상은 다른 주소(CDN)라 못 본다 → 영상 내용이 필요하면 사용자 캡처나 Codex.
 
+**내부 브라우저는 '이 컴퓨터에서 도는 세션'만 쓴다(2026-11-29 확인)**: 클라우드 세션(0. Head 와 개발 세션들)에서 앱의 Browser 창을 열면 "Browser isn't available in cloud sessions" 라고 뜬다. 클라우드 세션을 컴퓨터로 옮기는 버튼은 문서에 없다. 브라우저가 필요한 일(Playgama 콘솔 숫자 읽기, itch 업로드 등)은 ①Claude 데스크톱 앱에서 **새 세션을 만들 때 입력창 아래 첫 번째 선택 칸(환경)에서 Local 을 고르고 폴더를 고른 뒤** 시작하거나 ②클라우드 세션이 띄운 '이 컴퓨터에서 시작' 카드를 누른다. 내부 브라우저는 로그인 기록이 없는 깨끗한 상태로 시작하므로 그 창 안에서 한 번 로그인해야 한다(창의 ⋮ 메뉴 Keep cookies 로 유지). 윈도우에서 Git 을 요구할 수 있다는 말이 있으나 문서로 확인 못 함. 컴퓨터가 잠들거나 앱을 닫아도 로컬 세션이 계속 도는지는 문서에 없음 — 오래 혼자 도는 일은 클라우드에 둔다. 출처: code.claude.com/docs/en/desktop , code.claude.com/docs/en/claude-code-on-the-web
+
 **지금 열려 있는 Codex 작업**: `board/playables.md`(구글 Playables 관심 신청서), `board/catdoku.md`(Play Console AAB 업로드·스토어 등록·인앱 상품). Playgama "Submit for review" 는 Mole Mash 샌드박스가 나온 뒤.
 
 ## 공용 작업 요청 (기획 파트너 → 다음에 `Release iOS` 를 돌리는 세션이 맡는다)
