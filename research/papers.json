@@ -5044,5 +5044,92 @@
       "chain of thought reasoning traditional chinese medicine"
     ],
     "first_seen": "2026-12-02"
+  },
+  {
+    "id": "doi:10.3389/fphar.2026.1973612",
+    "title": "Traditional Chinese medicine and epigenetics: an ethnopharmacological review of botanical drugs and plant metabolites.",
+    "authors": [
+      "Chen H",
+      "Li Q",
+      "Chen H",
+      "Lin J",
+      "Wang Y."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.3389/fphar.2026.1973612",
+    "abstract": "Epigenetic mechanisms-DNA methylation, histone modifications, non-coding RNA activity, N6-methyladenosine (m6A) RNA modification and ATP-dependent chromatin remodelling-regulate gene expression without altering the underlying DNA sequence, and they respond to environmental and pharmacological stimuli. Traditional Chinese Medicine (TCM) selects multi-botanical-drug preparations according to syndrome patterns (zheng) rather than biomedical disease categories, and epigenetics has been proposed as a framework within which the action of such preparations might be examined. We reviewed the literature as two related but distinct evidence streams: 76 study-level reports covering 59 distinct interventions, comprising 26 multi-botanical-drug formulas, seven extracts of a single botanical drug, one metabolite-botanical drug combination, 41 isolated plant metabolites or metabolite mixtures, and one derived peptide. Because ConPhyMP addresses plant material and its extracts, we applied it only to the 34 botanical-drug preparations, and audited the isolated metabolites separately for provenance and for specificity to the Chinese materia medica. Botanical authentication, drug-to-extract ratios, chromatographic fingerprints and marker-metabolite quantification were available for a minority of the 34 preparations, and no study compared two batches of the same preparation. On a nine-level evidence scale, 59 of 76 reports reached grade 5 (perturbational dependence) and one reached grade 9 (randomised trial); none reached grade 6, at which an epigenetic change is shown to mediate a phenotypic effect. Six of the most frequently studied metabolites-curcumin, resveratrol, epigallocatechin-3-gallate, quercetin, luteolin and kaempferol-are major metabolites of cosmopolitan food plants, which limits how far their effects can be generalised to TCM practice. Epigenetics remains a plausible and testable framework for TCM botanical drugs, and advancing it will depend on ConPhyMP-compliant reporting and on formula-level designs that can compare a preparation with its individual metabolites.",
+    "matched_queries": [
+      "TCM body constitution classification machine learning"
+    ],
+    "first_seen": "2026-12-04"
+  },
+  {
+    "id": "doi:10.3389/fpsyt.2026.1990780",
+    "title": "Predicting concurrent anxiety in perimenopausal women with insomnia: development and internal validation of a clinical and traditional Chinese medicine constitution model.",
+    "authors": [
+      "He H",
+      "Li Y."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.3389/fpsyt.2026.1990780",
+    "abstract": "<h4>Background</h4>Insomnia and anxiety often co-occur during the menopausal transition, but concurrent anxiety is frequently unrecognized at an insomnia consultation. We examined whether traditional Chinese medicine (TCM) body constitution adds information beyond clinical features.<h4>Methods</h4>This was a single-center retrospective cross-sectional study of routinely collected records from 384 perimenopausal women with clinician-documented insomnia (January 2022 to December 2025). The outcome was concurrent anxiety at the index visit, defined by a Generalized Anxiety Disorder 7-item score of 10 or higher. Seven predictors were prespecified, with no data-driven selection: Insomnia Severity Index (ISI), nightly sleep duration, nocturnal hot flashes, late menopausal transition, recent negative life event, Qi-stagnation, and Yin-deficiency constitution. Discrimination, calibration, and net benefit were assessed against a clinical-only model using 1,000 bootstrap resamples for internal validation and uniform shrinkage.<h4>Results</h4>Anxiety was present in 146 women (38.0%). The adjusted odds ratios were 2.35 (95% CI 1.65-3.34) per five-point higher ISI, 3.17 (1.93-5.20) for late menopausal transition, 2.00 (1.22-3.30) for a recent negative life event, and 2.59 (1.36-4.92) for Qi-stagnation constitution. The apparent area under the curve was 0.771 (0.723-0.819) and 0.753 after optimism correction (validation slope 0.914). The gain over the clinical-only model (0.752) was 0.019 (-0.003 to 0.041; <i>P</i> = 0.084), although the constitution terms improved model likelihood (<i>P</i> = 0.007). Grouped calibration was adequate, and the corrected decision curve favored the full model at thresholds of about 0.19 to 0.33. A nomogram was derived.<h4>Conclusion</h4>Clinical features with two constitution indicators gave moderate discrimination for concurrent anxiety. The added value of constitution remains uncertain, and external validation is required before clinical use.",
+    "matched_queries": [
+      "TCM body constitution classification machine learning"
+    ],
+    "first_seen": "2026-12-04"
+  },
+  {
+    "id": "doi:10.3389/fdgth.2026.1964508",
+    "title": "Machine learning-assisted radial pulse wave analysis as a novel diagnostic tool for menstrual disorders: a cross-sectional study.",
+    "authors": [
+      "Chen Y",
+      "Cheng S",
+      "Lin H",
+      "Men S."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.3389/fdgth.2026.1964508",
+    "abstract": "<h4>Background</h4>Menstrual disorders, prevalent among young women, correlate with endocrine abnormalities and cardiovascular risks. Current diagnosis relies on subjective assessment, lacking objective tools. While Traditional Chinese Medicine (TCM) pulse diagnosis reflects systemic status, its subjectivity limits clinical use. We developed an automated method integrating machine learning with radial pulse wave analysis.<h4>Methods</h4>A cross-sectional study involving 246 participants divided into a menstrual disorders group and a normal group. Pulse wave data and TCM constitution information were collected from the two groups. Between-group comparisons were performed using the Mann-Whitney U test, with Benjamini-Hochberg correction for multiple comparisons. All preprocessing, feature selection, and hyperparameter tuning were performed only within the training set using nested cross-validation. Six prespecified models were compared: LR-ElasticNet, LDA-Shrinkage, LR, SVM, DT, and XGBoost. Performance was evaluated using accuracy, recall, specificity, precision, F1 score, and AUC, each with 95% confidence intervals.<h4>Results</h4>Significant differences in pulse wave parameters and constitution types were found between the menstrual disorders group and normal. The menstrual disorders group predominantly showed a Yin deficiency constitution, with increased bilateral w, w/t, h3/h1 and left-side h5, but decreased bilateral h4/h1, left-side h3 and ad (<i>P</i> < 0.05, FDR-adjusted <i>q</i> < 0.05). LDA-Shrinkage was selected as the best model, achieving AUC=0.977 (95% CI 0.919-1.000), accuracy=0.986, F1 = 0.989, precision=0.978, recall=1.000, specificity=0.966, with the most favorable calibration and interpretability among the six models. SHAP analysis identified Rw/t and Lh4/h1 as the most influential candidate features, proposing them as core observational parameters for future research.<h4>Conclusion</h4>Radial pulse wave analysis combined with machine learning showed promising exploratory performance for menstrual disorder screening. The observed TCM constitutional variations provide mechanistic insights into disease heterogeneity, supporting personalized treatment strategies. These findings advance the objective standardization of TCM pulse diagnosis while offering a non-invasive screening tool for clinical practice.",
+    "matched_queries": [
+      "TCM body constitution classification machine learning"
+    ],
+    "first_seen": "2026-12-04"
+  },
+  {
+    "id": "doi:10.1002/cbdv.71978",
+    "title": "Chinese Herbal Medicine in Rheumatoid Arthritis: Pharmacological Mechanisms and Clinical Evidence.",
+    "authors": [
+      "Pathak M",
+      "Dwivedi A."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1002/cbdv.71978",
+    "abstract": "Rheumatoid arthritis (RA) is a chronic autoimmune disease marked by persistent synovial inflammation and joint destruction. Despite disease-modifying antirheumatic drugs, biologics, and Janus kinase (JAK) inhibitors, treatment is limited by side effects, resistance, and cost, prompting interest in Chinese herbal medicine (CHM) as a complementary strategy. This narrative review examines CHM in RA, covering its history, medicinal plants and active compounds, and pharmacological and clinical evidence. In vitro and animal arthritis studies suggest that several plants and constituents can inhibit inflammation, modulate immune activity, reduce oxidative stress, and limit bone loss. Network pharmacology, docking, and omics analyses are hypothesis-generating and do not validate clinical mechanisms; multi-target activity does not by itself establish superior efficacy. Clinical trials and meta-analyses suggest that selected preparations, most consistently Tripterygium wilfordii Hook.f., may reduce disease activity and pain, but the evidence is heterogeneous, often from small, short trials of nonstandardized products. Most other plants discussed are supported predominantly by preclinical evidence, as no dedicated RA randomized trials were identified. T. wilfordii carries gastrointestinal, hepatic, hematological, and reproductive toxicity, and human pharmacokinetic and herb-drug interaction data are scarce. Standardization, quality control, safety assessment and rigorous clinical validation remain unresolved.",
+    "matched_queries": [
+      "adaptive symptom questionnaire traditional chinese medicine"
+    ],
+    "first_seen": "2026-12-04"
+  },
+  {
+    "id": "doi:10.2196/101606",
+    "title": "Traditional Chinese Medicine Knowledge Graph for Hypertension With Emotional Comorbidity: Development and Blinded Question-Answering Evaluation Study.",
+    "authors": [
+      "Su X",
+      "Zhao X",
+      "Yao G",
+      "Wang Y."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.2196/101606",
+    "abstract": "<h4>Background</h4>Traditional Chinese medicine (TCM) literature on hypertension with anxiety, depression, or insomnia contains descriptions of syndrome patterns, treatment principles, formulas, and herbs. A focused knowledge graph can organize these associations and their sources, but its contribution to generated answers requires separate evaluation.<h4>Objective</h4>This study aims to construct a TCM knowledge resource for hypertension with emotional comorbidity, assess a reviewed subset of curated relations, and evaluate the associated question-answering implementation, including the incremental effect of graph retrieval with a fixed generation model.<h4>Methods</h4>Qwen2.5-7B-Instruct generated candidates from the titles, keywords, and abstracts of 419 Chinese-language records, followed by expert curation with textbook and theoretical supplementation. Expert validation was restricted to the 80 relations present in the released graph from an earlier 100-relation review sample. Three clinicians external to construction authored 73 questions, and two additional clinicians blindly rated anonymized responses using a prespecified 4-category rubric. Evaluations included retrieval-only and model-only controls, generation-model comparisons, and 6 retrieval configurations. An additional matched DeepSeek-V4-Pro experiment generated one response per question per condition with and without graph retrieval. Strict correctness was compared using the exact two-sided McNemar test; partial correctness and recorded safety concerns were reported separately.<h4>Results</h4>The resource contained 956 indexed terms, 101 graph nodes, and 312 relations with recorded source attribution. Experts confirmed 79/80 reviewed relations present in the released graph (98.8%, 95% CI 93.3%-99.8%); 274/312 final relations were absent from the extraction output. In the matched experiment, strict accuracy was 50/73 (68%, 95% CI 57%-78%) with graph retrieval and 57/73 (78%, 95% CI 67%-86%) without it. Three discordant pairs favored graph assistance and 10 favored model-only generation (<i>P</i>=.09). Partially correct responses numbered 22/73 (30%) and 15/73 (21%), respectively. Both conditions had 72/73 (99%) correct-or-partially-correct responses; the same question had a recorded potential safety concern in both conditions. In the separate generation-model rating round with graph retrieval, strict accuracy was 9/73 (12%) for Qwen and 26/73 (36%) for DeepSeek.<h4>Conclusions</h4>The curated graph provides structured, inspectable domain knowledge with source attribution; expert confirmation applies to the reviewed subset of released relations. The matched experiment did not demonstrate improved strict answer accuracy from graph retrieval and did not establish equivalence. The resource and evaluations provide a basis for targeted development; benefits for literature navigation and clinical use require direct validation.",
+    "matched_queries": [
+      "large language model traditional chinese medicine diagnosis dialogue"
+    ],
+    "first_seen": "2026-12-04"
   }
 ]
