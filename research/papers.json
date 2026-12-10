@@ -5131,5 +5131,41 @@
       "large language model traditional chinese medicine diagnosis dialogue"
     ],
     "first_seen": "2026-12-04"
+  },
+  {
+    "id": "doi:10.1016/j.jare.2026.03.050",
+    "title": "AI-driven multi-scale target analysis of traditional Chinese medicine: From the pharmacological effects of single compounds to the synergistic mechanisms of formulae.",
+    "authors": [
+      "Hong L",
+      "Teng M",
+      "He M",
+      "Zhao J",
+      "Li S."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1016/j.jare.2026.03.050",
+    "abstract": "<h4>Background</h4>Traditional Chinese Medicine (TCM) presents a unique therapeutic paradigm characterized by multi-compound, multi-target interventions, yet this complexity impedes mechanistic understanding and standardization. While artificial intelligence (AI) has been applied to isolated aspects of TCM research, a critical gap remains in integrating these applications across the inherent hierarchical structure of TCM-from the pharmacological effects of single compounds (SC) to the synergistic mechanisms of complex Chinese medicinal materials (CMM) and Chinese medicine formulae (CMF).<h4>Aim of review</h4>This review aims to introduce a novel, AI-driven framework that unifies the multi-scale target analysis continuum of TCM through a systematic, cross-scale data flow, positioning AI as the central catalyst for a holistic understanding across SC, CMM, and CMF levels.<h4>Key scientific concepts of review</h4>The proposed framework demonstrates how molecular targets predicted at the SC level serve as foundational inputs to decipher multi-SC synergistic networks within CMM. These modular networks are subsequently integrated to unravel the complex multi-target synergistic mechanisms of CMF, thereby paving the way for intelligent CMF recommendation (CMFR) and precise quantitative dosage prediction. Furthermore, the review critically addresses fundamental challenges such as the \"semantic gap\" between abstract TCM theories and molecular data, strongly advocating for a \"computation-experiment\" closed loop to validate in silico predictions. Finally, we propose transformative future directions, including the development of TCM-specific large language models (LLMs), to decode TCM's pharmacological logic and chart a definitive path towards its scientific validation and global integration.",
+    "matched_queries": [
+      "traditional chinese medicine syndrome differentiation decision tree"
+    ],
+    "first_seen": "2026-12-10"
+  },
+  {
+    "id": "doi:10.1097/md.0000000000051733",
+    "title": "Association between traditional Chinese medicine constitution types and polycystic ovary syndrome: A systematic review and meta-analysis.",
+    "authors": [
+      "Shi N",
+      "Ma H",
+      "Liu H."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1097/md.0000000000051733",
+    "abstract": "<h4>Background</h4>To analyze the distribution patterns of traditional Chinese medicine (TCM) constitutional types in patients with polycystic ovary syndrome (PCOS) and to identify the high-risk types.<h4>Methods</h4>A systematic literature search of domestic and international databases was conducted, and a total of 64 studies were included. Meta-analysis was employed to synthesize the data.<h4>Results</h4>The top 3 most common TCM constitutions among patients with PCOS were Phlegm-Dampness (25%), Qi-Deficiency (20%), and Damp-Heat (18%). Phlegm-Dampness (OR = 2.64), Blood-Stasis (OR = 2.16), Qi-Stagnation (OR = 1.99), Special-Innate (OR = 1.86), Damp-Heat (OR = 1.93), and Yin-Deficiency (OR = 1.67) constitutions were identified as risk factors for PCOS, while the Balanced constitution was a protective factor (OR = 0.38). The analysis of syndrome-constitution associations revealed that Phlegm-Dampness syndrome was closely related to the Phlegm-Dampness constitution (79% of Phlegm-Dampness syndrome were of the Phlegm-Dampness constitution; 26% of individuals with the Phlegm-Dampness constitution presented with Phlegm-Dampness syndrome). Kidney-Deficiency syndrome was significantly associated with Qi-Deficiency and Yin-Deficiency constitutions. A strong mutual correlation was observed between Liver-Depression syndrome and Qi-Stagnation constitution. The closest relationship was found between Blood-Stasis syndrome and Blood-Stasis constitution.<h4>Conclusion</h4>In terms of prevalence, the Phlegm-Dampness, Qi-Deficiency, and Damp-Heat constitutions are the most common among patients with PCOS. However, regarding risk association, the Phlegm-Dampness constitution is most strongly associated with higher odds of PCOS within the TCM framework, followed by Blood-Stasis and Qi-Stagnation constitutions, while the Balanced constitution is associated with lower odds and may serve as a protective factor, though these associations require prospective validation. These findings provide preliminary epidemiological evidence for constitution-based risk stratification within the TCM paradigm and offer valuable clues for future research on constitution-disease associations and potential targeted interventions.",
+    "matched_queries": [
+      "TCM clinical decision support syndrome differentiation"
+    ],
+    "first_seen": "2026-12-10"
   }
 ]
