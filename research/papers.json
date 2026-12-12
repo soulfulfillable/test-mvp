@@ -5167,5 +5167,68 @@
       "TCM clinical decision support syndrome differentiation"
     ],
     "first_seen": "2026-12-10"
+  },
+  {
+    "id": "doi:10.3389/fmed.2026.1966457",
+    "title": "A federated and multimodal AI framework for TCM emergency care: architecture, challenges, and future directions.",
+    "authors": [
+      "Li H",
+      "Guo L",
+      "Wang S",
+      "Wang X",
+      "Zeng R",
+      "He F",
+      "Liu S",
+      "Li H",
+      "Mo Y",
+      "Xi X",
+      "Li J",
+      "Zeng R."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.3389/fmed.2026.1966457",
+    "abstract": "<h4>Background</h4>Traditional Chinese Medicine (TCM) emergency care faces persistent challenges of diagnostic subjectivity and fragmented data infrastructure, while existing AI applications in this domain remain confined to isolated, single-task pilots that fail to reconcile data privacy, algorithmic interpretability, and cross-institutional collaboration.<h4>Objective</h4>This study aims to design a next-generation AI-driven framework that integrates multimodal TCM and biomedical data through a federated, edge-cloud architecture, ensuring data privacy, interpretability, and seamless interoperability within global digital health systems.<h4>Methods</h4>We conducted a comprehensive review of state-of-the-art AI technologies and synthesized a novel architectural framework. The methodology focused on reconciling data privacy with model utility by evaluating the convergence of 5G-enabled edge-cloud collaboration and federated learning, alongside multimodal data fusion and explainable AI techniques, while mapping regulatory heterogeneity across jurisdictions to establish a compliant pathway for cross-border Real-World Evidence generation in TCM emergency settings.<h4>Results</h4>The proposed framework integrates five interconnected layers, encompassing multimodal data acquisition, edge computing, cloud-native processing, federated multi-center training, and clinical decision support. It overcomes the data island effect through privacy-preserving decentralized training, enhances model interpretability through explainable AI integration across multiple layers, and positions itself as a systemic infrastructure distinct from existing single-institution systems.<h4>Conclusion</h4>The future of emergency medicine lies in a human-centric, digital twin-enabled ecosystem. This paper proposes a paradigm shift from fragmented algorithms to a systemic infrastructure that not only revitalizes TCM in acute care but also offers a blueprint for integrating indigenous medicine into global digital health, ensuring equity, transparency, and rapid response in public health emergencies.",
+    "matched_queries": [
+      "tongue image constitution reasoning language model"
+    ],
+    "first_seen": "2026-12-12"
+  },
+  {
+    "id": "epmc:PMC/PMC13859558",
+    "title": "Identification of Core Constituents from Chinese Medicines for DKD as Potential PTGS2 Inhibitors by Data Mining, Network Pharmacology, Graph–Fingerprint Hybrid Learning and In Vitro Validation",
+    "authors": [
+      "Chen M",
+      "Wang S",
+      "Huang R",
+      "Yang Z."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://europepmc.org/article/PMC/PMC13859558",
+    "abstract": "",
+    "matched_queries": [
+      "traditional chinese medicine knowledge graph syndrome differentiation"
+    ],
+    "first_seen": "2026-12-12"
+  },
+  {
+    "id": "epmc:PMC/PMC13859227",
+    "title": "Chinese Herbal Medicine Pretreatment for Improving Pregnancy Outcomes in Women with Diminished Ovarian Reserve Undergoing In Vitro Fertilization: A Systematic Review and Meta-Analysis of Randomized Controlled Trials",
+    "authors": [
+      "Wei J",
+      "Jia B",
+      "Hao Q",
+      "Li J",
+      "Han M."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://europepmc.org/article/PMC/PMC13859227",
+    "abstract": "",
+    "matched_queries": [
+      "TCM clinical decision support syndrome differentiation"
+    ],
+    "first_seen": "2026-12-12"
   }
 ]
