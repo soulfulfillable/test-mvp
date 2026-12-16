@@ -5230,5 +5230,24 @@
       "TCM clinical decision support syndrome differentiation"
     ],
     "first_seen": "2026-12-12"
+  },
+  {
+    "id": "doi:10.3390/ijms272310929",
+    "title": "Health-Promoting Properties of &lt;i&gt;Ophiocordyceps sinensis&lt;/i&gt;: From In Vitro Studies to Clinical Evidence.",
+    "authors": [
+      "Dziedzic A",
+      "Lis M",
+      "Kubiak JZ",
+      "Nowak P",
+      "Saluk J."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.3390/ijms272310929",
+    "abstract": "<i>Ophiocordyceps sinensis (Cordyceps sinensis</i>) is a widely used medicinal fungus in Traditional Chinese Medicine and is increasingly studied for its pharmacological properties. This review synthesizes current evidence on the molecular mechanisms and biological effects of <i>O. sinensis</i>, incorporating findings from in vitro, in vivo, and human studies. Current in vitro evidence indicates that <i>O. sinensis</i> exhibits neuroprotective, antioxidant, anti-inflammatory, immunomodulatory, and metabolic effects, potentially mediated by multiple intracellular signaling pathways. Animal studies also suggest effects on mitochondrial function, angiogenesis, and cell survival. Despite these findings, translation into clinical practice remains challenging. Limited human studies have reported potential benefits for physical performance, cellular immunity, respiratory symptoms, and renal function; however, these results are often inconsistent or limited by small sample sizes, methodological variability, and a lack of standardization in fungal preparations. Additionally, differences between wild-harvested samples, cultivated mycelium, and fermented products further complicate cross-study comparisons. The available clinical evidence does not sufficiently confirm the therapeutic efficacy of <i>O. sinensis</i>. Well-designed, randomized, placebo-controlled studies employing preparations with defined chemical composition are necessary to clarify the clinical significance, safety profile, and therapeutic potential of <i>O. sinensis</i> in diverse physiological and pathological contexts.",
+    "matched_queries": [
+      "adaptive symptom questionnaire traditional chinese medicine"
+    ],
+    "first_seen": "2026-12-16"
   }
 ]
