@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitty Sudoku — 스레드에 올릴 글</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#f6f3ee; --ink:#1f1d1a; --sub:#6b655c; --card:#fff; --line:#e4ded4; --accent:#2f7d5b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171614; --ink:#f1eee8; --sub:#a59e93; --card:#22201d; --line:#35322d; --accent:#58b58c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 56px; }
+  h1 { font-size:24px; line-height:1.25; margin:8px 0 6px; }
+  .lead { color:var(--sub); margin:0 0 18px; }
+  ol.steps { margin:0 0 22px; padding-left:22px; }
+  ol.steps li { margin:4px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0; }
+  h2 { font-size:17px; margin:0 0 2px; display:flex; align-items:center; gap:8px; }
+  h2 .n { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; flex:none; }
+  .why { color:var(--sub); font-size:14px; margin:0 0 10px; }
+  pre { white-space:pre-wrap; word-break:break-word; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); border-radius:10px; padding:12px; margin:0 0 12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { appearance:none; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:11px 14px; font:600 15px/1 inherit; text-decoration:none; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; }
+  .btn.main { background:var(--accent); border-color:var(--accent); color:#fff; flex:1; justify-content:center; }
+  .imgs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .imgs img { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:10px; border:1px solid var(--line); display:block; }
+  h3 { font-size:16px; margin:28px 0 8px; }
+  .note { color:var(--sub); font-size:14px; }
+  a { color:var(--accent); }
+  .links a { display:inline-block; margin:0 12px 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kitty Sudoku<br>스레드에 올릴 글 5개</h1>
+  <p class="lead">글마다 버튼 하나로 올릴 수 있게 해 뒀습니다. 색칠 게임 글은 <a href="coloring-posts.html">여기</a>에 있습니다.</p>
+  <ol class="steps">
+    <li>아래에서 글을 하나 고르고 <b>Threads에 올리기</b>를 누릅니다. 글이 채워진 채로 스레드가 열립니다.</li>
+    <li>맨 아래 그림 중 한 장을 길게 눌러 저장해서 글에 붙입니다. 그림이 있는 글이 훨씬 잘 보입니다.</li>
+    <li>올립니다. 색칠 글과 같은 날에는 시간을 띄워서 올리는 게 좋습니다.</li>
+  </ol>
+  <p class="note">게임 주소는 꼭 <b>playgama.ai</b> 로 된 이 주소여야 숫자에 잡힙니다. 글 안에 이미 들어 있습니다.</p>
+
+  <section class="card">
+    <h2><span class="n">1</span>부탁하는 글 (제일 먼저 추천)</h2>
+    <p class="why">솔직하게 몇 명이 더 필요하다고 말하는 글입니다. 남은 사람 수를 아시면 &#x27;a few&#x27;를 그 숫자로 바꿔 올리세요.</p>
+    <pre id="p1">I need a few more people to try my little sudoku before it can go to review.
+
+It opens straight into an easy 9x9. No sign-up, no download. A minute is enough.
+
+Would you place a few numbers for me?
+https://playgama.ai/play/latyisv2uxomkx</pre>
+    <div class="row">
+      <a class="btn main" href="https://www.threads.com/intent/post?text=I%20need%20a%20few%20more%20people%20to%20try%20my%20little%20sudoku%20before%20it%20can%20go%20to%20review.%0A%0AIt%20opens%20straight%20into%20an%20easy%209x9.%20No%20sign-up%2C%20no%20download.%20A%20minute%20is%20enough.%0A%0AWould%20you%20place%20a%20few%20numbers%20for%20me%3F%0Ahttps%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx" target="_blank" rel="noopener">Threads에 올리기</a>
+      <button class="btn" data-copy="p1">글 복사</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="n">2</span>5분짜리 스도쿠</h2>
+    <p class="why">게임을 그대로 소개하는 글입니다.</p>
+    <pre id="p2">Got five minutes?
+
+An easy 9x9 sudoku that opens the moment you tap the link. Notes, hints, undo, and a small orange cat to keep you company.
+
+Free in your browser:
+https://playgama.ai/play/latyisv2uxomkx
+
+#sudoku</pre>
+    <div class="row">
+      <a class="btn main" href="https://www.threads.com/intent/post?text=Got%20five%20minutes%3F%0A%0AAn%20easy%209x9%20sudoku%20that%20opens%20the%20moment%20you%20tap%20the%20link.%20Notes%2C%20hints%2C%20undo%2C%20and%20a%20small%20orange%20cat%20to%20keep%20you%20company.%0A%0AFree%20in%20your%20browser%3A%0Ahttps%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx%0A%0A%23sudoku" target="_blank" rel="noopener">Threads에 올리기</a>
+      <button class="btn" data-copy="p2">글 복사</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="n">3</span>오늘의 퍼즐</h2>
+    <p class="why">친구와 겨루게 하는 글입니다. 답글이 달리기 쉽습니다.</p>
+    <pre id="p3">Today&#x27;s sudoku is the same for everyone.
+
+Solve it, then send the link to a friend and see who&#x27;s faster.
+
+https://playgama.ai/play/latyisv2uxomkx
+
+#sudoku</pre>
+    <div class="row">
+      <a class="btn main" href="https://www.threads.com/intent/post?text=Today%27s%20sudoku%20is%20the%20same%20for%20everyone.%0A%0ASolve%20it%2C%20then%20send%20the%20link%20to%20a%20friend%20and%20see%20who%27s%20faster.%0A%0Ahttps%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx%0A%0A%23sudoku" target="_blank" rel="noopener">Threads에 올리기</a>
+      <button class="btn" data-copy="p3">글 복사</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="n">4</span>만든 이야기</h2>
+    <p class="why">어떻게 만들었는지 말하는 글입니다. 만드는 사람들이 반응합니다.</p>
+    <pre id="p4">My first cat puzzle confused everyone, so I went back to plain sudoku and tried to make it as clean as I could.
+
+Big numbers. A mistake only counts when you can actually see the clash. I built it with AI and kept sending it back until it felt right.
+
+Tell me what still feels off:
+https://playgama.ai/play/latyisv2uxomkx</pre>
+    <div class="row">
+      <a class="btn main" href="https://www.threads.com/intent/post?text=My%20first%20cat%20puzzle%20confused%20everyone%2C%20so%20I%20went%20back%20to%20plain%20sudoku%20and%20tried%20to%20make%20it%20as%20clean%20as%20I%20could.%0A%0ABig%20numbers.%20A%20mistake%20only%20counts%20when%20you%20can%20actually%20see%20the%20clash.%20I%20built%20it%20with%20AI%20and%20kept%20sending%20it%20back%20until%20it%20felt%20right.%0A%0ATell%20me%20what%20still%20feels%20off%3A%0Ahttps%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx" target="_blank" rel="noopener">Threads에 올리기</a>
+      <button class="btn" data-copy="p4">글 복사</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="n">5</span>질문으로 시작하기</h2>
+    <p class="why">답글이 달리기 쉬운 글입니다.</p>
+    <pre id="p5">Do you pencil in notes, or go straight for the answer?
+
+I made a sudoku that lets you do both, with small 4x4 and 6x6 boards for when you only have a minute.
+
+https://playgama.ai/play/latyisv2uxomkx
+
+#sudoku</pre>
+    <div class="row">
+      <a class="btn main" href="https://www.threads.com/intent/post?text=Do%20you%20pencil%20in%20notes%2C%20or%20go%20straight%20for%20the%20answer%3F%0A%0AI%20made%20a%20sudoku%20that%20lets%20you%20do%20both%2C%20with%20small%204x4%20and%206x6%20boards%20for%20when%20you%20only%20have%20a%20minute.%0A%0Ahttps%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx%0A%0A%23sudoku" target="_blank" rel="noopener">Threads에 올리기</a>
+      <button class="btn" data-copy="p5">글 복사</button>
+    </div>
+  </section>
+  <h3>아는 분들께 보낼 말 (카카오톡·문자)</h3>
+  <section class="card">
+    <p class="why">아는 분들께 직접 보내는 게 가장 확실합니다.</p>
+    <pre id="pk">제가 만든 스도쿠 게임이에요. 몇 분만 더 해 보면 정식 심사에 올라갈 수 있어요. 설치나 가입 없이 링크만 누르면 바로 판이 열립니다. 한 번 눌러서 숫자 몇 개만 놓아 주세요.
+https://playgama.ai/play/latyisv2uxomkx</pre>
+    <div class="row"><button class="btn main" data-copy="pk">글 복사</button></div>
+  </section>
+
+  <h3>붙일 그림 (길게 눌러 저장)</h3>
+  <div class="imgs"><a href="sudoku-posts/level1.png" download><img src="sudoku-posts/level1.png" alt="게임 화면" loading="lazy"></a><a href="sudoku-posts/level1-solved.png" download><img src="sudoku-posts/level1-solved.png" alt="게임 화면" loading="lazy"></a><a href="sudoku-posts/6x6.png" download><img src="sudoku-posts/6x6.png" alt="게임 화면" loading="lazy"></a><a href="sudoku-posts/notes.png" download><img src="sudoku-posts/notes.png" alt="게임 화면" loading="lazy"></a><a href="sudoku-posts/daily.png" download><img src="sudoku-posts/daily.png" alt="게임 화면" loading="lazy"></a></div>
+
+  <h3>다른 곳에도 올리기</h3>
+  <p class="links">
+    <a href="https://x.com/intent/post?text=Got%20five%20minutes%3F%0A%0AAn%20easy%209x9%20sudoku%20that%20opens%20the%20moment%20you%20tap%20the%20link.%20Notes%2C%20hints%2C%20undo%2C%20and%20a%20small%20orange%20cat%20to%20keep%20you%20company.%0A%0AFree%20in%20your%20browser%3A%0Ahttps%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx%0A%0A%23sudoku" target="_blank" rel="noopener">X에 올리기</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fplaygama.ai%2Fplay%2Flatyisv2uxomkx" target="_blank" rel="noopener">Facebook에 올리기</a>
+    <a href="https://playgama.ai/play/latyisv2uxomkx" target="_blank" rel="noopener">게임 열어 보기</a>
+  </p>
+  <p class="note">Treasurefield Studio</p>
+</main>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById(b.dataset.copy).textContent;
+      var done = function () { var o = b.textContent; b.textContent = '복사됨'; setTimeout(function () { b.textContent = o; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); }); }
+      else { fallback(t); done(); }
+    });
+  });
+  function fallback(t) { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+</script>
+</body>
+</html>
