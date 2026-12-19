@@ -253,7 +253,7 @@ function skidQuad(w, x, y, z, rx, rz, alpha) { const L = skLast[w]; skLast[w] = 
   skGeo.attributes.position.needsUpdate = skGeo.attributes.color.needsUpdate = true; }
 
 // ---------------------------------------------------------------- the run: legs between gas stations, traffic, fuel
-const TUNE = { legLen: 2100, legGrow: 250, tank: 46, canEvery: 330, canFuel: 0.36, rowGap: 96, rowGapMin: 54, pair: 0.22, trafficV: 18.5, cruise: 31, crashClosing: 7 };
+const TUNE = { legLen: 2100, legGrow: 250, tank: 62, canEvery: 330, canFuel: 0.4, rowGap: 96, rowGapMin: 54, pair: 0.22, trafficV: 18.5, cruise: 31, crashClosing: 7 };
 const run = { state: 'boot', leg: 1, s0: 0, s1: 1e9, fuel: 1, passed: 0, close: 0, scrapes: 0, boost: 0, t: 0, wide: false, card: '', dist0: 0, cans: 0 };
 const cars = [], cans = [], trafficSrc = [];
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 1, 32, 32, 31); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -314,7 +314,7 @@ function placeStation(s1) {
 }
 function startLeg(n, fresh) {
   for (const c of cars) scene.remove(c.g); cars.length = 0; cans.length = 0;
-  run.leg = n; run.s0 = car.s; run.s1 = car.s + TUNE.legLen + (n - 1) * TUNE.legGrow; run.fuel = 1; run.passed = run.close = run.scrapes = run.cans = 0; run.boost = 0; run.t = 0; run.dist0 = car.dist; run.state = 'drive'; run.card = '';
+  run.leg = n; run.s0 = car.s; run.s1 = car.s + TUNE.legLen + (n - 1) * TUNE.legGrow; run.fuel = 1; run.passed = run.close = run.scrapes = run.cans = 0; run.boost = 0; run.t = 0; run.dist0 = car.dist; run.state = 'drive'; run.card = ''; run.warned = false;
   if (fresh) { car.d = car.target = 0; car.dv = 0; car.v = 16; car.slip = 0; car.spinA = car.spinV = 0; run.wide = false; }
   if (FREE) { run.s1 = 1e9; return; }
   if (!trafficSrc.length) { placeStation(run.s1); blockAt = -1; return; }
@@ -347,15 +347,16 @@ function trafficStep(dt) {
     if (run.state !== 'drive') continue;
     const ds = car.s - c.s, dd = car.d - c.d;
     if (!c.passed && ds > 1.2) { c.passed = true; run.passed++; if (Math.abs(dd) < 3.05 && !c.touched) closePass(); }
-    if (Math.abs(ds) < 4.5 && Math.abs(dd) < 1.95 && T > c.cool && !run.wide) hit(c, ds, dd); }
+    if (Math.abs(ds) < 4.5 && Math.abs(dd) < 1.95 && !run.wide) { if (T > c.cool) hit(c, ds, dd);
+      else if (run.state === 'drive') { const side = dd >= 0 ? 1 : -1; car.d = c.d + side * 1.97; if (car.dv * side < 0) car.dv = 0; } } }      // still leaning on it: metal does not pass through metal
   let used = 0;
   for (const k of cans) { const near = !k.taken && k.s > car.s - 20 && k.s < car.s + 520; if (!near) continue; if (used >= canPool.length) canPool.push(canMesh()); const m = canPool[used++];
     roadAt(k.s, A); m.holder.position.set(A.x + A.rx * k.d, A.y + 0.55 + Math.sin(T * 3 + k.s) * 0.12, A.z + A.rz * k.d); m.holder.visible = true; m.spin.rotation.y = T * 2.2 + k.s;
-    if (run.state === 'drive' && Math.abs(car.s - k.s) < 2.8 && Math.abs(car.d - k.d) < 1.9) { k.taken = true; run.cans++; run.fuel = Math.min(1, run.fuel + TUNE.canFuel); audio.shot('pickup', 0.7, 1); buzz(15); pop('Fuel'); } }
+    if (run.state === 'drive' && Math.abs(car.s - k.s) < 2.8 && Math.abs(car.d - k.d) < 1.9) { k.taken = true; run.cans++; run.fuel = Math.min(1, run.fuel + TUNE.canFuel); if (run.fuel > 0.3) run.warned = false; audio.shot('pickup', 0.7, 1); buzz(15); pop('Fuel'); } }
   for (let i = used; i < canPool.length; i++) canPool[i].holder.visible = false;
 }
 // result card
-function showCard(kind) { run.state = 'card'; run.card = kind; msg('gameplay_stopped');
+function showCard(kind) { run.state = 'card'; run.card = kind; msg('gameplay_stopped'); $('hint').classList.add('off');
   $('card-kicker').textContent = 'Leg ' + run.leg; $('card-title').textContent = kind === 'arrive' ? 'Tank filled' : kind === 'crash' ? 'Wrecked' : 'Out of gas';
   $('st-dist').textContent = ((car.dist - run.dist0) / 1609.34).toFixed(1) + ' mi'; $('st-pass').textContent = run.passed; $('st-close').textContent = run.close;
   $('card-go').textContent = kind === 'arrive' ? 'Keep driving' : 'Try again'; $('card').classList.remove('off');
@@ -388,7 +389,8 @@ addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (k === 'a
 addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') input.keys &= ~1; else if (k === 'arrowright' || k === 'd') input.keys &= ~2; });
 // keep the document parked in the middle of its scroll buffer (see index.html)
 { const SE = document.scrollingElement || document.documentElement; let t = null; const pin = () => { const max = SE.scrollHeight - SE.clientHeight; if (max > 0) SE.scrollTop = Math.min(120, Math.max(1, max - 1)); };
-  document.addEventListener('touchstart', pin, { passive: true }); addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(pin, 250); }, { passive: true }); addEventListener('resize', pin); window.__pin = pin; }
+  const live = () => { if (!splash) pin(); };      // not while the platform splash is up: it is position:absolute and would slide off
+  document.addEventListener('touchstart', live, { passive: true }); addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(live, 250); }, { passive: true }); addEventListener('resize', live); window.__pin = pin; }
 
 // ---------------------------------------------------------------- sound: baked files only (tools/make-audio.py), looped and re-pitched
 const audio = { ctx: null, on: false, muted: false, loops: {}, shots: {}, master: null,
@@ -430,7 +432,7 @@ function step(dt) {
   const aLong = (car.v - vPrev) / dt;
   car.s += car.v * dt; car.dist += car.v * dt;
   // --- the leg: fuel runs down; the station ends it
-  if (driving) { if (!FREE) run.fuel -= dt / TUNE.tank; if (run.fuel <= 0) { run.fuel = 0; run.state = 'empty'; run.t = 0; msg('gameplay_stopped'); }
+  if (driving) { if (!FREE) run.fuel -= dt / TUNE.tank; if (run.fuel < 0.25 && !run.warned) { run.warned = true; pop('Low fuel'); buzz(30); } if (run.fuel <= 0) { run.fuel = 0; run.state = 'empty'; run.t = 0; msg('gameplay_stopped'); }
     else if (car.s > run.s1 - 78) { run.state = 'arrive'; run.t = 0; run.wide = true; input.touchId = null; endDemo(); }
     else if (run.wide && Math.abs(car.d) < HW - 0.5) run.wide = false; }
   else if (st === 'arrive' && car.v === 0 && run.t > 1) showCard('arrive');
@@ -484,9 +486,10 @@ function step(dt) {
   camera.rotation.z += -car.aLat * 0.0022;                       // the horizon tips a touch into the bend
   // at the pumps the camera walks round to the road side, so the canopy frames the truck instead of hiding it
   cam.st = damp(cam.st, st === 'arrive' && run.s1 - car.s < 30 || st === 'card' && run.card === 'arrive' ? 1 : 0, st === 'drive' ? 2.2 : 1.3, dt);
-  if (cam.st > 0.002) { const e = cam.st * cam.st * (3 - 2 * cam.st), fx = Math.sin(P.th), fz = -Math.cos(P.th), side = portrait ? 19 : 11, back = portrait ? 4 : 2.5;
+  if (cam.st > 0.002) { const e = cam.st * cam.st * (3 - 2 * cam.st), fx = Math.sin(P.th), fz = -Math.cos(P.th), side = portrait ? 19 : 12, back = portrait ? 4 : 1;
     camA.copy(camera.position); _qa.copy(camera.quaternion);
-    camB.set(x - P.rx * side - fx * back, gy + (portrait ? 4.2 : 2.8), z - P.rz * side - fz * back); camera.position.copy(camB); camera.lookAt(x + P.rx * 1.5 + fx * 0.5, gy + (portrait ? -1.2 : 1.6), z + P.rz * 1.5 + fz * 0.5);
+    camB.set(x - P.rx * side - fx * back, gy + (portrait ? 4.2 : 2.8), z - P.rz * side - fz * back); camera.position.copy(camB); const off = portrait ? 0.5 : -4.2;      // landscape: the card sits on the right, so the truck is framed to the left
+    camera.lookAt(x + P.rx * 1.5 + fx * off, gy + (portrait ? -1.2 : 1.6), z + P.rz * 1.5 + fz * off);
     camera.position.lerpVectors(camA, camB, e); _qb.copy(camera.quaternion); camera.quaternion.slerpQuaternions(_qa, _qb, e); }
   if (Math.abs(camera.fov - cam.fov) > 0.02) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position); far.position.set(camera.position.x, P.y - 9, camera.position.z);
@@ -516,7 +519,7 @@ function watch(dt) { if (MANUAL || Q.has('dpr')) return; if (quality.wait > 0) {
 // The platform's own splash (Bridge shows "#loading-overlay" for a few seconds, also on the Pages preview) sits on top and
 // swallows touches. The world waits behind it, so the hand demo and the first cars are not spent on a covered screen.
 let splash = false, splashEnd = 0;
-function splashGone() { if (!splash) return true; if (document.getElementById('loading-overlay') && performance.now() < splashEnd) return false; splash = false; if (store.demo !== 'v1' && !Q.has('nodemo')) startDemo(); return true; }
+function splashGone() { if (!splash) return true; if (document.getElementById('loading-overlay') && performance.now() < splashEnd) return false; splash = false; window.__pin(); if (store.demo !== 'v1' && !Q.has('nodemo')) startDemo(); return true; }
 function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused || !splashGone()) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); renderer.render(scene, camera); frames++; watch(dt); }
 document.addEventListener('visibilitychange', () => { paused = document.hidden; audio.pause(paused); });
 
@@ -537,7 +540,7 @@ async function boot() {
   await Promise.race([init, new Promise((r) => setTimeout(r, 3000))]); await loadStore(); if (store.muted) audio.mute(true);
   startLeg(1, false);
   step(0.016); renderer.render(scene, camera);
-  $('load').classList.add('off'); window.__pin(); splash = !MANUAL; splashEnd = performance.now() + 8000;
+  $('load').classList.add('off'); if (MANUAL) window.__pin(); splash = !MANUAL; splashEnd = performance.now() + 8000;
   if (bridgeReady) { try { B_.platform.sendMessage('game_ready');
     B_.platform.on(B_.EVENT_NAME.PAUSE_STATE_CHANGED, (p) => { paused = !!p || document.hidden; audio.pause(paused); });
     B_.platform.on(B_.EVENT_NAME.AUDIO_STATE_CHANGED, (en) => { audio.platformOff = !en; audio.mute(audio.muted); });

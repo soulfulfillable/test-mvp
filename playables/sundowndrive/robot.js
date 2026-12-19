@@ -183,16 +183,16 @@ async function drag(cdp, x0, y0, x1, y1, steps, hold) {     // one real finger: 
     await context.close(); }
 
   // ---------- 5. every screen size
-  for (const [name, w, h] of SIZES) { const { context, page } = await open(browser, w, h, 'manual=1&nosound=1&dpr=1&nodemo=1', w < 1100);
+  for (const [name, w, h] of SIZES) { if (process.env.ONLY && !name.includes(process.env.ONLY)) continue; const { context, page } = await open(browser, w, h, 'manual=1&nosound=1&dpr=1&nodemo=1', w < 1100);
     const r = await page.evaluate(() => { __game.advance(6, (t) => { __game.car.target = Math.sin(t) * 3; }); const p = __game.probe(), W = innerWidth, H = innerHeight;
       const box = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }; const sp = box('speed'), di = box('dist'), mu = box('mute');
       const inside = (b) => b.l >= 0 && b.t >= 0 && b.r <= W && b.b <= H; return { p, hud: inside(sp) && inside(di) && inside(mu), overlap: sp.r > di.l - 4, W, H }; });
     check(name + ': truck on screen, sensible size, HUD inside', r.p.x > 0.1 && r.p.x < 0.9 && r.p.y > 0.35 && r.p.y < 0.93 && r.p.w > 0.035 && r.p.w < 0.34 && r.hud && !r.overlap, `truck at ${(r.p.x * 100).toFixed(0)}%,${(r.p.y * 100).toFixed(0)}% width ${(r.p.w * 100).toFixed(0)}% of screen`);
     await shot(page, 'size-' + name);
-    const c = await page.evaluate(() => { const g = __game; g.car.s = g.run.s1 - 120; g.car.target = 0; g.car.d = 0; for (let i = 0; i < 400 && g.run.state !== 'card'; i++) g.advance(0.1, null, false); g.advance(1.2); const W = innerWidth, H = innerHeight, b = document.getElementById('card-go').getBoundingClientRect(), t = document.getElementById('card-title').getBoundingClientRect(), p = g.probe();
-      return { state: g.run.state, kind: g.run.card, btn: b.left >= 0 && b.right <= W && b.top >= 0 && b.bottom <= H && b.height >= 44, title: t.top >= 0 && t.bottom <= H, x: p.x, y: p.y }; });
+    const c = await page.evaluate(() => { const g = __game; g.car.s = g.run.s1 - 120; g.car.target = 0; g.car.d = 0; for (let i = 0; i < 400 && g.run.state !== 'card'; i++) g.advance(0.1, null, false); g.advance(1.2); const W = innerWidth, H = innerHeight, b = document.getElementById('card-go').getBoundingClientRect(), t = document.getElementById('card-title').getBoundingClientRect(), p = g.probe(), sh = document.querySelector('.sheet').getBoundingClientRect(), px = p.x * W, py = p.y * H;
+      return { state: g.run.state, kind: g.run.card, clear: !(px > sh.left && px < sh.right && py > sh.top && py < sh.bottom), btn: b.left >= 0 && b.right <= W && b.top >= 0 && b.bottom <= H && b.height >= 44, title: t.top >= 0 && t.bottom <= H, x: p.x, y: p.y }; });
     await sleep(450); await shot(page, 'card-' + name);
-    check(name + ': arrival card fits, button reachable, truck in view at the pumps', c.state === 'card' && c.kind === 'arrive' && c.btn && c.title && c.x > 0.08 && c.x < 0.92 && c.y > 0.1 && c.y < 0.9, JSON.stringify(c));
+    check(name + ': arrival card fits, button reachable, truck in view at the pumps and not under the card', c.state === 'card' && c.kind === 'arrive' && c.clear && c.btn && c.title && c.x > 0.08 && c.x < 0.92 && c.y > 0.1 && c.y < 0.9, JSON.stringify(c));
     await context.close(); }
 
   check('console errors: 0', report.consoleErrors.length === 0, report.consoleErrors.slice(0, 3).join(' | '));
