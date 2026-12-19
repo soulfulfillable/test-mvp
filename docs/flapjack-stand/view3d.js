@@ -8,7 +8,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 const PEOPLE = ['mini_male_b', 'mini_female_a', 'mini_female_d', 'mini_male_e', 'mini_female_c', 'mini_male_a'];
-const SLOT_X = [-1.2, 0, 1.2], GUEST_Z = -1.9, GUEST_H = 1.62;
+const SLOT_X = [-1.2, 0, 1.2], GUEST_Z = -2.0, GUEST_H = 1.62;
 const COUNTER_Y = 1.12, PLATE_Z = -0.52, GRID_Y = 1.075, SHELF_Y = 0.92, SHELF_Z = 2.62;
 const PR = 0.38, PH = 0.085;                       // pancake radius and thickness
 const SPARE = { x: 1.42, z: SHELF_Z - 0.02 }, BUTTER = { x: -0.42, z: SHELF_Z }, SYRUP = { x: 0.48, z: SHELF_Z }, BOWL = { x: -1.38, z: SHELF_Z - 0.05 };
@@ -101,7 +101,7 @@ async function build(opts) {
     const per = Math.PI * 2 / BURN, A = (v) => Math.PI / 2 - v * per;       // gauge runs clockwise from the far side
     cellPos.forEach((c) => {
       const v = { p: makePancake(), ring: new THREE.Group(), steam: [], spot: null };
-      v.spot = arc(PR * 0.96, PR * 1.0, 0, Math.PI * 2, '#ffffff', 0.13); v.spot.position.set(c.x, GRID_Y + 0.004, c.z); griddle.add(v.spot);
+      v.spot = new THREE.Group(); v.spot.add(arc(PR * 0.9, PR * 1.0, 0, Math.PI * 2, '#ffffff', 0.34), arc(0, PR * 0.9, 0, Math.PI * 2, '#ffffff', 0.06)); v.spot.position.set(c.x, GRID_Y + 0.004, c.z); griddle.add(v.spot);
       v.p.g.position.set(c.x, GRID_Y + PH / 2, c.z); v.p.g.visible = false; griddle.add(v.p.g);
       const R0 = PR * 1.13, R1 = PR * 1.27;
       v.ring.add(arc(R0, R1, 0, Math.PI * 2, '#ffffff', 0.16));
@@ -145,7 +145,7 @@ async function build(opts) {
       const c = s.cakes[i], it = list[i]; c.g.visible = !!it; if (!it) continue;
       const sway = jig > 0 ? Math.sin(now / 45 + i * 0.9) * jig * 0.02 * (i + 1) : 0;
       c.g.position.set((i % 2 ? 0.012 : -0.012) + sway, 0.03 + PH * 0.42 + i * step, 0);
-      c.up.material.color.set(tone(it.tone)); c.low.material.color.set(tone(it.tone + 0.12));
+      { const tv = Math.min(it.tone, 0.5 + (it.tone - 0.5) * 0.55); c.up.material.color.set(tone(tv)); c.low.material.color.set(tone(tv + 0.1)); }
     }
     const n = Math.min(list.length, s.cakes.length), top = 0.03 + n * step + 0.012;
     s.syr.visible = !!syrup && n > 0; s.syr.position.y = top;
@@ -191,7 +191,7 @@ async function build(opts) {
     const top = 1 - 2 * (topPx / h), bottom = -1 + 2 * (bottomPx / h);
     // camera height follows the screen shape: steeper on tall phones, lower on wide screens; the stand sits at the bottom
     // edge and the country road fills whatever is left above
-    const asp = w / h, elev = Math.max(34, Math.min(52, 52 - (asp - 0.5) * 14));
+    const asp = w / h, elev = Math.max(34, Math.min(46, 46 - (asp - 0.5) * 9));
     let best = null;
     {
       const e = elev * Math.PI / 180;
@@ -322,7 +322,7 @@ async function build(opts) {
       const t = Math.min(1, Math.max(0, f.t)), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       m.g.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e + Math.sin(t * Math.PI) * 0.9, from.z + (to.z - from.z) * e);
       m.g.scale.setScalar(1 - 0.16 * e); m.body.rotation.x = e * Math.PI * 2;
-      m.up.material.color.set(tone(f.tone)); m.low.material.color.set(tone(f.tone + 0.12));
+      { const tv = Math.min(f.tone, 0.5 + (f.tone - 0.5) * 0.55); m.up.material.color.set(tone(tv)); m.low.material.color.set(tone(tv + 0.1)); }
     }
     renderer.render(scene, cam);
   }
