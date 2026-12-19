@@ -8,7 +8,8 @@ OUT=../../docs/itch
 mkdir -p "$OUT"
 (cd ../molemash && ./build.sh >/dev/null) && cp ../molemash/dist/molemash.zip "$OUT/molemash.zip"
 (cd ../coloring && ./build.sh >/dev/null) && cp ../coloring/dist/cozy-coloring.zip "$OUT/coloring.zip"
-for z in "$OUT"/molemash.zip "$OUT"/coloring.zip; do
+(cd ../sudoku && ./build.sh >/dev/null) && cp ../sudoku/dist/kitty-sudoku.zip "$OUT/sudoku.zip"
+for z in "$OUT"/molemash.zip "$OUT"/coloring.zip "$OUT"/sudoku.zip; do
   printf '%s  %s bytes  %s files  root index.html: %s\n' "$(basename "$z")" "$(wc -c < "$z")" "$(unzip -Z1 "$z" | grep -vc '/$')" "$(unzip -Z1 "$z" | grep -qx index.html && echo yes || echo NO)"
   unzip -Z1 "$z" | LC_ALL=C grep -n '[^ -~]' && echo "  non-Latin file names above!" || true
 done

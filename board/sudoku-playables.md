@@ -2,6 +2,7 @@
 마지막 갱신: 2026-11-08 11:40 (KST)
 
 ## 🔁 이어받기
+- **12-19(기획 세션)**: itch.io 용 묶음 추가 — `docs/itch/sudoku.zip`(v1.3.0 그대로, mock 플랫폼이라 힌트·이어하기 광고 버튼 숨음), 표지·스크린샷 `docs/itch/sudoku/`, 안내 https://soulfulfillable.github.io/test-mvp/itch/ ("스도쿠만 추가로 맡길 때" 글). 검사 `playables/itch/check.js` 23/23. 공개 주소는 아직 없음(사용자가 다른 도우미에게 업로드를 맡기는 중).
 - **12-19(기획 세션, 읽기만)**: 라이브 = **v1.3.0 '바로 판'**(아카이브 `cmx157ztw2mnrn50he9m5ycib`, 11-29 01:43Z 게시, contentCheck PASSED). 12-01 부터 유입 0명. 무료 부스트 0회(유료 20달러는 콘솔에서). 사용자 요청으로 스레드에 올릴 글 5개 페이지 만듦: https://soulfulfillable.github.io/test-mvp/sudoku-posts.html
 - 마지막 저장: 2026-11-08 11:40 KST · 작업 브랜치 `claude/sudoku-playables`(main 에 ff 반영) · 경로 `playables/sudoku/`, 웹 `docs/sudoku-playables/`
 - 승인: 사용자 "A"(11-08). 기획서 `plans/sudoku-playables.md`. 보고는 쉬운 영어.
