@@ -226,9 +226,18 @@ const car = { s: 90, d: 0, dv: 0, v: 26, target: 0, slip: 0, roll: 0, pitch: 0, 
 const carRoot = new THREE.Group(), chassis = new THREE.Group(); carRoot.add(chassis); scene.add(carRoot);
 const wheels = []; const CAR_SCALE = 2.0; let myLights = [];
 const head = new THREE.SpotLight('#fff1d0', 0, 110, 0.5, 0.7, 1.5); head.position.set(0, 1.5, 1.6); head.target.position.set(0, -1.5, 34); carRoot.add(head, head.target);   // headlights: only lit once it gets dark
+// the truck is what you look at all game, and the model is blocky — so it gets the light: a soft reflection of the evening sky on paint and glass, and a dark contact patch under it
+const carMats = []; let _env = null;
+function skyEnv() { if (_env) return _env; const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 24, 16), col = [], p = geo.attributes.position, c = new THREE.Color();
+  const lo = new THREE.Color('#5a3a2c'), hz = new THREE.Color('#ffb46e'), up = new THREE.Color('#5b6fb5');
+  for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 10, glow = Math.max(0, p.getZ(i) / 10); if (h < 0) c.copy(hz).lerp(lo, Math.min(1, -h * 4)); else c.copy(hz).lerp(up, Math.min(1, h * 1.6)); c.multiplyScalar(1 + glow * glow * (1 - Math.abs(h)) * 1.4); col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const pm = new THREE.PMREMGenerator(renderer); _env = pm.fromScene(sc, 0.02).texture; pm.dispose(); geo.dispose(); return _env; }
+const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(20,8,14,.62)'); g.addColorStop(0.6, 'rgba(20,8,14,.4)'); g.addColorStop(1, 'rgba(20,8,14,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.renderOrder = 1; scene.add(m); return m; })();
 async function buildCar() {
   const g = (await load('truck')).scene; g.scale.setScalar(CAR_SCALE);
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.55; } });
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.34; o.material.envMap = skyEnv(); o.material.envMapIntensity = 0.9; carMats.push(o.material); } });
   carRoot.add(g); g.updateMatrixWorld(true);
   for (const o of [...g.children]) { if (/^wheel-(front|back)-(left|right)$/.test(o.name)) { o.rotation.order = 'YXZ'; wheels.push(o); } else chassis.attach(o); }
   myLights = tailLights(carRoot, chassis);
@@ -405,7 +414,8 @@ const audio = { ctx: null, on: false, muted: false, loops: {}, shots: {}, master
   mute(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m || this.platformOff ? 0 : 1, this.ctx.currentTime, 0.03); $('mute-on').style.display = m ? 'none' : ''; $('mute-off').style.display = m ? '' : 'none'; if (store.muted !== m) { store.muted = m; save(); } },
   pause(p) { if (this.ctx) p ? this.ctx.suspend() : this.ctx.resume(); } };
 $('mute').addEventListener('click', () => { audio.start(); audio.mute(!audio.muted); });
-const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+let gestured = false; for (const ev of ['touchend', 'mousedown', 'keydown']) addEventListener(ev, () => { gestured = true; }, { passive: true, capture: true });
+const buzz = (ms) => { if (!gestured) return; try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };      // browsers warn about vibrating before the first tap
 
 // ---------------------------------------------------------------- one step of the world
 const cam = { th: 0, d: 0, y: 0, fov: 60, kick: 0, init: false, st: 0 }, camA = new THREE.Vector3(), camB = new THREE.Vector3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
@@ -457,7 +467,8 @@ function step(dt) {
   carRoot.position.set(x, gy, z); carRoot.rotation.set(-Math.atan(slope), Math.PI - (P.th + car.yaw), 0, 'YXZ');
   chassis.rotation.set(car.pitch + car.bv * 0.012, 0, car.roll); chassis.position.y = car.bounce;
   for (const w of wheels) { w.rotation.x = car.spin; w.rotation.y = w.name.includes('front') ? car.steer : 0; }
-  const braking = st === 'arrive' || st === 'crash' || aLong < -2.5, ts = (braking ? 2.1 : 1.15) + night * 1.2; for (const l of myLights) l.scale.set(ts, ts, 1);
+  const braking = st === 'arrive' || st === 'crash' || aLong < -2.5, ts = braking ? 2.3 + night * 0.8 : 0.5 + night * 1.2; car.lamp = damp(car.lamp || 0.5, ts, braking ? 30 : 6, dt); for (const l of myLights) l.scale.set(car.lamp, car.lamp, 1);
+  blob.position.set(x, gy + 0.04, z); blob.rotation.set(-Math.PI / 2 + Math.atan(slope), 0, P.th + car.yaw, 'YXZ'); for (const m of carMats) m.envMapIntensity = 0.9 - night * 0.6;
   head.intensity = night * 1500; for (const m of lamps) m.emissiveIntensity = 0.3 + night * 1.6;
   // --- dust, tyre marks
   const sliding = Math.abs(car.slip) > 0.05 && car.v > 8, heavy = Math.abs(car.slip) > 0.11 && car.v > 8;
