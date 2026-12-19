@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T03:53:54.163Z",
+ "startedAt": "2026-12-19T04:15:05.069Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -32,12 +32,12 @@
   {
    "name": "frames keep coming",
    "ok": true,
-   "detail": "11 frames in 1.2 s (headless)"
+   "detail": "9 frames in 1.2 s (headless)"
   },
   {
    "name": "drag right → the truck moves right",
    "ok": true,
-   "detail": "d=5.94"
+   "detail": "d=5.83"
   },
   {
    "name": "hint goes away on the first touch",
@@ -57,7 +57,7 @@
   {
    "name": "drag left → the truck moves left",
    "ok": true,
-   "detail": "d=-2.86"
+   "detail": "d=-2.88"
   },
   {
    "name": "grab anywhere: a drag at the top of the screen steers too",
@@ -157,7 +157,7 @@
   {
    "name": "sliding throws dust and leaves tyre marks",
    "ok": true,
-   "detail": "dust 134, mark quads 52"
+   "detail": "dust 133, mark quads 52"
   },
   {
    "name": "the truck never leaves the screen",
@@ -295,6 +295,191 @@
    "detail": ""
   },
   {
+   "name": "story stop 1: the card carries its line and counts down to home",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"story\":\"I told him I’d never come back. I meant it, too.\",\"kicker\":\"Stop 1 of 4 · 164 mi to home\",\"title\":\"Tank filled\",\"tod\":0.23457120218594393,\"secs\":72}"
+  },
+  {
+   "name": "story stop 2: the card carries its line and counts down to home",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"story\":\"Found a photo behind the visor. The day we fixed this car. He kept it running. I just drove it away.\",\"kicker\":\"Stop 2 of 4 · 113 mi to home\",\"title\":\"Tank filled\",\"tod\":0.469584874711779,\"secs\":76.5}"
+  },
+  {
+   "name": "progress is saved at each stop (next visit starts at the following stretch)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story stop 3: the card carries its line and counts down to home",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"story\":\"I’ve got a whole speech ready. I keep practicing it.\",\"kicker\":\"Stop 3 of 4 · 58 mi to home\",\"title\":\"Tank filled\",\"tod\":0.704664593298011,\"secs\":80.7}"
+  },
+  {
+   "name": "story stop 4: the card carries its line and counts down to home",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"story\":\"Second voicemail: “I still watch the road at sundown. Habit, I guess.”\",\"kicker\":\"Stop 4 of 4 · 9 mi to home\",\"title\":\"Tank filled\",\"tod\":0.9395942259372251,\"secs\":84.5}"
+  },
+  {
+   "name": "a wreck on stretch 3 starts stretch 3 again, not the whole trip",
+   "ok": true,
+   "detail": "{\"card\":\"crash\",\"story\":\"Back to the last stop. The road’s still there.\",\"leg\":3,\"state\":\"drive\",\"fuel\":0.995161290322581}"
+  },
+  {
+   "name": "last stretch: night, \"to home\", no fuel cans, and the porch light stays in view above the horizon over the final kilometre",
+   "ok": true,
+   "detail": "{\"left\":226.41679305931393,\"on\":40,\"of\":40,\"tod\":0.9997239024530211,\"togo\":\" to home\",\"cans\":0}"
+  },
+  {
+   "name": "home: he is already running down the drive before the car has stopped",
+   "ok": true,
+   "detail": "{\"run\":12.545318886490257,\"L\":55.37257963754938,\"state\":\"arrive\",\"v\":16.370800555858242}"
+  },
+  {
+   "name": "home: the door opens, the driver gets out, the two stand together (under 1 m apart) before any card",
+   "ok": true,
+   "detail": "{\"hug\":1.0333333333333345,\"door\":0.999999999456686,\"sonOut\":true,\"apart\":0.6770077593189299,\"pose\":[\"holding-both\",\"holding-both\"],\"state\":\"arrive\"}"
+  },
+  {
+   "name": "home: then \"Welcome home.\" — no steering hint on it, and the trip is marked finished",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"hug\":2.249999999999997,\"title\":\"Welcome home.\",\"story\":\"I never got to finish the speech.\",\"btn\":\"Drive on\",\"kicker\":\"Home\",\"hint\":false,\"leg\":1}"
+  },
+  {
+   "name": "\"Drive on\": the open road afterwards — no traffic, no fuel to watch, back on the tarmac",
+   "ok": true,
+   "detail": "{\"state\":\"drive\",\"free\":true,\"cars\":0,\"fuel\":1,\"v\":38.23306054251908,\"d\":3.6234257546763806}"
+  },
+  {
+   "name": "phone-360x640: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,68% width 28% of screen"
+  },
+  {
+   "name": "phone-360x640: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.5125865703702711,\"y\":0.4261956525652288}"
+  },
+  {
+   "name": "phone-375x667: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,68% width 28% of screen"
+  },
+  {
+   "name": "phone-375x667: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.5125928636554563,\"y\":0.4261956525652288}"
+  },
+  {
+   "name": "phone-390x844: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 54%,68% width 34% of screen"
+  },
+  {
+   "name": "phone-390x844: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.5153217289315032,\"y\":0.4261956525652288}"
+  },
+  {
+   "name": "phone-430x932: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 54%,68% width 34% of screen"
+  },
+  {
+   "name": "phone-430x932: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.5153453709688713,\"y\":0.4261956525652288}"
+  },
+  {
+   "name": "land-667x375: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,65% width 14% of screen"
+  },
+  {
+   "name": "land-667x375: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.29571178401348774,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "land-844x390: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 51%,65% width 12% of screen"
+  },
+  {
+   "name": "land-844x390: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.33209638665222296,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "land-932x430: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 51%,65% width 12% of screen"
+  },
+  {
+   "name": "land-932x430: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.33235506945038173,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "tablet-768x1024: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,68% width 21% of screen"
+  },
+  {
+   "name": "tablet-768x1024: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.5094399277777034,\"y\":0.4261956525652288}"
+  },
+  {
+   "name": "tablet-1024x768: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,65% width 19% of screen"
+  },
+  {
+   "name": "tablet-1024x768: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.22747951987399267,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "square-640x640: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,65% width 25% of screen"
+  },
+  {
+   "name": "square-640x640: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.13663935983199021,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "iframe-800x450: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,65% width 14% of screen"
+  },
+  {
+   "name": "iframe-800x450: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.2956096399054945,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "iframe-1280x720: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,65% width 14% of screen"
+  },
+  {
+   "name": "iframe-1280x720: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.2956096399054945,\"y\":0.5783901045248737}"
+  },
+  {
+   "name": "desktop-1920x1080: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,65% width 14% of screen"
+  },
+  {
+   "name": "desktop-1920x1080: arrival card fits, button reachable, truck in view at the pumps and not under the card",
+   "ok": true,
+   "detail": "{\"state\":\"card\",\"kind\":\"arrive\",\"clear\":true,\"btn\":true,\"title\":true,\"x\":0.2956096399054945,\"y\":0.5783901045248737}"
+  },
+  {
    "name": "narrow-320x568: truck on screen, sensible size, HUD inside",
    "ok": true,
    "detail": "truck at 53%,68% width 28% of screen"
@@ -333,7 +518,8 @@
   "\"Keep driving\" button (leg 1)",
   "\"Keep driving\" button (leg 2)",
   "\"Keep driving\" button (leg 3)",
-  "\"Try again\" button"
+  "\"Try again\" button",
+  "\"Drive on\" button"
  ],
  "screenshots": [
   "r01-first-screen.png",
@@ -357,6 +543,41 @@
   "r09-close-pass.png",
   "r10-wrecked.png",
   "r11-out-of-gas.png",
+  "story-1.png",
+  "story-2.png",
+  "story-3.png",
+  "story-4.png",
+  "home-1-far.png",
+  "home-2-near.png",
+  "home-3-running.png",
+  "home-4-together.png",
+  "home-5-card.png",
+  "size-phone-360x640.png",
+  "card-phone-360x640.png",
+  "size-phone-375x667.png",
+  "card-phone-375x667.png",
+  "size-phone-390x844.png",
+  "card-phone-390x844.png",
+  "size-phone-430x932.png",
+  "card-phone-430x932.png",
+  "size-land-667x375.png",
+  "card-land-667x375.png",
+  "size-land-844x390.png",
+  "card-land-844x390.png",
+  "size-land-932x430.png",
+  "card-land-932x430.png",
+  "size-tablet-768x1024.png",
+  "card-tablet-768x1024.png",
+  "size-tablet-1024x768.png",
+  "card-tablet-1024x768.png",
+  "size-square-640x640.png",
+  "card-square-640x640.png",
+  "size-iframe-800x450.png",
+  "card-iframe-800x450.png",
+  "size-iframe-1280x720.png",
+  "card-iframe-1280x720.png",
+  "size-desktop-1920x1080.png",
+  "card-desktop-1920x1080.png",
   "size-narrow-320x568.png",
   "card-narrow-320x568.png"
  ],
@@ -367,5 +588,5 @@
   "vibration",
   "iOS in-app browser sheet behaviour (only the scroll buffer mechanics are checked)"
  ],
- "summary": "63/63"
+ "summary": "100/100"
 }

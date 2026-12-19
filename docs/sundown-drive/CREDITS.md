@@ -4,7 +4,8 @@ Everything shipped in this folder is CC0 / public domain or written for this gam
 
 ## Models (CC0 1.0)
 - `models/street_*.glb`, `models/street_wagon_rapadura_body.webp` (the wagon and the other cars) — **kayquer, Rally Cars Low Poly 3D Models** — https://github.com/kayquer/rally-cars-low-poly-3d-models — CC0 1.0. Fictional cars; no real makes or models.
-- `models/cactus.glb`, `bush*.glb`, `rock_*.glb`, `barrel.glb` — **Kenney, Nature Kit** — https://kenney.nl/assets/nature-kit
+- `models/cactus.glb`, `bush*.glb`, `rock_*.glb` — **Kenney, Nature Kit** — https://kenney.nl/assets/nature-kit
+- `models/mini_male_a.glb`, `mini_male_d.glb` (the two people at the end) — **Kenney, Mini Characters** — https://kenney.nl/assets/mini-characters — CC0 1.0 (via npm `@netforge/asset-library-files`).
 - Taken as meshopt-compressed copies from npm `@netforge/asset-library-files` 0.2.0 (`library/lowpoly/`), whose NOTICE lists each pack and its CC0 statement.
 - The road, the land, mesas, telephone poles, sky, dust and tyre marks are made in code (`game.js`).
 
