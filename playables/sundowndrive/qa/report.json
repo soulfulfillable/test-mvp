@@ -1,0 +1,314 @@
+{
+ "startedAt": "2026-12-19T02:41:03.358Z",
+ "consoleErrors": [],
+ "pageErrors": [],
+ "externalRequests": [],
+ "checks": [
+  {
+   "name": "first screen: already driving, no title screen",
+   "ok": true,
+   "detail": "speed 29.4 m/s"
+  },
+  {
+   "name": "truck loaded with 4 wheels",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "roadside is populated",
+   "ok": true,
+   "detail": "{\"cactus\":70,\"bush\":228,\"bushL\":71,\"rockS\":44,\"rockL\":22,\"rockT\":10} poles 15 mesas 17"
+  },
+  {
+   "name": "\"Drag to steer\" is showing before the first touch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "scroll buffer parked at 120px",
+   "ok": true,
+   "detail": "120"
+  },
+  {
+   "name": "frames keep coming",
+   "ok": true,
+   "detail": "16 frames in 1.2 s (headless)"
+  },
+  {
+   "name": "drag right → the truck moves right",
+   "ok": true,
+   "detail": "d=6.14"
+  },
+  {
+   "name": "hint goes away on the first touch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sound starts on the first touch (files decoded, loops running)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "finger lifted → the truck stays where it was put",
+   "ok": true,
+   "detail": "d=7.46 target=7.45"
+  },
+  {
+   "name": "drag left → the truck moves left",
+   "ok": true,
+   "detail": "d=-3.25"
+  },
+  {
+   "name": "grab anywhere: a drag at the top of the screen steers too",
+   "ok": false,
+   "detail": "target=-4.22"
+  },
+  {
+   "name": "cannot leave the roadside: position is clamped",
+   "ok": true,
+   "detail": "d=9.96 limit=9.95"
+  },
+  {
+   "name": "off the tarmac the truck slows down",
+   "ok": true,
+   "detail": "v=17.2"
+  },
+  {
+   "name": "back on the tarmac it picks speed up again",
+   "ok": false,
+   "detail": "v=18.5"
+  },
+  {
+   "name": "a drag that drifts downward still steers",
+   "ok": true,
+   "detail": "target -6.94 → -9.95"
+  },
+  {
+   "name": "scroll buffer is re-parked after the drag (nothing left to pull the sheet with)",
+   "ok": true,
+   "detail": "120"
+  },
+  {
+   "name": "mute button is on screen and finger-sized",
+   "ok": true,
+   "detail": "{\"x\":334,\"y\":14,\"width\":40,\"height\":40}"
+  },
+  {
+   "name": "mute button mutes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tapping the button does not steer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "…and unmutes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hidden tab: the drive and the sound stop",
+   "ok": true,
+   "detail": "audio suspended"
+  },
+  {
+   "name": "visible again: it carries on",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ArrowRight steers right",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A steers left",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mouse right of centre → truck goes right",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mouse left of centre → truck goes left",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "120 s of weaving, swerving and off-road: no bad numbers, speed and position in range",
+   "ok": true,
+   "detail": "2.32 mi driven"
+  },
+  {
+   "name": "hard swerves make the tail slide",
+   "ok": true,
+   "detail": "max slide 0.27 rad"
+  },
+  {
+   "name": "the body leans in corners",
+   "ok": true,
+   "detail": "max lean 9.2°"
+  },
+  {
+   "name": "sliding throws dust and leaves tyre marks",
+   "ok": true,
+   "detail": "dust 86, mark quads 238"
+  },
+  {
+   "name": "the truck never leaves the screen",
+   "ok": true,
+   "detail": "x 0.16–0.89, y 0.65–0.70"
+  },
+  {
+   "name": "camera never dips into the ground",
+   "ok": true,
+   "detail": "lowest 4.8 m above the road"
+  },
+  {
+   "name": "straight again → the slide settles and the truck centres",
+   "ok": true,
+   "detail": "slip 0.000 d -0.17"
+  },
+  {
+   "name": "the bend strip was captured",
+   "ok": true,
+   "detail": "radius 163 m, 8 frames wow-1..8.png"
+  },
+  {
+   "name": "phone-360x640: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,67% width 19% of screen"
+  },
+  {
+   "name": "phone-375x667: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,67% width 19% of screen"
+  },
+  {
+   "name": "phone-390x844: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 54%,67% width 23% of screen"
+  },
+  {
+   "name": "phone-430x932: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 54%,67% width 23% of screen"
+  },
+  {
+   "name": "land-667x375: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,67% width 11% of screen"
+  },
+  {
+   "name": "land-844x390: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 51%,67% width 9% of screen"
+  },
+  {
+   "name": "land-932x430: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 51%,67% width 9% of screen"
+  },
+  {
+   "name": "tablet-768x1024: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,67% width 14% of screen"
+  },
+  {
+   "name": "tablet-1024x768: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,67% width 14% of screen"
+  },
+  {
+   "name": "square-640x640: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,67% width 19% of screen"
+  },
+  {
+   "name": "iframe-800x450: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,67% width 11% of screen"
+  },
+  {
+   "name": "iframe-1280x720: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,67% width 11% of screen"
+  },
+  {
+   "name": "desktop-1920x1080: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 52%,67% width 11% of screen"
+  },
+  {
+   "name": "narrow-320x568: truck on screen, sensible size, HUD inside",
+   "ok": true,
+   "detail": "truck at 53%,67% width 19% of screen"
+  },
+  {
+   "name": "console errors: 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "page errors: 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing is fetched from outside the folder",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pressed": [
+  "touch drag right 150px",
+  "touch drag left 300px",
+  "touch drag starting on the truck itself, and at the very top of the screen",
+  "three long drags right (off the road)",
+  "diagonal drag (down 220px while steering left)",
+  "mute button ×2",
+  "ArrowRight held, ArrowLeft held, A / D, mouse move"
+ ],
+ "screenshots": [
+  "r01-first-screen.png",
+  "r02-dragged-right.png",
+  "r03-off-road.png",
+  "r04-desktop.png",
+  "r05-after-soak.png",
+  "wow-1.png",
+  "wow-2.png",
+  "wow-3.png",
+  "wow-4.png",
+  "wow-5.png",
+  "wow-6.png",
+  "wow-7.png",
+  "wow-8.png",
+  "size-phone-360x640.png",
+  "size-phone-375x667.png",
+  "size-phone-390x844.png",
+  "size-phone-430x932.png",
+  "size-land-667x375.png",
+  "size-land-844x390.png",
+  "size-land-932x430.png",
+  "size-tablet-768x1024.png",
+  "size-tablet-1024x768.png",
+  "size-square-640x640.png",
+  "size-iframe-800x450.png",
+  "size-iframe-1280x720.png",
+  "size-desktop-1920x1080.png",
+  "size-narrow-320x568.png"
+ ],
+ "notChecked": [
+  "frame rate / smoothness on a real phone",
+  "how the steering feels in the hand",
+  "how the sounds and music actually sound",
+  "vibration",
+  "iOS in-app browser sheet behaviour (only the scroll buffer mechanics are checked)"
+ ],
+ "summary": "50/52"
+}

@@ -108,7 +108,7 @@ const rPos = new Float32Array(ROWS * 2 * 3), rUv = new Float32Array(ROWS * 2 * 2
 { const idx = []; for (let r = 0; r < ROWS - 1; r++) { const a = r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   for (let i = 0; i < ROWS * 2; i++) rNor[i * 3 + 1] = 1;
   rGeo.setIndex(idx); rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3)); rGeo.setAttribute('uv', new THREE.BufferAttribute(rUv, 2)); rGeo.setAttribute('normal', new THREE.BufferAttribute(rNor, 3)); }
-const road = new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({ map: roadTexture(), roughness: 0.62, metalness: 0, side: THREE.DoubleSide }));
+const road = new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({ map: roadTexture(), roughness: 0.74, metalness: 0, side: THREE.DoubleSide }));
 road.receiveShadow = true; road.frustumCulled = false; scene.add(road);
 
 // ---------------------------------------------------------------- scenery: instanced CC0 models + code-built mesas and poles
@@ -214,10 +214,10 @@ async function buildCar() {
   for (const o of [...g.children]) { if (/^wheel-(front|back)-(left|right)$/.test(o.name)) { o.rotation.order = 'YXZ'; wheels.push(o); } else chassis.attach(o); }
 }
 // dust: soft points, thrown up by the rear wheels when they slide or leave the tarmac
-const DUST = 90, dPos = new Float32Array(DUST * 3), dDat = new Float32Array(DUST * 2), dust = [];
+const DUST = 170, dPos = new Float32Array(DUST * 3), dDat = new Float32Array(DUST * 2), dust = [];
 for (let i = 0; i < DUST; i++) dust.push({ life: 0, max: 1, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, size: 1 });
 const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); dGeo.setAttribute('dat', new THREE.BufferAttribute(dDat, 2));
-const dustPts = new THREE.Points(dGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, col: { value: new THREE.Color('#f3c79a') } },
+const dustPts = new THREE.Points(dGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, col: { value: new THREE.Color('#e9bb8c') } },
   vertexShader: 'attribute vec2 dat; uniform float px; varying float a; void main(){ a = dat.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = dat.x * px / -mv.z; }',
   fragmentShader: 'uniform vec3 col; varying float a; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float k = smoothstep(1.0, 0.1, r); gl_FragColor = vec4(col, k * a); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }' }));
 dustPts.frustumCulled = false; scene.add(dustPts); let dustI = 0;
@@ -227,7 +227,7 @@ const SK = 260, skPos = new Float32Array(SK * 12), skCol = new Float32Array(SK *
 { const idx = []; for (let i = 0; i < SK; i++) { const a = i * 4; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } skGeo.setIndex(idx); skGeo.setAttribute('position', new THREE.BufferAttribute(skPos, 3)); skGeo.setAttribute('color', new THREE.BufferAttribute(skCol, 4)); }
 const skids = new THREE.Mesh(skGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
 skids.frustumCulled = false; scene.add(skids); let skI = 0; const skLast = [null, null];
-function skidQuad(w, x, y, z, rx, rz, alpha) { const L = skLast[w]; skLast[w] = { x, y, z, rx, rz, alpha }; if (!L) return; const o = skI * 12, c = skI * 16, hw = 0.2; skI = (skI + 1) % SK;
+function skidQuad(w, x, y, z, rx, rz, alpha) { const L = skLast[w]; skLast[w] = { x, y, z, rx, rz, alpha }; if (!L) return; const o = skI * 12, c = skI * 16, hw = 0.15; skI = (skI + 1) % SK;
   const P = [[L.x - L.rx * hw, L.y, L.z - L.rz * hw, L.alpha], [L.x + L.rx * hw, L.y, L.z + L.rz * hw, L.alpha], [x - rx * hw, y, z - rz * hw, alpha], [x + rx * hw, y, z + rz * hw, alpha]];
   P.forEach((p, k) => { skPos[o + k * 3] = p[0]; skPos[o + k * 3 + 1] = p[1] + 0.03; skPos[o + k * 3 + 2] = p[2]; skCol[c + k * 4] = 0.07; skCol[c + k * 4 + 1] = 0.06; skCol[c + k * 4 + 2] = 0.07; skCol[c + k * 4 + 3] = p[3]; });
   skGeo.attributes.position.needsUpdate = skGeo.attributes.color.needsUpdate = true; }
@@ -256,10 +256,11 @@ const audio = { ctx: null, on: false, muted: false, loops: {}, shots: {}, master
     const ctx = this.ctx = new AC(); this.master = ctx.createGain(); this.master.gain.value = this.muted ? 0 : 1; this.master.connect(ctx.destination); ctx.resume && ctx.resume();
     const get = async (f) => ctx.decodeAudioData(await (await fetch('./audio/' + f)).arrayBuffer());
     try { for (const n of ['engine', 'wind', 'skid', 'gravel']) { const buf = await get(n + '.wav'), src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(this.master); src.start(); this.loops[n] = { src, g }; }
-      for (const n of ['whoosh', 'thump']) this.shots[n] = await get(n + '.mp3'); this.on = true; } catch (err) { console.warn('audio unavailable', err); } },
+      for (const n of ['whoosh', 'thump']) this.shots[n] = await get(n + '.mp3'); this.on = true;
+      const m = ctx.createBufferSource(), mg = ctx.createGain(); m.buffer = await get('bgm.mp3'); m.loop = true; mg.gain.value = 0.42; m.connect(mg); mg.connect(this.master); m.start(); this.loops.bgm = { src: m, g: mg }; } catch (err) { console.warn('audio unavailable', err); } },
   set(n, gain, rate) { const l = this.loops[n]; if (!l) return; const t = this.ctx.currentTime; l.g.gain.setTargetAtTime(gain, t, 0.06); if (rate) l.src.playbackRate.setTargetAtTime(rate, t, 0.08); },
   shot(n, gain = 1, rate = 1) { const b = this.shots[n]; if (!b || !this.on) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.master); s.start(); },
-  mute(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.03); $('mute-on').style.display = m ? 'none' : ''; $('mute-off').style.display = m ? '' : 'none'; try { localStorage.setItem('sundown.mute', m ? '1' : '0'); } catch (e) {} },
+  mute(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m || this.platformOff ? 0 : 1, this.ctx.currentTime, 0.03); $('mute-on').style.display = m ? 'none' : ''; $('mute-off').style.display = m ? '' : 'none'; try { localStorage.setItem('sundown.mute', m ? '1' : '0'); } catch (e) {} },
   pause(p) { if (this.ctx) p ? this.ctx.suspend() : this.ctx.resume(); } };
 try { if (localStorage.getItem('sundown.mute') === '1') audio.mute(true); } catch (e) {}
 $('mute').addEventListener('click', () => { audio.start(); audio.mute(!audio.muted); });
@@ -273,8 +274,8 @@ function step(dt) {
   // --- steering: the finger sets where the car should be; a damped spring carries the weight there
   if (input.keys) car.target = clamp(car.target + ((input.keys & 2 ? 1 : 0) - (input.keys & 1 ? 1 : 0)) * 13 * dt, -LIMIT, LIMIT);
   const k = kappa(car.s), W = 6.2, Z = 0.78;
-  const acc = W * W * (car.target - car.d) - 2 * Z * W * car.dv;
-  car.dv = clamp(car.dv + acc * dt, -16, 16);
+  const acc = clamp(W * W * (car.target - car.d) - 2 * Z * W * car.dv, -34, 34);     // tyres only grip so much: big moves take a moment
+  car.dv = clamp(car.dv + acc * dt, -11.5, 11.5);
   const push = -k * car.v * car.v * 0.22;                       // the curve carries the car wide a little
   car.d = clamp(car.d + (car.dv + push) * dt, -LIMIT - 0.5, LIMIT + 0.5);
   car.aLat = damp(car.aLat, acc * 0.75 + k * car.v * car.v, 10, dt);   // sideways g: your steering + the bend itself
@@ -286,8 +287,8 @@ function step(dt) {
   car.s += car.v * dt; car.dist += car.v * dt;
   // --- the body: slide, lean, squat, bounce
   const over = Math.abs(car.aLat) - 5.2;
-  car.slip = damp(car.slip, over > 0 ? clamp(over * 0.05, 0, 0.34) * Math.sign(car.aLat) : 0, over > 0 ? 7 : 3.2, dt);
-  car.yaw = Math.atan2(car.dv, car.v) * 1.7 + car.slip;
+  car.slip = damp(car.slip, over > 0 ? clamp(over * 0.045, 0, 0.27) * Math.sign(car.aLat) : 0, over > 0 ? 7 : 3.2, dt);
+  car.yaw = Math.atan2(car.dv, car.v) * 1.35 + car.slip;
   car.roll = damp(car.roll, clamp(-car.aLat * 0.0135, -0.16, 0.16), 7, dt);       // weight goes to the outside wheels
   car.pitch = damp(car.pitch, clamp(aLong * 0.012, -0.06, 0.06), 6, dt);
   const rough = offroad * (Math.sin(car.s * 1.9) + Math.sin(car.s * 3.1 + 1)) * 0.05 + Math.sin(car.s * 0.9) * 0.004;
@@ -305,24 +306,25 @@ function step(dt) {
   const sliding = Math.abs(car.slip) > 0.05, heavy = Math.abs(car.slip) > 0.11;
   const hx = Math.sin(P.th + car.yaw), hz = -Math.cos(P.th + car.yaw), sx = Math.cos(P.th + car.yaw), sz = Math.sin(P.th + car.yaw);
   for (let w = 0; w < 2; w++) { const side = w ? 0.85 : -0.85, wx = x - hx * 1.52 + sx * side, wz = z - hz * 1.52 + sz * side;
-    if ((sliding || offroad > 0.4) && Math.random() < dt * (offroad > 0.4 ? 26 : 34)) puff(wx, gy + 0.2, wz, -hx * 2 - sx * car.slip * 14, -hz * 2 - sz * car.slip * 14, offroad > 0.4 ? 2.6 : 1.9, 1.3);
+    if ((sliding || offroad > 0.4) && Math.random() < dt * (offroad > 0.4 ? 40 : 55)) puff(wx, gy + 0.2, wz, -hx * 2 - sx * car.slip * 14, -hz * 2 - sz * car.slip * 14, offroad > 0.4 ? 2.2 : 1.5, 1.2);
     if (heavy && offroad < 0.5) skidQuad(w, wx, gy, wz, sx, sz, clamp((Math.abs(car.slip) - 0.1) * 5, 0, 0.6)); else skLast[w] = null; }
   if (heavy && !car.skid) buzz(18); car.skid = heavy ? 1 : 0;
+  if (offroad > 0.5 && !car.wasOff) { audio.shot('thump', 0.5, 0.9 + Math.random() * 0.2); buzz(25); } car.wasOff = offroad > 0.5;
   for (let i = 0; i < DUST; i++) { const p = dust[i]; if (p.life > 0) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - 1.2 * dt; p.vz *= 1 - 1.2 * dt; }
-    const u = 1 - Math.max(0, p.life) / p.max; dPos[i * 3] = p.x; dPos[i * 3 + 1] = p.life > 0 ? p.y : -999; dPos[i * 3 + 2] = p.z; dDat[i * 2] = p.size * (0.6 + u * 1.9); dDat[i * 2 + 1] = p.life > 0 ? 0.5 * (1 - u) * Math.min(1, u * 8) : 0; }
+    const u = 1 - Math.max(0, p.life) / p.max; dPos[i * 3] = p.x; dPos[i * 3 + 1] = p.life > 0 ? p.y : -999; dPos[i * 3 + 2] = p.z; dDat[i * 2] = p.size * (0.6 + u * 1.9); dDat[i * 2 + 1] = p.life > 0 ? 0.34 * (1 - u) * Math.min(1, u * 8) : 0; }
   dGeo.attributes.position.needsUpdate = dGeo.attributes.dat.needsUpdate = true;
   // --- the world window follows
   const b = Math.floor(car.s / STEP / BLOCK); if (b !== blockAt) { blockAt = b; rebuild(b * BLOCK - BACK); }
   // --- camera: low and behind, a beat late, already looking into the bend
-  const DIST = portrait ? 15.5 : 10.5, HGT = portrait ? 5.4 : 3.5, look = roadAt(car.s + 26, F).th;
+  const DIST = portrait ? 15.5 : 11.5, HGT = portrait ? 5.4 : 4.2, look = roadAt(car.s + 26, F).th;
   if (!cam.init) { cam.th = lerp(P.th, look, 0.5); cam.d = car.d * 0.8; cam.y = gy; cam.init = true; }
-  cam.th = damp(cam.th, lerp(P.th, look, 0.55) + car.yaw * 0.25, 3.2, dt); cam.d = damp(cam.d, car.d * 0.82, 4.5, dt); cam.y = damp(cam.y, gy, 5, dt);
+  cam.th = damp(cam.th, lerp(P.th, look, 0.55) + car.yaw * 0.25, 3.2, dt); cam.d = damp(cam.d, car.d * 0.88, 4.5, dt); cam.y = damp(cam.y, gy, 5, dt);
   const speed01 = clamp((car.v - 20) / 20, 0, 1); cam.fov = damp(cam.fov, (portrait ? 62 : 48) + speed01 * 9, 2, dt);
   const sh = speed01 * 0.028 + offroad * 0.07 + Math.abs(car.slip) * 0.12, shx = Math.sin(T * 47) * Math.sin(T * 31 + 1) * sh, shy = Math.sin(T * 53 + 2) * Math.sin(T * 29) * sh;
   const cx = P.x + P.rx * cam.d - Math.sin(cam.th) * DIST, cz = P.z + P.rz * cam.d + Math.cos(cam.th) * DIST;
   camera.position.set(cx + shx, Math.max(cam.y + HGT, roadAt(car.s - DIST, F).y + 1.6) + shy, cz);
   roadAt(car.s + 20, F); const ld = lerp(cam.d, car.d, 0.45);
-  camera.lookAt(F.x + F.rx * ld, lerp(gy, F.y, 0.5) + (portrait ? 3.4 : 2.0), F.z + F.rz * ld);
+  camera.lookAt(F.x + F.rx * ld, lerp(gy, F.y, 0.5) + (portrait ? 3.4 : 0.9), F.z + F.rz * ld);
   camera.rotation.z += -car.aLat * 0.0022;                       // the horizon tips a touch into the bend
   if (Math.abs(camera.fov - cam.fov) > 0.02) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position); far.position.set(camera.position.x, P.y - 9, camera.position.z);
@@ -342,7 +344,12 @@ function resize() { const w = stage.clientWidth, h = stage.clientHeight; rendere
   dustPts.material.uniforms.px.value = h * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)) * 0.5; }
 addEventListener('resize', resize);
 let last = 0, paused = false, frames = 0;
-function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); renderer.render(scene, camera); frames++; }
+// if the phone cannot keep up, give up sharpness first, then the shadow's softness — never the motion
+const quality = { level: 0, acc: 0, n: 0, wait: 3 };
+function watch(dt) { if (MANUAL || Q.has('dpr')) return; if (quality.wait > 0) { quality.wait -= dt; return; } quality.acc += dt; quality.n++; if (quality.acc < 2) return; const avg = quality.acc / quality.n; quality.acc = quality.n = 0;
+  if (avg > 1 / 42 && quality.level < 3) { quality.level++; quality.wait = 1.5; const pr = Math.min(window.devicePixelRatio || 1, 2);
+    if (quality.level === 1) renderer.setPixelRatio(Math.min(pr, 1.5)); else if (quality.level === 2) { renderer.setPixelRatio(1); sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } else { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } resize(); } }
+function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); renderer.render(scene, camera); frames++; watch(dt); }
 document.addEventListener('visibilitychange', () => { paused = document.hidden; audio.pause(paused); });
 
 const B_ = window.bridge || null; let bridgeReady = false;
@@ -354,12 +361,16 @@ async function boot() {
   await Promise.race([init, new Promise((r) => setTimeout(r, 3000))]);
   step(0.016); renderer.render(scene, camera);
   $('load').classList.add('off'); window.__pin();
-  if (bridgeReady) { try { B_.platform.sendMessage('game_ready'); } catch (e) {} }
+  if (bridgeReady) { try { B_.platform.sendMessage('game_ready');
+    B_.platform.on(B_.EVENT_NAME.PAUSE_STATE_CHANGED, (p) => { paused = !!p || document.hidden; audio.pause(paused); });
+    B_.platform.on(B_.EVENT_NAME.AUDIO_STATE_CHANGED, (en) => { audio.platformOff = !en; audio.mute(audio.muted); }); } catch (e) {} }
   if (!MANUAL) requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
   window.__ready = true;
 }
 window.__game = { car, cam, input, audio, camera, scene, renderer, get frames() { return frames; }, get bridgeReady() { return bridgeReady; },
-  roadAt: (s) => roadAt(s, {}), kappa, HW, LIMIT,
+  roadAt: (s) => roadAt(s, {}), kappa, HW, LIMIT, quality,
+  probe() { const v = carRoot.position.clone().setY(carRoot.position.y + 1).project(camera), a = carRoot.localToWorld(new THREE.Vector3(-1.1, 1, 0)).project(camera), b = carRoot.localToWorld(new THREE.Vector3(1.1, 1, 0)).project(camera);
+    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, w: Math.abs(a.x - b.x) / 2, dust: dust.filter((p) => p.life > 0).length, skids: skI, wheels: wheels.length, scrollTop: (document.scrollingElement || document.documentElement).scrollTop, hint: !$('hint').classList.contains('off'), block: blockAt, inst: INST ? Object.fromEntries(Object.entries(INST).map(([k, v]) => [k, v.n])) : null, mesas: mesas.reduce((n, m) => n + m.count, 0), poles: poles.count }; },
   advance(sec, fn) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) { if (fn) fn(i / 60); step(1 / 60); } renderer.render(scene, camera); frames++; },
   set paused(p) { paused = p; }, get paused() { return paused; } };
 boot().catch((e) => { console.error(e); $('load').textContent = 'Could not start 3D on this device'; });

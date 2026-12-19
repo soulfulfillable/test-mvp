@@ -35,6 +35,7 @@
   #hint { position: absolute; left: 0; right: 0; bottom: calc(15% + env(safe-area-inset-bottom)); text-align: center; color: #fff;
     font-size: 17px; font-weight: 600; text-shadow: 0 1px 10px rgba(40, 14, 30, .6); pointer-events: none; transition: opacity .5s; }
   #hint.off { opacity: 0; }
+  @media (orientation: landscape) { #hint { bottom: calc(5% + env(safe-area-inset-bottom)); } }
   #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
     font-weight: 600; background: linear-gradient(#3b3463, #c75a6a 55%, #f0a36b); transition: opacity .6s; }
   #load.off { opacity: 0; pointer-events: none; }

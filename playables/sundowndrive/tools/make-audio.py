@@ -21,9 +21,10 @@ def save(name, x, loop=False):
     x = np.clip(x, -1, 1); p = os.path.join(OUT, name + '.wav')
     with wave.open(p, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libvorbis', '-q:a', '4', os.path.join(OUT, name + '.ogg')], check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libmp3lame', '-q:a', '4', os.path.join(OUT, name + '.mp3')], check=True)
-    if not loop: os.remove(p)   # loops keep the .wav: mp3/ogg padding would click at the loop point
+    if loop:   # loops ship as 22 kHz .wav: mp3/ogg padding would click at the loop point
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', '22050', p + '.tmp.wav'], check=True); os.replace(p + '.tmp.wav', p)
+    else:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libmp3lame', '-q:a', '4', os.path.join(OUT, name + '.mp3')], check=True); os.remove(p)
 
 # --- engine: a V8-ish burble. 4 s, whole number of firing cycles so it loops exactly; the game changes playbackRate.
 def engine():

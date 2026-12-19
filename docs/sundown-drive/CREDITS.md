@@ -9,7 +9,13 @@ Everything shipped in this folder is CC0 / public domain or written for this gam
 - The road, the land, mesas, telephone poles, sky, dust and tyre marks are made in code (`game.js`).
 
 ## Sound (original, made for this game — CC0)
-- `audio/engine.*`, `wind.*`, `skid.*`, `gravel.*`, `whoosh.*`, `thump.*` are baked to files by `tools/make-audio.py` (numpy + ffmpeg). The game only plays files; nothing is synthesised at run time.
+- `audio/engine.wav`, `wind.wav`, `skid.wav`, `gravel.wav` (loops), `whoosh.mp3`, `thump.mp3` are baked to files by `tools/make-audio.py` (numpy + ffmpeg). The game only plays files; nothing is synthesised at run time.
+
+## Music — "Soundtrack From the Starcourt Mall" by Bryan Teoh, CC0 1.0
+Published on FreePD (freepd.com: "Free Of Attribution, Creative Commons 0"). FreePD closed in 2025; CC0 is irrevocable, and the
+public GitHub repository `SoundSafari/CC0-1.0-Music` keeps the catalogue as published (path
+`freepd.com/Soundtrack From the Starcourt Mall.mp3`). We use the first 96 seconds, mono, with a 3.5 s fade at the end, lowered
+under the engine (about −20 LUFS) → `audio/bgm.mp3`. The loop point is a fade, not a seamless seam.
 
 ## Code
 - three.js r170 (MIT) — https://threejs.org — bundled in `lib/` (`three.module.min.js`, `GLTFLoader`, `meshopt_decoder`).
