@@ -54,6 +54,14 @@
   .sheet { width: 100%; max-width: 380px; border-radius: 22px; padding: 20px 20px 16px; color: #fff; background: rgba(38, 24, 44, .72); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); transition: transform .35s cubic-bezier(.2, .9, .3, 1); }
   #card.off .sheet { transform: translateY(30px); }
   .noblur .sheet, .noblur .btn { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* test robot: software GL takes ~25 s to blur one frame */
+  #card-story { font-size: 17px; line-height: 1.38; font-style: italic; font-weight: 500; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.16); text-wrap: pretty; }
+  #card-story:empty { display: none; }
+  #card.home .rows { display: none; } #card.home #card-title { margin-bottom: 4px; }
+  #story { position: absolute; left: 16px; right: 16px; top: calc(96px + env(safe-area-inset-top)); max-width: 420px; margin: 0 auto; color: #fff; text-align: center; opacity: 0; transform: translateY(-6px); transition: opacity .6s, transform .6s; pointer-events: none; text-shadow: 0 1px 12px rgba(30,10,30,.75), 0 0 2px rgba(30,10,30,.6); }
+  #story.show { opacity: 1; transform: none; }
+  #story b { display: block; font-size: 13px; font-weight: 600; opacity: .8; margin-bottom: 4px; } #story span { font-size: 17px; line-height: 1.36; font-style: italic; font-weight: 500; text-wrap: pretty; }
+  @media (orientation: landscape) and (max-height: 500px) { #story { top: 62px; } #card-story { font-size: 15px; margin-bottom: 8px; padding-bottom: 8px; } }
+  @media (orientation: portrait) and (max-height: 620px) { .sheet { padding: 14px 16px 12px; } #card-story { font-size: 15px; margin-bottom: 8px; padding-bottom: 8px; } #card-title { font-size: 22px; margin-bottom: 4px; } .rows > div { padding: 5px 0; font-size: 15px; } #card-go { height: 44px; margin-top: 8px; } }
   #card-kicker { font-size: 13px; font-weight: 600; opacity: .7; }
   #card-title { font-size: 28px; font-weight: 700; letter-spacing: -.3px; margin: 2px 0 12px; }
   .rows > div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: .5px solid rgba(255, 255, 255, .18); font-size: 17px; }
@@ -86,8 +94,9 @@
   <div id="pop"></div>
   <div id="hint">Drag to steer</div>
   <div id="hand"><svg viewBox="0 0 64 80"><circle cx="24" cy="14" r="12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M24 12c3 0 5 2 5 5v17l14 3c4 1 7 4 7 9v10c0 9-6 16-15 16h-6c-6 0-10-3-13-8L6 46c-2-3 2-7 6-4l7 6V17c0-3 2-5 5-5z" fill="#fff" fill-opacity=".72" stroke="#3a2030" stroke-opacity=".35" stroke-width="1.5"/></svg></div>
+  <div id="story"><b></b><span></span></div>
   <div id="card" class="off"><div class="sheet">
-    <div id="card-kicker">Leg 1</div><h2 id="card-title">Tank filled</h2>
+    <p id="card-story"></p><div id="card-kicker">Stop 1</div><h2 id="card-title">Tank filled</h2>
     <div class="rows"><div><span>Distance</span><b id="st-dist">0</b></div><div><span>Cars passed</span><b id="st-pass">0</b></div><div><span>Close passes</span><b id="st-close">0</b></div></div>
     <button id="card-go">Keep driving</button>
   </div></div>

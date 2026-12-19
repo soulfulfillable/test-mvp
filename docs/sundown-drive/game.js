@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const Q = new URLSearchParams(location.search);
-const MANUAL = Q.has('manual'), FREE = Q.has('free');   // free: open road only (no traffic, no fuel) — the stage-1a feel test            // robot: frames advance only through __game.advance()
+const MANUAL = Q.has('manual'); let FREE = Q.has('free');   // free: open road only (no traffic, no fuel) — the stage-1a feel test            // robot: frames advance only through __game.advance()
 const stage = document.getElementById('stage'), canvas = document.getElementById('view');
 if (Q.has('noblur')) document.documentElement.classList.add('noblur');
 const $ = (id) => document.getElementById(id);
@@ -17,8 +17,11 @@ const hash = (a, b = 0, c = 0) => { let h = (a * 374761393 + b * 668265263 + c *
 
 // ---------------------------------------------------------------- the road: an endless curve, defined by its heading
 const STEP = 3, HW = 6.75, LANE = 3.7;      // node spacing (m), half road width incl. shoulders, lane width
-const theta = (s) => 0.55 * Math.sin(s / 150) + 0.2 * Math.sin(s / 75 + 1.3) + 0.12 * Math.sin(s / 310 + 4);
-const kappa = (s) => 0.55 / 150 * Math.cos(s / 150) + 0.2 / 75 * Math.cos(s / 75 + 1.3) + 0.12 / 310 * Math.cos(s / 310 + 4);
+const theta0 = (s) => 0.55 * Math.sin(s / 150) + 0.2 * Math.sin(s / 75 + 1.3) + 0.12 * Math.sin(s / 310 + 4);
+// the last stretch runs nearly straight for its final kilometre, so the porch light stays ahead of you the whole way in
+const STR = { a: 1e9, b: 1e9 }, strW = (s) => 1 - 0.82 * smooth(STR.a, STR.a + 260, s) * (1 - smooth(STR.b, STR.b + 300, s));
+const theta = (s) => theta0(s) * strW(s), kappa = (s) => s < STR.a - 1 || s > STR.b + 301 ? kappa0(s) : (theta(s + 0.5) - theta(s - 0.5));
+const kappa0 = (s) => 0.55 / 150 * Math.cos(s / 150) + 0.2 / 75 * Math.cos(s / 75 + 1.3) + 0.12 / 310 * Math.cos(s / 310 + 4);
 // the land the road lies on: slow swells, so the road rises and dips with it
 const G = (x, z) => 5 * Math.sin(z / 190 + 0.5 * Math.sin(x / 300)) + 2.5 * Math.sin(z / 83 + 2 + x / 400) + 3 * Math.sin(x / 260 + 1);
 const NX = [0], NZ = [0], NY = [G(0, 0)];
@@ -30,7 +33,7 @@ function roadAt(s, o) {
   return o;
 }
 // canyon cuts: for ~450 m the road runs between red rock walls, then ~500 m of open desert, and so on. 0 = open, 1 = walls.
-const canyonK = (s, side) => smooth(-0.1, 0.35, Math.sin(s / 170 + 0.6)) * smooth(130, 230, Math.abs(s - (globalThis.__s1 || 1e9)));
+const canyonK = (s, side) => smooth(-0.1, 0.35, Math.sin(s / 170 + 0.6)) * smooth(130, 230, Math.abs(s - (globalThis.__s1 || 1e9))) * (globalThis.__home ? smooth(-900, -1100, s - globalThis.__s1) + smooth(200, 400, s - globalThis.__s1) : 1);
 function terrainH(wx, wz, u, roadY) {
   const a = Math.abs(u), w = smooth(HW + 1.5, 110, a);
   const bumps = (0.9 * Math.sin(wx / 23 + 2 * Math.sin(wz / 31)) * Math.sin(wz / 19 + 1) + 0.35 * Math.sin(wx / 7.3 + wz / 5.1)) * smooth(HW + 3, 45, a);
@@ -214,7 +217,7 @@ function rebuild(i0) {
     for (let k = 0; k < 2; k++) { const u = k ? HW : -HW, o = (r * 2 + k) * 3; rPos[o] = A.x + A.rx * u; rPos[o + 1] = A.y; rPos[o + 2] = A.z + A.rz * u; rUv[(r * 2 + k) * 2] = k; rUv[(r * 2 + k) * 2 + 1] = r / BLOCK; } }
   tGeo.attributes.position.needsUpdate = tGeo.attributes.color.needsUpdate = true; tGeo.computeVertexNormals();
   { const n = tGeo.attributes.normal.array; for (let i = 1; i < n.length; i += 3) if (n[i] < 0) { n[i - 1] *= -1; n[i] *= -1; n[i + 1] *= -1; } }
-  rGeo.attributes.position.needsUpdate = rGeo.attributes.uv.needsUpdate = true; globalThis.__s1 = run.s1; buildWalls(i0);
+  rGeo.attributes.position.needsUpdate = rGeo.attributes.uv.needsUpdate = true; globalThis.__s1 = run.s1; globalThis.__home = run.leg === LAST; buildWalls(i0);
   if (!INST) return;
   // --- roadside things, placed by a hash of their cell so they are always the same when you come back to them
   const c0 = Math.floor(i0 / BLOCK), cells = Math.floor(ROWS / BLOCK) - 1; for (const k in INST) INST[k].begin();
@@ -359,24 +362,57 @@ const apronGeo = new THREE.BufferGeometry(), AP_ROWS = 34, apPos = new Float32Ar
 { const idx = [], nor = new Float32Array(AP_ROWS * 6); for (let r = 0; r < AP_ROWS - 1; r++) { const a = r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } for (let i = 0; i < AP_ROWS * 2; i++) nor[i * 3 + 1] = 1;
   apronGeo.setIndex(idx); apronGeo.setAttribute('position', new THREE.BufferAttribute(apPos, 3)); apronGeo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); }
 const apron = new THREE.Mesh(apronGeo, new THREE.MeshStandardMaterial({ color: '#8b8488', roughness: 0.85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); apron.receiveShadow = true; apron.frustumCulled = false; apron.visible = false; scene.add(apron);
+// ---------------------------------------------------------------- the story: the road home. Five stretches; a line or two at each stop.
+const LAST = 5;
+const STORY = { 1: 'I told him I\u2019d never come back. I meant it, too.', 2: 'Found a photo behind the visor. The day we fixed this car. He kept it running. I just drove it away.', 3: 'I\u2019ve got a whole speech ready. I keep practicing it.', 4: 'Second voicemail: \u201cI still watch the road at sundown. Habit, I guess.\u201d', 5: 'I never got to finish the speech.' };
+const HOME_MI = [212, 164, 113, 58, 9];      // what the story says is left at the start of each stretch
+function caption(kicker, text, secs) { const el = $('story'); if (!el) return; el.firstElementChild.textContent = kicker; el.lastElementChild.textContent = text; el.classList.add('show'); clearTimeout(caption.t); caption.t = setTimeout(() => el.classList.remove('show'), secs * 1000); }
+// home: a small house on a rise, one porch light, and somebody who has been watching the road
+const home = new THREE.Group(); home.visible = false; scene.add(home); let beacon = null, dad = null; const homeLamp = new THREE.PointLight('#ffb463', 0, 46, 1.6);
+{ const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o }), add = (geo, mat, x, y, z, parent = home) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const X = HW + 30, Y = 4.2, wood = M('#e9dcc6'), roof = M('#7a3b34'), trim = M('#5a4636'), sand = M('#c98a5a', { roughness: 1 });
+  add(new THREE.CylinderGeometry(15, 27, Y + 1.5, 20), sand, X + 2, Y / 2 - 0.75, 0).castShadow = false;                       // the rise it stands on
+  { const d = add(new THREE.BoxGeometry(22, 0.3, 4.6), M('#b9a58c', { roughness: 1 }), HW + 16.5, Y / 2 - 0.05, 2.4); d.rotation.z = Math.atan2(Y, 21); d.castShadow = false; }   // the drive
+  add(new THREE.BoxGeometry(8.5, 3.6, 7), wood, X + 3, Y + 1.8, -1); { const r = add(new THREE.ConeGeometry(6.6, 2.6, 4), roof, X + 3, Y + 4.9, -1); r.rotation.y = Math.PI / 4; r.scale.set(1.05, 1, 0.92); }
+  add(new THREE.BoxGeometry(2.6, 0.25, 7.4), trim, X - 2.4, Y + 0.12, -1); add(new THREE.BoxGeometry(2.9, 0.18, 7.8), roof, X - 2.3, Y + 3.2, -1); for (const z of [-4.4, 2.4]) add(new THREE.BoxGeometry(0.2, 3.1, 0.2), wood, X - 3.5, Y + 1.6, z);
+  const win = new THREE.MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb45a', emissiveIntensity: 0.4, roughness: 0.4 }); lamps.push(win);
+  add(new THREE.BoxGeometry(0.1, 1.5, 1.6), win, X - 1.28, Y + 2.0, -3.2).castShadow = false; add(new THREE.BoxGeometry(0.1, 1.5, 1.6), win, X - 1.28, Y + 2.0, 1.4).castShadow = false; add(new THREE.BoxGeometry(0.12, 2.3, 1.1), trim, X - 1.28, Y + 1.3, -0.9);
+  add(new THREE.BoxGeometry(0.12, 0.9, 0.5), M('#3a3f48'), HW + 5.2, 1.25, 6.5); add(new THREE.BoxGeometry(0.1, 1.1, 0.1), trim, HW + 5.2, 0.55, 6.5);   // mailbox
+  add(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff0c8', fog: false }), X - 2.4, Y + 2.9, -0.9).castShadow = false; homeLamp.position.set(X - 3, Y + 2.7, -0.9); home.add(homeLamp);
+  beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffb866', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); beacon.position.set(X - 2.4, Y + 2.9, -0.9); home.add(beacon);
+  dad = new THREE.Group(); const shirt = M('#d8cdb8'), skin = M('#d9a384'), pants = M('#4a5568'); dad.body = add(new THREE.CapsuleGeometry(0.3, 0.6, 4, 10), shirt, 0, 1.25, 0, dad); add(new THREE.SphereGeometry(0.22, 12, 10), skin, 0, 1.98, 0, dad); add(new THREE.SphereGeometry(0.225, 12, 6, 0, 6.3, 0, 1.2), M('#c9c9c9'), 0, 2.0, 0, dad);
+  dad.legs = [-0.15, 0.15].map((x) => { const g = new THREE.Group(); g.position.set(x, 0.9, 0); add(new THREE.CapsuleGeometry(0.12, 0.62, 4, 8), pants, 0, -0.43, 0, g); dad.add(g); return g; });
+  dad.arms = [-0.4, 0.4].map((x) => { const g = new THREE.Group(); g.position.set(x, 1.62, 0); add(new THREE.CapsuleGeometry(0.09, 0.5, 4, 8), shirt, 0, -0.32, 0, g); dad.add(g); return g; });
+  dad.p = 0; dad.from = new THREE.Vector3(X - 3.4, Y + 0.25, -0.9); dad.mid = new THREE.Vector3(HW + 24, Y - 0.6, 2.4); dad.to = new THREE.Vector3(HW + 8.6, 0.1, 2.2); dad.position.copy(dad.from); home.add(dad); }
+function homeStep(dt, left, st) { if (!home.visible) return; const dist = home.position.distanceTo(camera.position), sc = 2.6 + dist * 0.024; beacon.scale.set(sc, sc, 1); beacon.material.depthTest = dist < 140; homeLamp.intensity = 26;
+  if ((st === 'arrive' && left < 55) || (st === 'card' && run.card === 'arrive')) dad.p = Math.min(1, dad.p + dt / 5.2);
+  const p = dad.p, e = p * p * (3 - 2 * p), run_ = p > 0 && p < 1 ? 1 : 0; if (e < 0.25) dad.position.lerpVectors(dad.from, dad.mid, e / 0.25); else dad.position.lerpVectors(dad.mid, dad.to, (e - 0.25) / 0.75);
+  dad.rotation.y = -Math.PI / 2 + (p < 1 ? 0 : 0.25); const sw = Math.sin(T * 11) * 0.9 * run_; dad.legs[0].rotation.x = sw; dad.legs[1].rotation.x = -sw; dad.arms[0].rotation.x = -sw * 0.8; dad.arms[1].rotation.x = sw * 0.8; dad.body.position.y = 1.25 + Math.abs(Math.sin(T * 11)) * 0.07 * run_;
+  if (p >= 1) { dad.arms[0].rotation.z = -0.9; dad.arms[1].rotation.z = 0.9; } else dad.arms[0].rotation.z = dad.arms[1].rotation.z = 0; }
 function placeStation(s1) {
-  roadAt(s1, A); station.position.set(A.x, A.y, A.z); station.rotation.y = -A.th; station.visible = true;
-  roadAt(s1 - 60, B); signPost.position.set(B.x + B.rx * (HW + 4), B.y - 0.4, B.z + B.rz * (HW + 4)); signPost.rotation.y = -B.th; signPost.visible = true;
+  if (run.leg === LAST) { roadAt(s1, A); home.position.set(A.x, A.y, A.z); home.rotation.y = -A.th; home.visible = true; dad.p = 0; station.visible = signPost.visible = false; } else home.visible = false;
+  if (run.leg !== LAST) { roadAt(s1, A); station.position.set(A.x, A.y, A.z); station.rotation.y = -A.th; station.visible = true;
+  roadAt(s1 - 60, B); signPost.position.set(B.x + B.rx * (HW + 4), B.y - 0.4, B.z + B.rz * (HW + 4)); signPost.rotation.y = -B.th; signPost.visible = true; }
   for (let r = 0; r < AP_ROWS; r++) { roadAt(s1 - 86 + r * 4, B); const edge = smooth(0, 5, r) * smooth(0, 5, AP_ROWS - 1 - r); for (let k = 0; k < 2; k++) { const u = k ? HW + 1 + edge * 15 : HW - 0.3, o = (r * 2 + k) * 3; apPos[o] = B.x + B.rx * u; apPos[o + 1] = B.y + 0.06; apPos[o + 2] = B.z + B.rz * u; } }
   apronGeo.attributes.position.needsUpdate = true; apron.visible = true;
 }
 function startLeg(n, fresh) {
   for (const c of cars) scene.remove(c.g); cars.length = 0; cans.length = 0;
-  run.leg = n; run.s0 = car.s; run.s1 = car.s + TUNE.legLen + (n - 1) * TUNE.legGrow; run.fuel = 1; run.passed = run.close = run.scrapes = run.cans = 0; run.boost = 0; run.t = 0; run.dist0 = car.dist; run.state = 'drive'; run.card = ''; run.warned = false;
+  run.leg = n; run.s0 = car.s; run.s1 = car.s + (n === LAST ? 1900 : TUNE.legLen + (n - 1) * TUNE.legGrow);
+  if (n === 1 && !FREE && !startLeg.told) { startLeg.told = true; setTimeout(() => caption('Voicemail \u00b7 Dad', '\u201cKid, it\u2019s Dad. No speech. The porch light\u2019s on. Come home whenever.\u201d', 9), MANUAL ? 0 : 900); }
+  { const tg = document.querySelector('#dist .tg'); if (tg) tg.textContent = FREE ? '' : n === LAST ? ' to home' : ' to gas'; }
+  if (n === LAST && !FREE) { const cut = Math.ceil((car.s + 720) / STEP); if (NX.length > cut + 1) NX.length = NZ.length = NY.length = cut + 1;      // forget the road past what is on screen, and lay it again straighter
+    STR.a = cut * STEP + 10; STR.b = run.s1 + 260; }
+  if (n === LAST && !FREE) caption('Last stretch', 'One light on the hill, a long way off.', 6); run.fuel = 1; run.passed = run.close = run.scrapes = run.cans = 0; run.boost = 0; run.t = 0; run.dist0 = car.dist; run.state = 'drive'; run.card = ''; run.warned = false;
   if (fresh) { car.d = car.target = 0; car.dv = 0; car.v = 16; car.slip = 0; car.spinA = car.spinV = 0; run.wide = false; }
-  if (FREE) { run.s1 = 1e9; return; }
+  if (FREE) { run.s1 = 1e9; home.visible = false; station.visible = signPost.visible = apron.visible = false; return; }
   if (!trafficSrc.length) { placeStation(run.s1); blockAt = -1; return; }
   const gap = Math.max(TUNE.rowGapMin, TUNE.rowGap - (n - 1) * 10), vT = TUNE.trafficV + (n - 1) * 1.2; let seed = n * 1000 + Math.floor(car.s);
   const rnd = () => hash(seed++, 77, n);
   for (let s = run.s0 + 190; s < run.s1 + 300; s += gap * (0.75 + rnd() * 0.6)) { const two = rnd() < TUNE.pair + (n - 1) * 0.07, lane = Math.floor(rnd() * 3) - 1, v = vT + (rnd() - 0.5) * 2.4;
     const lanes = two ? [lane, lane === 0 ? (rnd() < 0.5 ? -1 : 1) : (rnd() < 0.5 ? 0 : -lane)] : [lane];
     lanes.forEach((l, i) => { if (Math.abs(s - run.s1) < 60 && l === 1) return; const c = trafficCar(trafficSrc[Math.floor(rnd() * trafficSrc.length)]); c.s = s + i * (4 + rnd() * 10); c.d = l * LANE; c.v = v; cars.push(c); }); }
-  for (let s = run.s0 + 260; s < run.s1 - 220; s += TUNE.canEvery * (1 + (n - 1) * 0.1) * (0.85 + rnd() * 0.3)) cans.push({ s, d: (Math.floor(rnd() * 3) - 1) * LANE, taken: false, m: null });
+  for (let s = run.s0 + 260; s < run.s1 - (n === LAST ? 1000 : 220); s += TUNE.canEvery * (1 + (n - 1) * 0.1) * (0.85 + rnd() * 0.3)) cans.push({ s, d: (Math.floor(rnd() * 3) - 1) * LANE, taken: false, m: null });
   placeStation(run.s1); blockAt = -1;
   msg('gameplay_started');
 }
@@ -409,13 +445,16 @@ function trafficStep(dt) {
   for (let i = used; i < canPool.length; i++) canPool[i].holder.visible = false;
 }
 // result card
-function showCard(kind) { run.state = 'card'; run.card = kind; msg('gameplay_stopped'); $('hint').classList.add('off');
-  $('card-kicker').textContent = 'Leg ' + run.leg; $('card-title').textContent = kind === 'arrive' ? 'Tank filled' : kind === 'crash' ? 'Wrecked' : 'Out of gas';
+function showCard(kind) { run.state = 'card'; run.card = kind; msg('gameplay_stopped'); $('hint').classList.add('off'); const homeNow = kind === 'arrive' && run.leg === LAST;
+  $('card-kicker').textContent = homeNow ? 'Home' : kind === 'arrive' ? `Stop ${run.leg} of ${LAST - 1} \u00b7 ${HOME_MI[run.leg]} mi to home` : `Stretch ${run.leg} \u00b7 ${HOME_MI[run.leg - 1]} mi to home`;
+  $('card-title').textContent = homeNow ? 'Welcome home.' : kind === 'arrive' ? 'Tank filled' : kind === 'crash' ? 'Wrecked' : 'Out of gas';
+  $('card-story').textContent = kind === 'arrive' && !FREE ? STORY[run.leg] || '' : kind === 'arrive' ? '' : 'Back to the last stop. The road\u2019s still there.'; $('card').classList.toggle('home', homeNow);
   $('st-dist').textContent = ((car.dist - run.dist0) / 1609.34).toFixed(1) + ' mi'; $('st-pass').textContent = run.passed; $('st-close').textContent = run.close;
-  $('card-go').textContent = kind === 'arrive' ? 'Keep driving' : 'Try again'; $('card').classList.remove('off');
+  $('card-go').textContent = homeNow ? 'Drive on' : kind === 'arrive' ? 'Keep driving' : 'Try again'; $('card').classList.remove('off');
   if (kind === 'arrive') { run.fuel = 1; audio.shot('pickup', 0.6, 0.8); if (run.leg > (store.best || 0)) { store.best = run.leg; save(); } } }
 function cardGo() { if (run.state !== 'card') return; const kind = run.card; $('card').classList.add('off'); audio.start();
-  if (kind === 'arrive') { interstitial(); startLeg(run.leg + 1, false); car.target = LANE; } else startLeg(run.leg, true); }
+  if (kind === 'arrive' && run.leg === LAST) { FREE = true; startLeg(LAST + 1, false); car.target = LANE; }      // the story is told; the road is yours
+  else if (kind === 'arrive') { interstitial(); startLeg(run.leg + 1, false); car.target = LANE; } else startLeg(run.leg, true); }
 $('card-go').addEventListener('click', cardGo);
 // first-visit hand: it drags across the real screen, through the same steering the finger uses
 const demo = { on: false, t: 0 };
@@ -489,10 +528,10 @@ function step(dt) {
   if (driving) { if (!FREE) run.fuel -= dt / TUNE.tank; if (run.fuel < 0.25 && !run.warned) { run.warned = true; pop('Low fuel'); buzz(30); } if (run.fuel <= 0) { run.fuel = 0; run.state = 'empty'; run.t = 0; msg('gameplay_stopped'); }
     else if (car.s > run.s1 - 78) { run.state = 'arrive'; run.t = 0; run.wide = true; input.touchId = null; endDemo(); }
     else if (run.wide && Math.abs(car.d) < HW - 0.5) run.wide = false; }
-  else if (st === 'arrive' && car.v === 0 && run.t > 1) showCard('arrive');
+  else if (st === 'arrive' && car.v === 0 && run.t > 1 && (run.leg !== LAST || dad.p >= 1)) showCard('arrive');
   else if (st === 'crash' && run.t > 1.7) showCard('crash');
   else if (st === 'empty' && car.v === 0) showCard('empty');
-  setTime(((run.leg - 1) + clamp((car.s - run.s0) / (run.s1 - run.s0), 0, 1)) * 0.3 + (+Q.get('tod') || 0));
+  setTime(((run.leg - 1) + clamp((car.s - run.s0) / (run.s1 - run.s0), 0, 1)) * 0.235 + (+Q.get('tod') || 0)); homeStep(dt, run.s1 - car.s, st);
   // --- the body: slide, lean, squat, bounce
   const over = Math.abs(car.aLat) - 5.2;
   car.slip = damp(car.slip, over > 0 && car.v > 8 ? clamp(over * 0.045, 0, 0.27) * Math.sign(car.aLat) : 0, over > 0 ? 7 : 3.2, dt);
