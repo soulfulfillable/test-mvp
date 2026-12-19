@@ -159,6 +159,7 @@ async function build(opts) {
       c.g.position.set((i % 2 ? 0.012 : -0.012) + sway, 0.03 + PH * 0.42 + i * step, 0);
       { const tv = Math.min(it.tone, 0.5 + (it.tone - 0.5) * 0.55); c.up.material.color.set(tone(tv)); c.low.material.color.set(tone(tv + 0.1)); }
     }
+    { const q = jig > 0 ? Math.sin(Math.min(1, jig) * Math.PI) * 0.22 : 0; s.g.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5); }   // a new pancake lands: the stack squashes, then springs back
     const n = Math.min(list.length, s.cakes.length), top = 0.03 + n * step + 0.012;
     s.syr.visible = !!syrup && n > 0; s.syr.position.y = top;
     s.drips.forEach((d, k) => { d.visible = s.syr.visible; const a = k * 2.1 + 0.4; d.position.set(Math.cos(a) * 0.3, top - 0.06 - k * 0.012, Math.sin(a) * 0.3); });
@@ -231,10 +232,10 @@ async function build(opts) {
     const a = toScreen(-nCells / 4 * 0.6 - 0.65, GRID_Y, 1.0), b = toScreen(nCells / 4 * 0.6 + 0.65, GRID_Y, 1.0);
     L.plate = { x: a.x, w: b.x - a.x, y: a.y, h: 0 };
     const gap = Math.abs(toScreen(SLOT_X[1], TICKET_Y, TICKET_Z).x - toScreen(SLOT_X[0], TICKET_Y, TICKET_Z).x);
-    const tTop = toScreen(0, TICKET_Y + 0.5, TICKET_Z).y, tBot = toScreen(0, TICKET_Y - 0.5, TICKET_Z).y;
+    const tTop = toScreen(0, TICKET_Y + 0.5, TICKET_Z).y, tBot = toScreen(0, TICKET_Y - 0.56, TICKET_Z).y;
     L.cust = SLOT_X.map((x, i) => {
       const tk = toScreen(x, TICKET_Y, TICKET_Z), pl = toScreen(x, COUNTER_Y + 0.05, PLATE_Z), pe = toScreen(x + 0.34, COUNTER_Y + 0.05, PLATE_Z);
-      const bw = Math.max(50, Math.min(gap * 0.92, 132)), bh = Math.max(38, Math.min(bw * 0.78, tBot - tTop));
+      const bw = Math.max(50, Math.min(gap * 0.92, 132)), bh = Math.max(38, Math.min(bw * 1.2, tBot - tTop));
       return { x: tk.x, gap, plate: { x: pl.x, y: pl.y, r: pe.x - pl.x }, bubble: { x: tk.x, y: tk.y, w: bw, h: bh }, here: !!(actors[i] && actors[i].here) };
     });
     const sp = toScreen(SPARE.x, SHELF_Y + 0.08, SPARE.z), se = toScreen(SPARE.x + 0.36, SHELF_Y + 0.08, SPARE.z);

@@ -90,3 +90,4 @@
 ## 진행 기록
 - 2026-12-19 기획서 작성, 개발 세션 시작(`session_01GVpU8hbwT7sGLnRVQCsE4q`, 브랜치 `claude/flapjack-stand`).
 - 2026-12-19 개발 1차: 규칙·조작·소리(CC0 실제 음원)·Bridge·로봇 완성(2D) → 사용자 피드백으로 그리기를 3D 로 교체(`playables/flapjack/view3d.js`). 로봇 63/63(3D). `docs/flapjack-stand/` 배포. Playgama 초안은 아직.
+- 2026-12-19 개발 2차: 장면을 시험 장면 2판 구도(KayKit 부품 가게 + Blocky 손님, 주문 창·창턱 접시·주문표)로 교체. 로봇 63/63, main 배포·실제 주소 확인. 남은 것: Playgama 양식·커버·업로드(승인 창 — Head 에 먼저 알림), 실제 폰 느낌 피드백.

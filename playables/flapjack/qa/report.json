@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T02:55:32.851Z",
+ "startedAt": "2026-12-19T03:05:44.374Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -27,7 +27,7 @@
   {
    "name": "a touch ends the demo at once and the same touch pours",
    "ok": true,
-   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.007399999999988728}"
+   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.01580000000002292}"
   },
   {
    "name": "gameplay_started sent on the first pour",
@@ -182,7 +182,7 @@
   {
    "name": "Day 3 (bot): ends, goal met",
    "ok": true,
-   "detail": "$303 of $60, sold 44, perfect 44, burnt 0, left 0"
+   "detail": "$301 of $60, sold 44, perfect 44, burnt 0, left 0"
   },
   {
    "name": "second day of the visit: interstitial asked for when the day ends (not on a button)",
@@ -197,7 +197,7 @@
   {
    "name": "Day 5 (bot): ends, goal met",
    "ok": true,
-   "detail": "$383 of $100, sold 54, perfect 56, burnt 0, left 0"
+   "detail": "$381 of $100, sold 54, perfect 55, burnt 0, left 0"
   },
   {
    "name": "all three upgrades were bought along the way",
@@ -427,12 +427,12 @@
   "day3_good": {
    "day": 3,
    "sales": 144,
-   "tips": 159,
+   "tips": 157,
    "perfect": 44,
    "burnt": 0,
    "sold": 44,
    "walked": 0,
-   "total": 303,
+   "total": 301,
    "met": true,
    "goal": 60,
    "doubled": false
@@ -453,12 +453,12 @@
   "day5_good": {
    "day": 5,
    "sales": 186,
-   "tips": 197,
-   "perfect": 56,
+   "tips": 195,
+   "perfect": 55,
    "burnt": 0,
    "sold": 54,
    "walked": 0,
-   "total": 383,
+   "total": 381,
    "met": true,
    "goal": 100,
    "doubled": false,
@@ -466,13 +466,13 @@
   },
   "day1_sloppy": {
    "day": 1,
-   "sales": 54,
-   "tips": 33,
-   "perfect": 9,
-   "burnt": 12,
+   "sales": 52,
+   "tips": 28,
+   "perfect": 6,
+   "burnt": 14,
    "sold": 22,
    "walked": 0,
-   "total": 87,
+   "total": 80,
    "met": true,
    "goal": 25,
    "doubled": false
@@ -480,12 +480,12 @@
   "day5_sloppy": {
    "day": 5,
    "sales": 195,
-   "tips": 132,
-   "perfect": 24,
+   "tips": 139,
+   "perfect": 28,
    "burnt": 0,
    "sold": 57,
    "walked": 0,
-   "total": 327,
+   "total": 334,
    "met": true,
    "goal": 100,
    "doubled": false,

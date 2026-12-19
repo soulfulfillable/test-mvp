@@ -877,7 +877,7 @@
       var py = y - k * gap, done = k < have;
       g.beginPath(); g.ellipse(x, py, w / 2, th / 2 + 1, 0, 0, 7);
       if (done) { g.fillStyle = '#d19a3e'; g.fill(); g.fillStyle = '#e8bd6a'; g.beginPath(); g.ellipse(x, py - th * 0.16, w / 2 - 1.5, th / 2 - 1, 0, 0, 7); g.fill(); }
-      else { g.fillStyle = '#fff'; g.fill(); g.strokeStyle = glow && k === have ? '#cf3327' : '#b7aea3'; g.lineWidth = glow && k === have ? 2.2 : 1.5; g.setLineDash(glow && k === have ? [] : [3, 3]); g.stroke(); g.setLineDash([]); }
+      else { g.fillStyle = L.is3d ? '#f1e7d3' : '#fff'; g.fill(); g.strokeStyle = glow && k === have ? '#cf3327' : '#b7aea3'; g.lineWidth = glow && k === have ? 2.2 : 1.5; g.setLineDash(glow && k === have ? [] : [3, 3]); g.stroke(); g.setLineDash([]); }
     }
     if (butter) { g.fillStyle = '#ffe07a'; rr(g, x - w * 0.14, y - (need - 1) * gap - th * 0.75, w * 0.28, th * 0.6, 2); g.fill(); g.strokeStyle = '#c9a43a'; g.lineWidth = 1; g.stroke(); }
   }
@@ -889,10 +889,20 @@
     var pulse = glow ? 0.5 + 0.5 * Math.sin(now / 170) : 0;
     g.save(); g.globalAlpha = a; g.translate(b.x, b.y); g.scale(0.9 + 0.1 * a, 0.9 + 0.1 * a);
     if (glow) { g.fillStyle = 'rgba(255,224,122,' + (0.5 + 0.4 * pulse) + ')'; rr(g, -b.w / 2 - 4, -b.h / 2 - 4, b.w + 8, b.h + 8, 14 * UI); g.fill(); }
+    var barH, iw;
+    if (L.is3d) {   // an order ticket clipped to the rail above the window, right over its guest
+      g.rotate(Math.sin(now / 620 + i * 1.7) * 0.03);
+      g.fillStyle = 'rgba(60,40,20,.18)'; rr(g, -b.w / 2 + 1, -b.h / 2 + 3, b.w, b.h, 7 * UI); g.fill();
+      g.fillStyle = '#fffdf6'; rr(g, -b.w / 2, -b.h / 2, b.w, b.h, 7 * UI); g.fill();
+      g.fillStyle = '#cf3a2e'; rr(g, -b.w * 0.13, -b.h / 2 - 5, b.w * 0.26, 12, 4); g.fill();
+      barH = Math.max(5, b.h * 0.09); iw = Math.min(b.w * 0.66, (b.h - barH - 30) / 0.8);
+      stackIcon(g, 0, b.h * 0.5 - barH - 15 - iw * 0.13, iw, c.need, c.have.length, c.butter, glow);
+    } else {
     g.fillStyle = '#fff'; rr(g, -b.w / 2, -b.h / 2, b.w, b.h, 11 * UI); g.fill();
     g.beginPath(); g.moveTo(-7, b.h / 2 - 1); g.lineTo(0, b.h / 2 + 8); g.lineTo(7, b.h / 2 - 1); g.fill();
-    var barH = Math.max(5, b.h * 0.1), iw = Math.min(b.w * 0.56, (b.h - barH - 26) / 0.92);
+    barH = Math.max(5, b.h * 0.1); iw = Math.min(b.w * 0.56, (b.h - barH - 26) / 0.92);
     stackIcon(g, 0, b.h * 0.5 - barH - 16 - iw * 0.13, iw, c.need, c.have.length, c.butter, glow);
+    }
     // patience: the band everyone can see shrinking
     var k = clamp(c.pat / c.patMax, 0, 1), bx = -b.w / 2 + 7, bw = b.w - 14, by = b.h / 2 - barH - 6;
     g.fillStyle = '#ebe6de'; rr(g, bx, by, bw, barH, barH / 2); g.fill();
