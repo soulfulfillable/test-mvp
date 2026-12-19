@@ -4,6 +4,9 @@
 
 - **(12-19, Head) Playgama 도구는 승인 창이 뜬다 — 개발 세션이 조용히 멈춘다.** Flapjack 세션이 `update_application_form` 승인 창에서 30분 서 있었다(사용자가 그 세션을 안 보고 있었음). 개발 세션은 ① 승인 창이 필요 없는 일(게임·로봇·빌드·main 반영)을 먼저 끝내고 ② Playgama 양식·커버·업로드는 맨 뒤 한 묶음으로 모으고 ③ 시작하기 전에 Head 에게 "승인 창이 N번 뜬다"고 send_message 한다. Head 는 점검 때 `list_sessions(children:true)` 의 status_bucket(BLOCKED)·needs_action 을 먼저 본다.
 
+- **(12-19, Head) 무료 CC0 '진짜 차 비율' 모델 89종** — `github.com/kayquer/rally-cars-low-poly-3d-models`(CC0 1.0, 가상의 차 — 실제 브랜드 아님). 한 대 150~230KB GLB, 바퀴·문·등이 따로 있는 물체, 앞이 +Z. Kenney Car Kit(상자 같은 장난감 차)은 사용자에게 "그래픽 구려"로 읽혔다. 받는 법: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 <주소>`. 미리보기 `plans/ref/sundown-drive-cc0-cars.jpg`. (`mintdotgg/free-3d-models` 는 목록만 있고 파일은 다른 주소라 이 환경에서 못 받는다.)
+- **(12-19, Head) 그림이 "구려"로 읽히는 원인은 대개 넷**: ①주인공 물체가 상자 같다 ②화면 가까이에 큰 것이 없다(평평한 땅에 작은 소품) ③바닥·길에 질감이 없다 ④빛 번짐·거리 안개가 없다. 같은 플랫폼(Playgama) 같은 분류의 게임 커버·미리보기 영상을 먼저 보고 비교하면 바로 보인다(`playgama.com/category/<분류>` → 게임 페이지의 `_og.jpg`, `p-video/...mp4`).
+
 ## 공용 작업 중 (공용 파일을 고칠 때 먼저 적고, 끝나면 지운다)
 - **2026-11-28 기획 파트너: `.github/workflows/deploy-pages.yml` 고침(끝남).** 11-22 18:05Z 부터 Pages 배포가 "No artifacts named github-pages were found" 로 계속 실패해 **사이트가 닷새 동안 옛 판**이었다(Arrow Topple 7차 판정 수정이 실제로는 안 올라가 있었음). GitHub 쪽에서 알려진 문제(올리자마자 같은 작업에서 배포하면 artifact 를 못 찾음) → build/deploy 두 작업으로 나누고 deploy 를 최대 3번 시도하게 바꿈. **모든 세션: main 에 올린 뒤 `Deploy GitHub Pages` 실행이 success 인지 꼭 확인할 것**(커밋이 main 에 있는 것만으로는 배포된 게 아니다).
 

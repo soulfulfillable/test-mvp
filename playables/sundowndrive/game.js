@@ -226,9 +226,18 @@ const car = { s: 90, d: 0, dv: 0, v: 26, target: 0, slip: 0, roll: 0, pitch: 0, 
 const carRoot = new THREE.Group(), chassis = new THREE.Group(); carRoot.add(chassis); scene.add(carRoot);
 const wheels = []; const CAR_SCALE = 2.0; let myLights = [];
 const head = new THREE.SpotLight('#fff1d0', 0, 110, 0.5, 0.7, 1.5); head.position.set(0, 1.5, 1.6); head.target.position.set(0, -1.5, 34); carRoot.add(head, head.target);   // headlights: only lit once it gets dark
+// the truck is what you look at all game, and the model is blocky — so it gets the light: a soft reflection of the evening sky on paint and glass, and a dark contact patch under it
+const carMats = []; let _env = null;
+function skyEnv() { if (_env) return _env; const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 24, 16), col = [], p = geo.attributes.position, c = new THREE.Color();
+  const lo = new THREE.Color('#5a3a2c'), hz = new THREE.Color('#ffb46e'), up = new THREE.Color('#5b6fb5');
+  for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 10, glow = Math.max(0, p.getZ(i) / 10); if (h < 0) c.copy(hz).lerp(lo, Math.min(1, -h * 4)); else c.copy(hz).lerp(up, Math.min(1, h * 1.6)); c.multiplyScalar(1 + glow * glow * (1 - Math.abs(h)) * 1.4); col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const pm = new THREE.PMREMGenerator(renderer); _env = pm.fromScene(sc, 0.02).texture; pm.dispose(); geo.dispose(); return _env; }
+const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(20,8,14,.62)'); g.addColorStop(0.6, 'rgba(20,8,14,.4)'); g.addColorStop(1, 'rgba(20,8,14,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.renderOrder = 1; scene.add(m); return m; })();
 async function buildCar() {
   const g = (await load('truck')).scene; g.scale.setScalar(CAR_SCALE);
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.55; } });
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.34; o.material.envMap = skyEnv(); o.material.envMapIntensity = 0.9; carMats.push(o.material); } });
   carRoot.add(g); g.updateMatrixWorld(true);
   for (const o of [...g.children]) { if (/^wheel-(front|back)-(left|right)$/.test(o.name)) { o.rotation.order = 'YXZ'; wheels.push(o); } else chassis.attach(o); }
   myLights = tailLights(carRoot, chassis);
@@ -405,7 +414,8 @@ const audio = { ctx: null, on: false, muted: false, loops: {}, shots: {}, master
   mute(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m || this.platformOff ? 0 : 1, this.ctx.currentTime, 0.03); $('mute-on').style.display = m ? 'none' : ''; $('mute-off').style.display = m ? '' : 'none'; if (store.muted !== m) { store.muted = m; save(); } },
   pause(p) { if (this.ctx) p ? this.ctx.suspend() : this.ctx.resume(); } };
 $('mute').addEventListener('click', () => { audio.start(); audio.mute(!audio.muted); });
-const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+let gestured = false; for (const ev of ['touchend', 'mousedown', 'keydown']) addEventListener(ev, () => { gestured = true; }, { passive: true, capture: true });
+const buzz = (ms) => { if (!gestured) return; try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };      // browsers warn about vibrating before the first tap
 
 // ---------------------------------------------------------------- one step of the world
 const cam = { th: 0, d: 0, y: 0, fov: 60, kick: 0, init: false, st: 0 }, camA = new THREE.Vector3(), camB = new THREE.Vector3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
@@ -457,7 +467,8 @@ function step(dt) {
   carRoot.position.set(x, gy, z); carRoot.rotation.set(-Math.atan(slope), Math.PI - (P.th + car.yaw), 0, 'YXZ');
   chassis.rotation.set(car.pitch + car.bv * 0.012, 0, car.roll); chassis.position.y = car.bounce;
   for (const w of wheels) { w.rotation.x = car.spin; w.rotation.y = w.name.includes('front') ? car.steer : 0; }
-  const braking = st === 'arrive' || st === 'crash' || aLong < -2.5, ts = (braking ? 2.1 : 1.15) + night * 1.2; for (const l of myLights) l.scale.set(ts, ts, 1);
+  const braking = st === 'arrive' || st === 'crash' || aLong < -2.5, ts = braking ? 2.3 + night * 0.8 : 0.5 + night * 1.2; car.lamp = damp(car.lamp || 0.5, ts, braking ? 30 : 6, dt); for (const l of myLights) l.scale.set(car.lamp, car.lamp, 1);
+  blob.position.set(x, gy + 0.04, z); blob.rotation.set(-Math.PI / 2 + Math.atan(slope), 0, P.th + car.yaw, 'YXZ'); for (const m of carMats) m.envMapIntensity = 0.9 - night * 0.6;
   head.intensity = night * 1500; for (const m of lamps) m.emissiveIntensity = 0.3 + night * 1.6;
   // --- dust, tyre marks
   const sliding = Math.abs(car.slip) > 0.05 && car.v > 8, heavy = Math.abs(car.slip) > 0.11 && car.v > 8;
@@ -507,7 +518,19 @@ function hud() { if (T - hudT < 0.1 && hudS >= 0) return; hudT = T; const mph = 
   if (f !== hudF) { hudF = f; $('fuel-fill').style.width = f + '%'; $('fuel').classList.toggle('low', f < 25); } }
 
 // ---------------------------------------------------------------- size, loop, boot
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; portrait = w / h < 1; camera.fov = cam.fov = portrait ? 62 : 48; camera.updateProjectionMatrix();
+// --- look test (opt-in, ?post=1): bloom + colour grade + vignette, to measure whether phones can afford it. ?fps=1 prints the frame time.
+let post = null; const draw = globalThis.__draw = () => { if (post) post.render(); else renderer.render(scene, camera); };
+async function initPost() { if (!Q.has('post')) return;
+  const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map((n) => import('three/addons/postprocessing/' + n + '.js')));
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.has('nomsaa') ? 0 : 4 }); post = new EffectComposer(renderer, rt);
+  post.addPass(new RenderPass(scene, camera)); post.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), +Q.get('bloom') || 0.35, 0.6, 0.82)); post.addPass(new OutputPass());
+  post.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, 1.12); c = mix(c * vec3(.94,.96,1.08), c * vec3(1.06,1.0,.92), smoothstep(.15,.75,l)); c = (c - .5) * 1.06 + .5; vec2 d = vUv - .5; c *= 1.0 - dot(d, d) * .55; gl_FragColor = vec4(c, 1.0); }' }));
+  resize(); }
+let fpsEl = null, fpsAcc = 0, fpsN = 0, fpsMax = 0;
+function fpsTick(dt) { if (!Q.has('fps')) return; if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:9;font:600 13px ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:6px;pointer-events:none'; stage.appendChild(fpsEl); }
+  fpsAcc += dt; fpsN++; fpsMax = Math.max(fpsMax, dt); if (fpsAcc >= 1) { fpsEl.textContent = (fpsN / fpsAcc).toFixed(0) + ' fps · worst ' + (fpsMax * 1000).toFixed(0) + ' ms · ' + renderer.domElement.width + 'x' + renderer.domElement.height + (post ? ' · post' : '') + ' · q' + quality.level; fpsAcc = fpsN = fpsMax = 0; } }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); if (post) { post.setPixelRatio(renderer.getPixelRatio()); post.setSize(w, h); } camera.aspect = w / h; portrait = w / h < 1; camera.fov = cam.fov = portrait ? 62 : 48; camera.updateProjectionMatrix();
   dustPts.material.uniforms.px.value = h * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)) * 0.5; }
 addEventListener('resize', resize);
 let last = 0, paused = false, frames = 0;
@@ -520,7 +543,7 @@ function watch(dt) { if (MANUAL || Q.has('dpr')) return; if (quality.wait > 0) {
 // swallows touches. The world waits behind it, so the hand demo and the first cars are not spent on a covered screen.
 let splash = false, splashEnd = 0;
 function splashGone() { if (!splash) return true; if (document.getElementById('loading-overlay') && performance.now() < splashEnd) return false; splash = false; window.__pin(); if (store.demo !== 'v1' && !Q.has('nodemo')) startDemo(); return true; }
-function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused || !splashGone()) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); renderer.render(scene, camera); frames++; watch(dt); }
+function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused || !splashGone()) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); draw(); frames++; watch(dt); fpsTick(dt); }
 document.addEventListener('visibilitychange', () => { paused = document.hidden; audio.pause(paused); });
 
 const B_ = window.bridge || null; let bridgeReady = false, adOpen = false;
@@ -539,7 +562,7 @@ async function boot() {
   INST = { cactus: new Inst(cactus.scene, 70), bush: new Inst(bush.scene, 260, { shadow: false }), bushL: new Inst(bushL.scene, 90), rockS: new Inst(rockS.scene, 70, { color: '#b9603f' }), rockL: new Inst(rockL.scene, 40, { color: '#c2633f' }), rockT: new Inst(rockT.scene, 24, { color: '#b5573a' }) };
   await Promise.race([init, new Promise((r) => setTimeout(r, 3000))]); await loadStore(); if (store.muted) audio.mute(true);
   startLeg(1, false);
-  step(0.016); renderer.render(scene, camera);
+  await initPost(); step(0.016); draw();
   $('load').classList.add('off'); if (MANUAL) window.__pin(); splash = !MANUAL; splashEnd = performance.now() + 8000;
   if (bridgeReady) { try { B_.platform.sendMessage('game_ready');
     B_.platform.on(B_.EVENT_NAME.PAUSE_STATE_CHANGED, (p) => { paused = !!p || document.hidden; audio.pause(paused); });
@@ -552,6 +575,6 @@ window.__game = { car, cam, input, audio, camera, scene, renderer, run, cars, ca
   roadAt: (s) => roadAt(s, {}), kappa, HW, LIMIT, quality,
   probe() { camera.updateMatrixWorld(); carRoot.updateMatrixWorld(true); const v = carRoot.position.clone().setY(carRoot.position.y + 1).project(camera), a = carRoot.localToWorld(new THREE.Vector3(-1.1, 1, 0)).project(camera), b = carRoot.localToWorld(new THREE.Vector3(1.1, 1, 0)).project(camera);
     return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, w: Math.abs(a.x - b.x) / 2, dust: dust.filter((p) => p.life > 0).length, skids: skI, wheels: wheels.length, scrollTop: (document.scrollingElement || document.documentElement).scrollTop, state: run.state, fuel: run.fuel, carsNear: cars.filter((c) => c.g.visible).length, hint: !$('hint').classList.contains('off'), block: blockAt, inst: INST ? Object.fromEntries(Object.entries(INST).map(([k, v]) => [k, v.n])) : null, mesas: mesas.reduce((n, m) => n + m.count, 0), poles: poles.count }; },
-  advance(sec, fn, draw = true) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) { if (fn) fn(i / 60); step(1 / 60); } if (draw) { renderer.render(scene, camera); frames++; } },
+  advance(sec, fn, draw = true) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) { if (fn) fn(i / 60); step(1 / 60); } if (draw) { globalThis.__draw(); frames++; } },
   set paused(p) { paused = p; }, get paused() { return paused; } };
 boot().catch((e) => { console.error(e); $('load').textContent = 'Could not start 3D on this device'; });
