@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Playgama Bridge SDK must be the first script in <head>, loaded normally (local copy, see CREDITS.md). -->
+<script src="playgama-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sundown Drive</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* In-app browser sheets (iOS): keep a 240px scroll buffer under a fixed stage so a finger that drifts
+     downward scrolls the buffer instead of dragging the sheet closed. The stage stays touch-action: pan-y. */
+  html { height: 100%; overflow: auto; overscroll-behavior: none; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body {
+    height: calc(100% + 240px); overflow: hidden; overscroll-behavior: none; background: #1b1626;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+  #stage { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y; background: #f0a36b; }
+  #view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none;
+    padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+    color: #fff; text-shadow: 0 1px 10px rgba(40, 14, 30, .55); }
+  #speed { font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .unit { font-size: 13px; font-weight: 600; opacity: .85; margin-left: 4px; letter-spacing: .2px; }
+  .grow { flex: 1; }
+  #dist { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 6px; }
+  .btn { pointer-events: auto; width: 40px; height: 40px; border: 0; border-radius: 20px; background: rgba(30, 16, 34, .34);
+    color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn:active { background: rgba(30, 16, 34, .55); }
+  #hint { position: absolute; left: 0; right: 0; bottom: calc(15% + env(safe-area-inset-bottom)); text-align: center; color: #fff;
+    font-size: 17px; font-weight: 600; text-shadow: 0 1px 10px rgba(40, 14, 30, .6); pointer-events: none; transition: opacity .5s; }
+  #hint.off { opacity: 0; }
+  #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
+    font-weight: 600; background: linear-gradient(#3b3463, #c75a6a 55%, #f0a36b); transition: opacity .6s; }
+  #load.off { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <div><span id="speed">0</span><span class="unit">mph</span></div>
+    <div class="grow"></div>
+    <div id="dist">0.0<span class="unit">mi</span></div>
+    <button class="btn" id="mute" aria-label="Sound">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="mute-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path id="mute-off" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg>
+    </button>
+  </div>
+  <div id="hint">Drag to steer</div>
+  <div id="load">Sundown Drive</div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
