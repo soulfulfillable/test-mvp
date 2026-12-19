@@ -55,5 +55,26 @@
 - "뭘 하는 건지 바로 알겠고, 굽는 맛이 있다" → Playgama 공개 여부 묻기 → 2단계(Day 30 까지, 토핑·손님 종류, 가게 꾸미기).
 - 아니면 무엇이 이상한지 듣고 지목된 것만 고치거나, 크게 바꿀 땐 구성이 다른 판으로(사용자 선호).
 
+## 그림 방향 — 3D 로 간다 (2026-12-19, Head)
+
+사용자 원문: "근데 저것도 그냥 2d로 허접한데,, 짐짜 게임같이.. 그런거 대체 어떻게하는거냐 레퍼런스라도 봐보면 안되냐"
+
+**레퍼런스(Playgama 요리·가게 게임, 미리보기 영상 프레임으로 확인)** — 이름·그림·화면 배치는 베끼지 않는다. '어떻게 만들어졌나'만 본다.
+- Cooking City / Cooking Marina: **화가가 그린 2D 그림**(손님·기계·음식 한 장 한 장). 코드로 그린 도형이 하나도 없다.
+- Chef Tycoon / Pizza Inc. / Boba Bay: **3D 모델 + 빛·그림자**. 사람이 걸어 다니고, 물건에 부피와 그림자가 있다.
+- 공통점: ① 진짜 그림 재료(모델·그림) ② 빛과 그림자, 깊이 ③ 가만히 있어도 움직임 ④ 색 몇 개로 통일. 우리 게임이 허접해 보인 건 ①이 없어서(코드로 그린 납작한 도형)다.
+
+**우리 길: three.js 3D + 무료(CC0, 상업 사용 가능) 모델 팩** — 돈 0, 이 환경에서 바로 받을 수 있음(확인함).
+- 주방·식기: KayKit Restaurant Bits 1.0 (`github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0`, gltf 289개 — 접시·그릇·팬·화구·조리대·주문 창·상자·테이블·의자·병). 텍스처 1장(`restaurantbits_texture.png`)을 같은 폴더에 둬야 함.
+- 손님: Kenney Mini Characters (npm `@netforge/asset-library-files` 의 `library/lowpoly/mini_female_a~f·mini_male_a~f.glb`, 개당 ~75KB, **idle·walk·emote-yes·sit·pick-up 애니메이션 포함**). meshopt 압축이라 `GLTFLoader.setMeshoptDecoder(MeshoptDecoder)` 필수, `material.metalness=0` 으로 안 바꾸면 그늘이 새까맣게 나온다.
+- 나무·덤불: 같은 npm 묶음의 Quaternius 모델.
+- 팬케이크·철판·가게·간판·시럽·버터·블루베리: 코드로 만든 3D(LatheGeometry + 그러데이션 텍스처, RoundedBoxGeometry). 반죽→노릇 색 변화는 텍스처만 바꾸면 된다.
+- **시험 장면(Head 가 만든 한 화면, 움직임 있음): https://soulfulfillable.github.io/test-mvp/flapjack-look/** (`docs/flapjack-look/`, 1.6MB — three 692KB + 모델). 폰 390×844·PC 1280×800 콘솔 오류 0.
+  - 쓴 값: ACES 톤매핑·노출 1.12, 반구광 1.15 + 따뜻한 직사광 2.6(PCFSoft 그림자 2048), 카메라 fov 41, (0,7.3,8.9)→(0,1.2,.55), 세로 화면 폭 = 높이×0.56 까지.
+  - 화면 배치: 위 = 간판·주문 말풍선·손님 / 가운데 = 내놓는 판(접시) / 그 아래 = 철판 3×2 / 맨 앞 = 재료(반죽 그릇·버터·시럽·블루베리 = 탭 대상).
+- **시험 장면의 아쉬운 점(개발 세션이 고칠 것)**: 손님 얼굴이 판매대에 반쯤 가리고 머리가 큼(카메라를 조금 낮추거나 손님을 뒤로·작게) / 간판이 위쪽 숫자 표시와 겹침 / 맨 아래 띠가 비어 있음(가게 키우기 버튼 자리) / 뒤집히는 팬케이크가 뒤집개를 뚫고 지나감.
+- 지킬 것: three.js 는 파일로 같이 묶는다(외부 주소에서 불러오지 않음 — Playgama 묶음은 혼자 돌아가야 함). 숫자·버튼은 HTML 로 위에 얹는다(`DESIGN.md`). 실제 폰에서 버벅이지 않는지는 사용자 폰으로만 확인 가능(헤드리스는 3~15fps 라 판단 불가) → "확인 못 함"으로 적는다. `CREDITS.txt` 에 출처를 적는다(CC0 라 의무는 아님).
+- **표지·아이콘 그림**(Playgama 목록에서 눌러 보게 만드는 그림)은 레퍼런스가 전부 '그린 그림+로고'다. 이건 그림 생성(Higgsfield, 12-19 기준 1,162 크레딧 있음)을 써야 하는데 **크레딧을 쓰는 일이라 사용자 '응' 이 있어야 한다** — 게임이 돌아간 뒤에 묻는다.
+
 ## 진행 기록
-- 2026-12-19 기획서 작성, 개발 세션 시작(브랜치 `claude/flapjack-stand`).
+- 2026-12-19 기획서 작성, 개발 세션 시작(`session_01GVpU8hbwT7sGLnRVQCsE4q`, 브랜치 `claude/flapjack-stand`).
