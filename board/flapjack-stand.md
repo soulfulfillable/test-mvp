@@ -15,7 +15,7 @@
 ## 지금 상태 (3줄 이내)
 - 플레이 주소: https://soulfulfillable.github.io/test-mvp/flapjack-stand/ (3D, Day 1~5, 가게 키우기 3종, 주간 카드).
 - 로봇: `cd playables/flapjack && node robot.js` → 63/63. 스크린샷 `playables/flapjack/qa/`.
-- Playgama 초안 아직 없음.
+- Playgama 초안 만듦: applicationId `cmxtsj8uu2lkhgy0hheb4nz9m` (DRAFT, 공개 안 함).
 
 ## 다음 할 일 / 사용자에게 받을 것
 - 사용자: 폰에서 한 판 해 보고 느낌만. (속도가 느리면 알려 주기 — 기기 사양 낮을 때 그림자 끄는 옵션 있음)

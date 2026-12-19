@@ -261,7 +261,7 @@ async function botDay(page, mode, speed) {
   // covers
   for (const [name, w, h] of [['cover-800x800', 800, 800], ['cover-1080x1920', 1080, 1920], ['cover-1920x1080', 1920, 1080]]) {
     ({ context, page } = await open(browser, w, h, { hash: '#cover-debug' }));
-    await sleep(3500);
+    await sleep(9000);   // the Bridge splash and the 3D models need time in headless
     fs.mkdirSync(path.join(ROOT, 'covers'), { recursive: true });
     await page.screenshot({ path: path.join(ROOT, 'covers', name + '.png') });
     await context.close();
