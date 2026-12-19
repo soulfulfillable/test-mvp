@@ -7,6 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Flapjack Stand</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root { --red: #cf3327; --ink: #2a2622; --paper: #f1f5e6; --line: #b9cdb0; }
@@ -20,7 +21,17 @@
   /* opened as a plain page (often an in-app browser sheet): a scroll buffer eats vertical drags so the sheet stays open */
   html:not(.framed) body { height: calc(100% + 240px); }
   #app { position: fixed; inset: 0; overflow: hidden; }
+  #gl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   #game { display: block; position: absolute; inset: 0; touch-action: pan-y; }
+  #hud { position: absolute; z-index: 4; left: calc(10px + env(safe-area-inset-left)); top: calc(6px + env(safe-area-inset-top)); right: calc(140px + env(safe-area-inset-right));
+    height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 13px; border-radius: 19px; background: rgba(255,255,255,.92); pointer-events: none;
+    font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 420px; }
+  #hud-bar { flex: 1; min-width: 24px; height: 8px; border-radius: 4px; background: #e6e1d9; overflow: hidden; }
+  #hud-fill { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--red); transition: width .25s; }
+  #hud-fill.met { background: #3d8b3a; }
+  #hud-clock { flex: none; width: 22px; height: 22px; transform: rotate(-90deg); }
+  #hud-clock circle { fill: none; stroke-width: 5; }
+  #hud.late #hud-arc { stroke: var(--red); }
   html.framed #game { touch-action: none; }
   #sa-probe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -81,7 +92,10 @@
 <body>
 <div id="sa-probe"></div>
 <div id="app">
+  <canvas id="gl"></canvas>
   <canvas id="game"></canvas>
+  <div id="hud" class="hidden"><span id="hud-day">Day 1</span><span id="hud-bar"><i id="hud-fill"></i></span><span id="hud-money">$0 of $25</span>
+    <svg id="hud-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#e6e1d9"/><circle id="hud-arc" cx="12" cy="12" r="8.5" stroke="#2a2622" stroke-dasharray="53.4" stroke-dashoffset="0" stroke-linecap="round"/></svg></div>
   <div id="tools">
     <button class="tool" id="help-btn" aria-label="Show me how"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7.4a3 3 0 1 1 4.6 2.5c-.9.6-1.6 1.2-1.6 2.3"/><circle cx="10" cy="15.4" r=".6" fill="currentColor"/></svg></button>
     <button class="tool" id="mute-btn" aria-label="Sound"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h2.6L10 4.6v10.8L6.1 12H3.5z" fill="currentColor"/><path id="mute-on" d="M13 7.4a3.6 3.6 0 0 1 0 5.2M15 5.2a6.6 6.6 0 0 1 0 9.6"/><path id="mute-off" class="hidden" d="M13.2 7.6l4 4.8M17.2 7.6l-4 4.8"/></svg></button>
@@ -148,6 +162,8 @@
   var hash = location.hash || '';
   var DEBUG = hash.indexOf('debug') >= 0;
   var COVER = hash.indexOf('cover') >= 0;
+  var FLAT = hash.indexOf('flat') >= 0;   // the old flat drawing: only a fallback for browsers without WebGL
+  var View = null;
   var FRAMED = false; try { FRAMED = window.top !== window.self; } catch (e) { FRAMED = true; }
   if (FRAMED || COVER) document.documentElement.classList.add('framed');
   var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -305,6 +321,14 @@
   function cellCount() { return owns('grid6') || (COVER) ? 6 : 4; }
   function layout() {
     UI = clamp(Math.min(W, H) / 390, 0.8, 1.25);
+    if (View) {
+      var topPx = (COVER ? Math.min(W, H) * 0.2 : 50) + SA.top, botPx = 6 + SA.bottom;
+      View.setCells(cellCount());
+      View.resize(W, H, DEBUG ? 1 : DPR, topPx, botPx);
+      View.fill(L);
+      L.mode = W >= H * 1.2 ? 'wide' : 'tall'; L.awn = SA.top + 8; L.scene = { x: 0, y: 0, w: W, h: H };
+      return;
+    }
     var wide = W >= H * 1.2;
     L.mode = wide ? 'wide' : 'tall';
     var sc, gr;
@@ -351,7 +375,7 @@
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    layout();
+    layout(); hudKey = '';
   }
   window.addEventListener('resize', resize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
@@ -398,9 +422,19 @@
   function grade(v) { return v < WIN_LO ? 'pale' : (v <= WIN_HI ? 'gold' : 'dark'); }
 
   // ---------- taps ----------
-  function cellAt(x, y) { for (var i = 0; i < L.cells.length; i++) { var c = L.cells[i]; if (Math.hypot(x - c.x, y - c.y) < c.r * 1.34) return i; } return -1; }
+  function cellAt(x, y) {
+    // the nearest spot wins, with room to spare around it: a thumb is not a mouse
+    var best = -1, bd = 1.5;
+    for (var i = 0; i < L.cells.length; i++) { var c = L.cells[i], d = Math.hypot((x - c.x) / (c.rx || c.r), (y - c.y) / (c.ry || c.r)); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
   function custAt(x, y) {
-    for (var i = 0; i < 3; i++) { var c = L.cust[i]; if (Math.abs(x - c.x) < c.bust * 0.62 && y > c.bubble.y - c.bubble.h / 2 && y < L.counter.y + L.counter.h) return i; }
+    for (var i = 0; i < 3; i++) {
+      var c = L.cust[i];
+      if (L.is3d) { if (Math.abs(x - c.x) < c.gap * 0.5 && y > c.bubble.y - c.bubble.h / 2 && y < c.plate.y + c.plate.r * 0.9) return i; }
+      else if (Math.abs(x - c.x) < c.bust * 0.62 && y > c.bubble.y - c.bubble.h / 2 && y < L.counter.y + L.counter.h) return i;
+    }
+    if (L.is3d && owns('butter') && Math.hypot(x - L.butter.x, y - L.butter.y) < L.butter.r * 1.5) { for (i = 0; i < 3; i++) if (G.cust[i] && G.cust[i].st === 'butter') return i; }
     return -1;
   }
   function say(x, y, text, color, big) { floats.push({ x: x, y: y, text: text, color: color || '#fff', t: 0, big: !!big }); }
@@ -432,7 +466,7 @@
     var target = serveTarget();
     if (target === -2) { p.wob = 1; say(c.x, c.y - c.r, 'Plate is full', '#fff'); return 'full'; }
     G.cells[i] = null;
-    var item = { x0: c.x, y0: c.y, t: 0, q: q, tone: toneOf(p), to: target };
+    var item = { x0: c.x, y0: c.y, from: i, t: 0, q: q, tone: toneOf(p), to: target };
     if (target >= 0) G.cust[target].inflight++;
     flying.push(item);
     play('serve', 0.95 + Math.random() * 0.1);
@@ -559,11 +593,12 @@
     if (G.spare.length) {
       G.spareT = (G.spareT || 0) - dt;
       if (G.spareT <= 0) { var tg = -1, bt = 1e9; for (i = 0; i < 3; i++) { var cc = G.cust[i]; if (cc && cc.st === 'wait' && remaining(cc) > 0 && cc.pat < bt) { bt = cc.pat; tg = i; } }
-        if (tg >= 0) { var sp = G.spare.pop(); G.cust[tg].inflight++; flying.push({ x0: L.spare.x, y0: L.spare.y, t: 0, q: sp.q, tone: sp.tone, to: tg }); G.spareT = 0.22; play('serve', 1.1, 0.35); } }
+        if (tg >= 0) { var sp = G.spare.pop(); G.cust[tg].inflight++; flying.push({ x0: L.spare.x, y0: L.spare.y, from: -1, t: 0, q: sp.q, tone: sp.tone, to: tg }); G.spareT = 0.22; play('serve', 1.1, 0.35); } }
     }
     for (i = 0; i < 3; i++) {
       var c = G.cust[i]; if (!c) continue;
       c.t += dt; if (c.enter < 1) c.enter = Math.min(1, c.enter + dt / 0.35);
+      if (L.is3d && !L.cust[i].here && c.st === 'wait') { c.pat = c.patMax; continue; }   // still walking up: the wait has not begun
       if (c.jig > 0) c.jig = Math.max(0, c.jig - dt * 2.2);
       if (c.st === 'wait' || c.st === 'butter') {
         if (G.running && !demo) c.pat -= dt * (c.st === 'butter' ? 0.5 : 1);
@@ -848,6 +883,7 @@
   }
   function drawBubble(i) {
     var c = G.cust[i], s = L.cust[i], g = ctx; if (!c || (c.st !== 'wait' && c.st !== 'butter')) return;
+    if (L.is3d && !s.here) return;
     var b = s.bubble, a = ease(c.enter); if (b.h < 20) return;
     var glow = (c.st === 'wait' && remaining(c) === 1 && readyCount() > 0) || c.st === 'butter';
     var pulse = glow ? 0.5 + 0.5 * Math.sin(now / 170) : 0;
@@ -862,7 +898,7 @@
     g.fillStyle = '#ebe6de'; rr(g, bx, by, bw, barH, barH / 2); g.fill();
     g.fillStyle = k > 0.5 ? '#4f9c4a' : (k > 0.25 ? '#e2a12e' : '#cf3327'); rr(g, bx, by, Math.max(barH, bw * k), barH, barH / 2); g.fill();
     g.restore();
-    if (c.st === 'butter') { g.fillStyle = '#1f3d4f'; g.font = font(13); g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('Tap for butter', b.x, b.y - b.h / 2 - 4); }
+    if (c.st === 'butter') { if (L.is3d) pill(s.plate.x, s.plate.y + s.plate.r * 0.9 + 12 * UI, 'Tap for butter', 13); else { g.fillStyle = '#1f3d4f'; g.font = font(13); g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('Tap for butter', b.x, b.y - b.h / 2 - 4); } }
   }
   function readyCount() { var n = 0; for (var i = 0; i < G.cells.length; i++) { var p = G.cells[i]; if (p && p.side === 1 && !p.burnt && p.flip <= 0 && p.b >= WIN_LO) n++; } return n; }
   function drawPlateStack(x, y, r, list, jig, butter, syrup) {
@@ -995,7 +1031,7 @@
     var g = ctx;
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i], k = p.t / p.life;
-      if (p.k === 'smoke') { g.globalAlpha = 0.5 * (1 - k); g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k), 0, 7); g.fill(); }
+      if (p.k === 'smoke') { if (L.is3d) continue; g.globalAlpha = 0.5 * (1 - k); g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k), 0, 7); g.fill(); }
       else if (p.k === 'coin') { g.globalAlpha = 1 - k * k; g.fillStyle = '#f2c230'; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * Math.abs(Math.cos(p.t * 14)) + 1, 0, 0, 7); g.fill(); g.strokeStyle = '#b98a10'; g.lineWidth = 1; g.stroke(); }
       else { g.globalAlpha = 1 - k; g.fillStyle = '#ffe9a0'; g.save(); g.translate(p.x, p.y); g.rotate(p.t * 6); g.fillRect(-p.r, -p.r * 0.3, p.r * 2, p.r * 0.6); g.fillRect(-p.r * 0.3, -p.r, p.r * 0.6, p.r * 2); g.restore(); }
     }
@@ -1040,27 +1076,56 @@
     if (G.banner > 0 && !demo) {
       var a = clamp(G.banner / 0.3, 0, 1) * clamp((1.6 - G.banner) / 0.2, 0, 1);
       g.globalAlpha = a; g.font = font(28); g.textAlign = 'center'; g.textBaseline = 'middle';
-      var t = 'Day ' + G.day, tw = g.measureText(t).width + 36 * UI, y = L.grill.y + L.shelfH * 0.5, x = L.grill.x + L.grill.w / 2;
+      var t = 'Day ' + G.day, tw = g.measureText(t).width + 36 * UI, y = L.is3d ? (L.cust[1].plate.y + L.cells[0].y) / 2 : L.grill.y + L.shelfH * 0.5, x = L.is3d ? W / 2 : L.grill.x + L.grill.w / 2;
       g.fillStyle = '#cf3327'; rr(g, x - tw / 2, y - 22 * UI, tw, 44 * UI, 10 * UI); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x, y + 1); g.globalAlpha = 1;
     }
     if (G.closing && !G.over) {
       g.font = font(17); g.textAlign = 'center'; g.textBaseline = 'middle';
-      var t2 = 'Last plates', w2 = g.measureText(t2).width + 24 * UI, x2 = s.x + s.w / 2, y2 = L.awn + 46 * UI;
+      var t2 = 'Last plates', w2 = g.measureText(t2).width + 24 * UI, x2 = s.x + s.w / 2, y2 = L.is3d ? SA.top + 66 : L.awn + 46 * UI;
       g.fillStyle = '#1f3d4f'; rr(g, x2 - w2 / 2, y2 - 14 * UI, w2, 28 * UI, 14 * UI); g.fill(); g.fillStyle = '#fff'; g.fillText(t2, x2, y2 + 1);
     }
   }
   function drawCoverTitle() {
     var g = ctx, s = L.scene, k = Math.min(W, H) / 400;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    var size = Math.round(46 * k), y = L.awn + size * 1.0, x = s.x + s.w / 2;
+    var size = Math.round(46 * k), y = (L.is3d ? SA.top + size * 0.5 : L.awn) + size * 1.0, x = s.x + s.w / 2;
     g.font = '800 ' + size + 'px ' + FONT;
     var tw = g.measureText('Flapjack Stand').width + size * 0.9;
     g.fillStyle = '#cf3327'; rr(g, x - tw / 2, y - size * 0.78, tw, size * 1.56, size * 0.22); g.fill();
     g.strokeStyle = '#fbf6ea'; g.lineWidth = Math.max(3, size * 0.07); rr(g, x - tw / 2 + size * 0.14, y - size * 0.64, tw - size * 0.28, size * 1.28, size * 0.14); g.stroke();
     g.fillStyle = '#fff'; g.fillText('Flapjack Stand', x, y + size * 0.04);
   }
+  function pill(x, y, text, px) {
+    var g = ctx; g.font = font(px); g.textAlign = 'center'; g.textBaseline = 'middle';
+    var tw = g.measureText(text).width + 14 * UI, th = (px + 9) * UI, fx = clamp(x, tw / 2 + 4, W - tw / 2 - 4);
+    g.fillStyle = 'rgba(31,26,22,.82)'; rr(g, fx - tw / 2, y - th / 2, tw, th, th / 2); g.fill(); g.fillStyle = '#fff'; g.fillText(text, fx, y + 1);
+  }
+  var hudKey = '', frameDt = 0;
+  function drawHudDom() {
+    var k = clamp(today() / goal(), 0, 1), left = clamp(1 - G.t / DAY_LEN, 0, 1), late = G.t > DAY_LEN - 10 && !G.over;
+    var key = G.day + '|' + today() + '|' + Math.round(left * 60) + '|' + late + '|' + W;
+    if (key === hudKey) return; hudKey = key;
+    $('hud-day').textContent = 'Day ' + G.day;
+    $('hud-money').textContent = W < 380 ? '$' + Math.max(0, today()) + '/' + goal() : '$' + Math.max(0, today()) + ' of $' + goal();
+    $('hud-fill').style.width = (k * 100) + '%'; $('hud-fill').classList.toggle('met', k >= 1);
+    $('hud-arc').setAttribute('stroke-dashoffset', (53.4 * (1 - left)).toFixed(1)); $('hud').classList.toggle('late', late);
+  }
+  function draw3d() {
+    now = performance.now();
+    View.sync(G, { now: now, dt: frozen() ? 0 : frameDt * speed, DAY_LEN: DAY_LEN, flying: flying, finishing: finishing(), syrup: owns('syrup') || COVER, butter: owns('butter') || COVER, L: L });
+    for (var i = 0; i < 3; i++) L.cust[i].here = View.here(i);
+    ctx.clearRect(0, 0, W, H);
+    if (!COVER) drawHudDom();
+    for (i = 0; i < 3; i++) drawBubble(i);
+    if (!COVER) for (i = 0; i < G.cells.length; i++) if (G.cells[i] && G.cells[i].burnt) pill(L.cells[i].x, L.cells[i].y, 'Tap to toss', 13);
+    drawParts();
+    drawBanner();
+    if (COVER) drawCoverTitle();
+    if (demo) drawHand();
+  }
   function draw() {
     if (!G) return;
+    if (View) { draw3d(); return; }
     now = performance.now();
     ctx.clearRect(0, 0, W, H);
     drawSky();
@@ -1078,7 +1143,7 @@
   }
 
   function loop(t) {
-    var dt = Math.min((t - last) / 1000, 0.05); last = t;
+    var dt = Math.min((t - last) / 1000, 0.05); last = t; frameDt = dt;
     update(dt); draw();
     requestAnimationFrame(loop);
   }
@@ -1103,6 +1168,18 @@
         });
       }
       return loadStore();
+    }).then(function () {
+      if (FLAT) return;
+      return new Promise(function (res) {
+        var done = false, fin = function () { if (!done) { done = true; res(); } };
+        var go = function () {
+          window.__flapjackView({ canvas: $('gl'), tone: tone, WIN_LO: WIN_LO, WIN_HI: WIN_HI, BURN: BURN, lowSpec: Math.min(window.innerWidth, window.innerHeight) < 500 })
+            .then(function (v) { View = v; $('hud').classList.toggle('hidden', COVER); fin(); })
+            .catch(function (e) { if (DEBUG) window.__viewError = String(e && e.stack || e); fin(); });
+        };
+        if (window.__flapjackView) go(); else { window.addEventListener('flapjack-view', go, { once: true }); window.addEventListener('flapjack-view-failed', fin, { once: true }); }
+        setTimeout(fin, 15000);          // never leave the player on the loading screen: fall back to the flat drawing
+      });
     }).then(function () {
       setReason('user', !!store.settings.muted); renderMute();
       resize();
@@ -1131,6 +1208,7 @@
   function installDebug() {
     window.__game = {
       version: VERSION,
+      get is3d() { return !!View; }, get viewInfo() { return View ? View.info() : null; }, get viewError() { return window.__viewError || ''; },
       get state() { return state; }, get G() { return G; }, get L() { return L; }, get store() { return store; }, get demo() { return demo; },
       get frozen() { return frozen(); }, get userPaused() { return userPaused; }, get bridgeReady() { return bridgeReady; }, get readySent() { return readySent; },
       get speed() { return speed; }, set speed(v) { speed = v; }, get result() { return result; }, get flying() { return flying.length; },
@@ -1145,5 +1223,6 @@
   boot();
 })();
 </script>
+<script type="module" src="view3d.js" onerror="window.dispatchEvent(new Event('flapjack-view-failed'))"></script>
 </body>
 </html>
