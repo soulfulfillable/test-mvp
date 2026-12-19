@@ -56,4 +56,4 @@
 - 아니면 무엇이 이상한지 듣고 지목된 것만 고치거나, 크게 바꿀 땐 구성이 다른 판으로(사용자 선호).
 
 ## 진행 기록
-- 2026-12-19 기획서 작성, 개발 세션 시작(브랜치 `claude/flapjack-stand`).
+- 2026-12-19 기획서 작성, 개발 세션 시작(`session_01GVpU8hbwT7sGLnRVQCsE4q`, 브랜치 `claude/flapjack-stand`).
