@@ -55,12 +55,12 @@ license in the package. Refresh it with `npm pack @playgama/bridge` before each 
 
 | What | Source | License |
 |---|---|---|
-| Plates, bowl (`kk/`) | KayKit Restaurant Bits 1.0 by Kay Lousberg — github.com/KayKit-Game-Assets/kaykit-restaurant-bits-1.0 | CC0 1.0 |
-| Guests (`nf/mini_*.glb`, with idle / walk / emote animations) | Kenney Mini Characters — kenney.nl, taken from npm `@netforge/asset-library-files` | CC0 1.0 |
+| Room and kitchen parts — checker floor, wall with the order window, fridge, counters, plates, bowl (`kk/`) | KayKit Restaurant Bits 1.0 by Kay Lousberg — github.com/KayKit-Game-Assets/kaykit-restaurant-bits-1.0 | CC0 1.0 |
+| Guests (`nf/blocky_*.glb`, with idle / walk / emote animations) | Kenney Blocky Characters — kenney.nl, taken from npm `@netforge/asset-library-files` | CC0 1.0 |
 | Trees, bushes (`nf/tree_*.glb`, `nf/bush*.glb`) | Quaternius nature models, taken from npm `@netforge/asset-library-files` | CC0 1.0 |
 | `lib/` | three.js r170 (module build, GLTFLoader, meshopt decoder, RoundedBoxGeometry, SkeletonUtils, BufferGeometryUtils) | MIT |
 
-The stand, griddle, pancakes, bunting, butter and syrup are built in code (`view3d.js`).
+The griddle station, awning, pancakes, butter and syrup are built in code (`view3d.js`).
 
 ## Everything else
 

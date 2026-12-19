@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T02:13:59.760Z",
+ "startedAt": "2026-12-19T02:55:32.851Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -27,7 +27,7 @@
   {
    "name": "a touch ends the demo at once and the same touch pours",
    "ok": true,
-   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.026000000000000002}"
+   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.007399999999988728}"
   },
   {
    "name": "gameplay_started sent on the first pour",
@@ -182,7 +182,7 @@
   {
    "name": "Day 3 (bot): ends, goal met",
    "ok": true,
-   "detail": "$304 of $60, sold 44, perfect 44, burnt 0, left 0"
+   "detail": "$303 of $60, sold 44, perfect 44, burnt 0, left 0"
   },
   {
    "name": "second day of the visit: interstitial asked for when the day ends (not on a button)",
@@ -197,7 +197,7 @@
   {
    "name": "Day 5 (bot): ends, goal met",
    "ok": true,
-   "detail": "$382 of $100, sold 54, perfect 54, burnt 0, left 0"
+   "detail": "$383 of $100, sold 54, perfect 56, burnt 0, left 0"
   },
   {
    "name": "all three upgrades were bought along the way",
@@ -235,72 +235,72 @@
    "detail": ""
   },
   {
-   "name": "layout phone-360x640 (tall, spot radius 25 / 25)",
+   "name": "layout phone-360x640 (tall, spot radius 30 / 30)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout phone-390x844 (tall, spot radius 28 / 28)",
+   "name": "layout phone-390x844 (tall, spot radius 34 / 34)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout phone-430x932 (tall, spot radius 30 / 30)",
+   "name": "layout phone-430x932 (tall, spot radius 38 / 38)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout land-844x390 (wide, spot radius 26 / 26)",
+   "name": "layout land-844x390 (wide, spot radius 18 / 18)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout land-915x412 (wide, spot radius 28 / 28)",
+   "name": "layout land-915x412 (wide, spot radius 20 / 20)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tablet-768x1024 (tall, spot radius 54 / 54)",
+   "name": "layout tablet-768x1024 (tall, spot radius 51 / 51)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tablet-1024x768 (wide, spot radius 52 / 52)",
+   "name": "layout tablet-1024x768 (wide, spot radius 38 / 38)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout square-640x640 (tall, spot radius 41 / 41)",
+   "name": "layout square-640x640 (tall, spot radius 31 / 31)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout iframe-800x450 (wide, spot radius 30 / 30)",
+   "name": "layout iframe-800x450 (wide, spot radius 22 / 22)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout iframe-1280x720 (wide, spot radius 51 / 51)",
+   "name": "layout iframe-1280x720 (wide, spot radius 37 / 37)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout desk-1366x768 (wide, spot radius 54 / 54)",
+   "name": "layout desk-1366x768 (wide, spot radius 39 / 39)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout desk-1920x1080 (wide, spot radius 78 / 78)",
+   "name": "layout desk-1920x1080 (wide, spot radius 57 / 57)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tall-9x21-390x910 (tall, spot radius 28 / 28)",
+   "name": "layout tall-9x21-390x910 (tall, spot radius 34 / 34)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout wide-21x9-910x390 (wide, spot radius 26 / 26)",
+   "name": "layout wide-21x9-910x390 (wide, spot radius 18 / 18)",
    "ok": true,
    "detail": ""
   },
@@ -427,12 +427,12 @@
   "day3_good": {
    "day": 3,
    "sales": 144,
-   "tips": 160,
+   "tips": 159,
    "perfect": 44,
    "burnt": 0,
    "sold": 44,
    "walked": 0,
-   "total": 304,
+   "total": 303,
    "met": true,
    "goal": 60,
    "doubled": false
@@ -453,12 +453,12 @@
   "day5_good": {
    "day": 5,
    "sales": 186,
-   "tips": 196,
-   "perfect": 54,
+   "tips": 197,
+   "perfect": 56,
    "burnt": 0,
    "sold": 54,
    "walked": 0,
-   "total": 382,
+   "total": 383,
    "met": true,
    "goal": 100,
    "doubled": false,
@@ -466,26 +466,26 @@
   },
   "day1_sloppy": {
    "day": 1,
-   "sales": 55,
-   "tips": 27,
-   "perfect": 6,
-   "burnt": 11,
+   "sales": 54,
+   "tips": 33,
+   "perfect": 9,
+   "burnt": 12,
    "sold": 22,
    "walked": 0,
-   "total": 82,
+   "total": 87,
    "met": true,
    "goal": 25,
    "doubled": false
   },
   "day5_sloppy": {
    "day": 5,
-   "sales": 194,
-   "tips": 139,
-   "perfect": 29,
-   "burnt": 1,
+   "sales": 195,
+   "tips": 132,
+   "perfect": 24,
+   "burnt": 0,
    "sold": 57,
    "walked": 0,
-   "total": 333,
+   "total": 327,
    "met": true,
    "goal": 100,
    "doubled": false,

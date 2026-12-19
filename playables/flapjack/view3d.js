@@ -7,53 +7,52 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
-const PEOPLE = ['mini_male_b', 'mini_female_a', 'mini_female_d', 'mini_male_e', 'mini_female_c', 'mini_male_a'];
-const SLOT_X = [-1.2, 0, 1.2], GUEST_Z = -2.0, GUEST_H = 1.62;
-const COUNTER_Y = 1.12, PLATE_Z = -0.52, GRID_Y = 1.075, SHELF_Y = 0.92, SHELF_Z = 2.62;
+const PEOPLE = ['blocky_c', 'blocky_k', 'blocky_f', 'blocky_a', 'blocky_e'];
+const SLOT_X = [-0.86, 0, 0.86], GUEST_Z = -3.85, GUEST_H = 2.7, GUEST_Y = -0.12, WALL_Z = -3;
+const PLATE_Z = -2.5, GRID_Y = 1.112, SHELF_Y = 0.82, SHELF_Z = 2.6, TICKET_Y = 4.2, TICKET_Z = -2.58;
+let COUNTER_Y = 1.5;                               // the window sill: measured on the wall model once it has loaded
 const PR = 0.38, PH = 0.085;                       // pancake radius and thickness
-const SPARE = { x: 1.42, z: SHELF_Z - 0.02 }, BUTTER = { x: -0.42, z: SHELF_Z }, SYRUP = { x: 0.48, z: SHELF_Z }, BOWL = { x: -1.38, z: SHELF_Z - 0.05 };
+const SPARE = { x: 1.12, z: SHELF_Z }, BUTTER = { x: -0.3, z: SHELF_Z + 0.03 }, SYRUP = { x: 0.42, z: SHELF_Z }, BOWL = { x: -1.12, z: SHELF_Z - 0.02 };
+const C = { orange: '#dd7733', teal: '#1fa58b', cream: '#f1dcb8', red: '#cf3a2e', steel: '#aab3b9', dark: '#2c2f34', white: '#f4f1ea' };
 
 async function build(opts) {
   const tone = opts.tone, WIN_LO = opts.WIN_LO, WIN_HI = opts.WIN_HI, BURN = opts.BURN;
   const canvas = opts.canvas;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f5'); scene.fog = new THREE.Fog('#cfeaf7', 24, 46);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f5'); scene.fog = new THREE.Fog('#cfeaf7', 40, 80);
   const cam = new THREE.PerspectiveCamera(41, 1, 0.1, 80);
-  const CAM_POS = new THREE.Vector3(0, 7.5, 8.4), CAM_AT = new THREE.Vector3(0, 1.15, 0.5);
-  const hemi = new THREE.HemisphereLight('#fff6e6', '#c9a57a', 1.15); scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#fff1d6', 2.6); sun.position.set(-4.5, 9, 5); sun.castShadow = true;
+  const CAM_AT = new THREE.Vector3(0, 2.0, -0.5);
+  const hemi = new THREE.HemisphereLight('#fffaf0', '#cdb89a', 1.25); scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#fff3dc', 2.4); sun.position.set(-5, 11, 7); sun.castShadow = true;
   sun.shadow.mapSize.set(opts.lowSpec ? 1024 : 2048, opts.lowSpec ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 5; scene.add(sun);
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5, far: 40 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 6; scene.add(sun);
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
   const add = (m, x = 0, y = 0, z = 0, parent = scene) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
 
-  // ---- ground, road, far scenery ----
-  add(new THREE.Mesh(new THREE.PlaneGeometry(70, 70), M('#8fcf5f')), 0, 0, 0).rotation.x = -Math.PI / 2;
-  const road = add(new THREE.Mesh(new THREE.PlaneGeometry(70, 3.6), M('#e6d6b6')), 0, 0.01, -2.6); road.rotation.x = -Math.PI / 2; road.castShadow = false;
-  const RED = '#d4382b', CREAM = '#fff3dc';
-  // bunting between two poles behind the guests
-  for (const x of [-4.4, 4.4]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 3.6, 10), M(CREAM)), x, 1.8, -4.6);
-  for (let i = 0; i < 17; i++) {
-    const u = i / 16, x = -4.4 + u * 8.8, sag = Math.sin(u * Math.PI) * 0.55;
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 3), M(i % 2 ? RED : CREAM, { side: THREE.DoubleSide }));
-    f.scale.z = 0.12; f.rotation.x = Math.PI; add(f, x, 3.45 - sag, -4.6); f.receiveShadow = false;
+  // ---- outside the window: grass and the sidewalk the guests walk on ----
+  { const g = add(new THREE.Mesh(new THREE.PlaneGeometry(90, 40), M('#95d267')), 0, -0.02, -24); g.rotation.x = -Math.PI / 2; g.castShadow = false;
+    const p = add(new THREE.Mesh(new THREE.PlaneGeometry(90, 4.4), M('#ecdcbd')), 0, 0, -5.3); p.rotation.x = -Math.PI / 2; p.castShadow = false; }
+  const RED = C.red, CREAM = C.cream;
+  const steel = M(C.steel, { metalness: 0.35, roughness: 0.42 });
+  // striped awning over the order window, and the rail the order tickets hang from
+  for (let i = -9; i <= 9; i++) {
+    const col = M(i % 2 ? C.red : C.white);
+    const a = add(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.1, 1.5, 2, 0.04), col), i * 0.66, 5.34, -2.25); a.rotation.x = 0.5;
+    const v = add(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 20, 1, false, 0, Math.PI), col), i * 0.66, 4.98, -1.6); v.rotation.set(Math.PI / 2, Math.PI / 2, 0);
   }
-
-  // ---- the stand ----
-  const wood = M('#d9954f'), cream = M(CREAM), steel = M('#c9ced3', { metalness: 0.55, roughness: 0.35 });
-  add(new THREE.Mesh(new RoundedBoxGeometry(4.1, 1.0, 1.15, 4, 0.06), cream), 0, 0.5, -0.55);
-  add(new THREE.Mesh(new RoundedBoxGeometry(4.3, 0.12, 1.35, 4, 0.05), wood), 0, 1.06, -0.55);
-  for (let i = -4; i <= 4; i++) add(new THREE.Mesh(new THREE.BoxGeometry(0.228, 0.78, 0.03), M(i % 2 ? RED : CREAM)), i * 0.456, 0.52, -1.135);
-  add(new THREE.Mesh(new RoundedBoxGeometry(4.1, 0.95, 1.9, 4, 0.06), steel), 0, 0.475, 1.0);
-  add(new THREE.Mesh(new RoundedBoxGeometry(4.3, 0.12, 1.25, 4, 0.05), wood), 0, 0.86, SHELF_Z);
-  add(new THREE.Mesh(new RoundedBoxGeometry(4.1, 0.8, 1.1, 4, 0.06), cream), 0, 0.4, SHELF_Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.6, 10), steel), 0, 4.74, -2.6).rotation.z = Math.PI / 2;
+  // griddle station in the pack's colours: steel body, red base, dark front with knobs
+  add(new THREE.Mesh(new RoundedBoxGeometry(4.0, 0.86, 2.2, 4, 0.05), steel), 0, 0.57, 0.46);
+  add(new THREE.Mesh(new RoundedBoxGeometry(4.04, 0.2, 2.24, 3, 0.04), M(C.red)), 0, 0.1, 0.46);
+  add(new THREE.Mesh(new RoundedBoxGeometry(3.7, 0.36, 0.06, 2, 0.02), M(C.dark, { roughness: 0.5 })), 0, 0.74, 1.57);
+  for (let i = 0; i < 5; i++) { const k = add(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.09, 18), M(i === 2 ? C.red : '#e9e6df', { roughness: 0.4 })), -1.4 + i * 0.7, 0.74, 1.63); k.rotation.x = Math.PI / 2; }
 
   // ---- griddle: four spots at first, six after the upgrade ----
   const griddle = new THREE.Group(); scene.add(griddle);
   let cellPos = [], cellVis = [], nCells = 0;
-  const ironMat = M('#2f3136', { metalness: 0.6, roughness: 0.42 });
+  const ironMat = M('#2a2c30', { metalness: 0.55, roughness: 0.4 });
   function gradTex(stops) {
     const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d');
     const l = g.createLinearGradient(0, 0, 0, 128); stops.forEach(([p, col]) => l.addColorStop(p, col)); g.fillStyle = l; g.fillRect(0, 0, 4, 128);
@@ -91,12 +90,11 @@ async function build(opts) {
   function setCells(n) {
     if (n === nCells) return; nCells = n;
     while (griddle.children.length) griddle.remove(griddle.children[0]);
-    const cols = n === 6 ? 3 : 2, w = cols === 3 ? 3.5 : 2.5;
-    add(new THREE.Mesh(new RoundedBoxGeometry(w, 0.14, 1.72, 4, 0.05), ironMat), 0, 1.0, 1.0, griddle);
-    add(new THREE.Mesh(new RoundedBoxGeometry(w + 0.2, 0.1, 0.12, 3, 0.04), steel), 0, 1.06, 0.08, griddle);
-    add(new THREE.Mesh(new RoundedBoxGeometry(w + 0.2, 0.1, 0.12, 3, 0.04), steel), 0, 1.06, 1.92, griddle);
+    const cols = n === 6 ? 3 : 2, w = cols === 3 ? 3.62 : 2.5;
+    add(new THREE.Mesh(new RoundedBoxGeometry(w, 0.13, 1.9, 4, 0.05), ironMat), 0, 1.045, 0.46, griddle);
+    for (const z of [-0.52, 1.44]) add(new THREE.Mesh(new RoundedBoxGeometry(w + 0.18, 0.09, 0.1, 3, 0.035), steel), 0, 1.1, z, griddle);
     cellPos = []; cellVis = [];
-    const xs = cols === 3 ? [-1.08, 0, 1.08] : [-0.6, 0.6], zs = [0.56, 1.46];
+    const xs = cols === 3 ? [-1.1, 0, 1.1] : [-0.62, 0.62], zs = [0.0, 0.94];
     for (const z of zs) for (const x of xs) cellPos.push({ x, z });
     const per = Math.PI * 2 / BURN, A = (v) => Math.PI / 2 - v * per;       // gauge runs clockwise from the far side
     cellPos.forEach((c) => {
@@ -119,16 +117,30 @@ async function build(opts) {
   // ---- loaders ----
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
+  const kkCache = {};
   async function prop(name, x, y, z, s = 1, ry = 0, parent = scene) {
-    const g = (await load('./kk/' + name + '.gltf')).scene; g.scale.setScalar(s); g.position.set(x, y, z); g.rotation.y = ry;
+    kkCache[name] = kkCache[name] || load('./kk/' + name + '.gltf');
+    const g = (await kkCache[name]).scene.clone(true); if (typeof s === 'number') g.scale.setScalar(s); else g.scale.set(s[0], s[1], s[2]); g.position.set(x, y, z); g.rotation.y = ry;
     g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); parent.add(g); return g;
   }
+  // ---- the room, all from the kit: checker floor, teal and cream wall with the order window, counters ----
+  { const jobs = [];
+    for (let x = -9; x <= 9; x += 2) for (let z = -1.6; z <= 6.4; z += 2) jobs.push(prop('floor_kitchen_small', x, -0.5, z).then((g) => g.traverse((o) => { o.castShadow = false; })));
+    const wallP = prop('wall_orderwindow', 0, 0, WALL_Z, 1.25);
+    for (const x of [-10, -5, 5, 10]) jobs.push(prop('wall', x, 0, WALL_Z, 1.25));
+    jobs.push(prop('fridge_A_decorated', -4.6, 0, -1.55), prop('kitchencounter_straight_decorated', 4.5, 0, -1.65));
+    jobs.push(prop('kitchencounter_straight_A', -1, 0, SHELF_Z, [1, SHELF_Y, 0.62]), prop('kitchencounter_straight_B', 1, 0, SHELF_Z, [1, SHELF_Y, 0.62]));
+    await Promise.all(jobs);
+    const wall = await wallP; scene.updateMatrixWorld(true);
+    const hit = new THREE.Raycaster(new THREE.Vector3(0.6, 2.6, PLATE_Z), new THREE.Vector3(0, -1, 0)).intersectObject(wall, true)[0];
+    if (hit) COUNTER_Y = hit.point.y; }
   const people = await Promise.all(PEOPLE.map((n) => load('./nf/' + n + '.glb')));
   people.forEach((gl) => { const b = new THREE.Box3().setFromObject(gl.scene); gl.userData.h = b.max.y - b.min.y; gl.scene.traverse((o) => { if (o.isMesh) o.material.metalness = 0; }); });
-  const scenery = [['tree_oak', -3.6, -8.6, 3.5], ['tree_autumn', -1.0, -9.8, 3.3], ['tree_oak', 1.9, -9.0, 3.6], ['tree_oak', 4.6, -9.8, 3.4], ['bush_large', -2.3, -6.8, 0.95], ['bush', 2.9, -7.0, 0.8], ['tree_autumn', 6.8, -8.4, 3.2], ['tree_oak', -6.9, -8.9, 3.4], ['bush_large', 5.6, -6.6, 0.9], ['bush', -5.4, -6.4, 0.8]];
+  const scenery = [['tree_oak', -2.6, -10.5, 4.6], ['tree_autumn', 0.4, -12, 4.6], ['tree_oak', 3.1, -10.8, 4.6], ['bush_large', -1.2, -8.6, 1.1], ['bush', 1.5, -8.4, 1.1], ['tree_oak', -5.8, -11.5, 4.6], ['tree_autumn', 6.4, -11.6, 4.4]];
   await Promise.all(scenery.map(async ([n, x, z, tall]) => { const g = (await load('./nf/' + n + '.glb')).scene; const b = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.scale.setScalar(tall / b.y); g.position.set(x, 0, z); g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.metalness = 0; o.material.roughness = 0.9; } }); scene.add(g); }));
 
   // ---- plates, stacks, the prep shelf ----
+  const wood = M(C.orange), cream = M(C.cream);
   const syrupMat = new THREE.MeshPhysicalMaterial({ color: '#8a3d0c', roughness: 0.12, clearcoat: 1 });
   const butterMat = M('#ffe27a', { roughness: 0.35 });
   function makeStack(max) {
@@ -153,10 +165,10 @@ async function build(opts) {
     s.but.visible = !!butter && n > 0; s.but.position.y = top + (s.syr.visible ? 0.045 : 0.03);
   }
   const plates = [];
-  for (let i = 0; i < 3; i++) { const g = new THREE.Group(); g.position.set(SLOT_X[i], COUNTER_Y, PLATE_Z); scene.add(g); await prop('plate', 0, 0, 0, 0.92, 0, g); const st = makeStack(3); g.add(st.g); plates.push({ g, st }); }
+  for (let i = 0; i < 3; i++) { const g = new THREE.Group(); g.position.set(SLOT_X[i], COUNTER_Y, PLATE_Z); scene.add(g); await prop('plate', 0, 0, 0, 0.86, 0, g); const st = makeStack(3); g.add(st.g); plates.push({ g, st }); }
   const spare = new THREE.Group(); spare.position.set(SPARE.x, SHELF_Y, SPARE.z); scene.add(spare); await prop('plate', 0, 0, 0, 0.92, 0, spare); const spareStack = makeStack(4); spare.add(spareStack.g);
-  const bowl = new THREE.Group(); bowl.position.set(BOWL.x, SHELF_Y, BOWL.z); scene.add(bowl); await prop('bowl', 0, 0, 0, 1.1, 0, bowl);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.37, 0.03, 32), M('#fbe9b7', { roughness: 0.3 })), 0, 0.24, 0, bowl);
+  const bowl = new THREE.Group(); bowl.position.set(BOWL.x, SHELF_Y, BOWL.z); scene.add(bowl); await prop('bowl', 0, 0, 0, 1.0, 0, bowl);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.336, 0.03, 32), M('#fbe9b7', { roughness: 0.3 })), 0, 0.22, 0, bowl);
   const ladle = new THREE.Group(); { const cup = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2), steel); const lh = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.8, 10), M(RED)); lh.position.set(0.26, 0.34, 0); lh.rotation.z = -0.62; ladle.add(cup, lh); ladle.traverse((o) => { o.castShadow = true; }); ladle.position.set(0.14, 0.33, -0.04); bowl.add(ladle); }
   const butterDish = new THREE.Group(); butterDish.position.set(BUTTER.x, SHELF_Y, BUTTER.z); scene.add(butterDish); await prop('plate_small', 0, 0, 0, 1.1, 0, butterDish);
   for (const [bx, bz, ry] of [[-0.06, -0.04, 0.2], [0.08, 0.06, 0.9], [0, -0.1, 1.4]]) { const b = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.09, 0.16, 3, 0.02), butterMat); b.rotation.y = ry; add(b, bx, 0.08, bz, butterDish); }
@@ -176,14 +188,14 @@ async function build(opts) {
   function anim(a, name) { if (a.cur === name || !a.acts[name]) return; const next = a.acts[name]; next.reset().fadeIn(0.16).play(); if (a.cur) a.acts[a.cur].fadeOut(0.16); a.cur = name; }
   function dropActor(a) { scene.remove(a.g); a.mixer.stopAllAction(); }
   function turn(a, ry, dt) { let d = ry - a.g.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; a.g.rotation.y += d * Math.min(1, dt * 12); }
-  [[4, -6.5, -3.75, 1], [5, 6.5, -4.15, -1]].forEach(([type, x, z, dir]) => { const a = makeActor(type); a.g.position.set(x, 0, z); a.g.rotation.y = dir * Math.PI / 2; a.dir = dir; anim(a, 'walk'); a.mixer.setTime(Math.random()); strollers.push(a); });
+  [[3, -6.5, -6.3, 1], [4, 6.5, -7.1, -1]].forEach(([type, x, z, dir]) => { const a = makeActor(type); a.g.position.set(x, 0, z); a.g.scale.multiplyScalar(1.08); a.g.rotation.y = dir * Math.PI / 2; a.dir = dir; anim(a, 'walk'); a.mixer.setTime(Math.random()); strollers.push(a); });
 
   // ---- flying pancakes ----
   const flyers = []; for (let i = 0; i < 6; i++) { const p = makePancake(); p.g.visible = false; scene.add(p.g); flyers.push(p); }
 
   // ---- camera fit: the whole stand, guests and their order bubbles, on any screen shape ----
   let W = 1, H = 1, fitInfo = null;
-  const KEY = [[-2.2, 0.9, 3.25], [2.2, 0.9, 3.25], [-2.2, 1.1, -1.2], [2.2, 1.1, -1.2], [0, 0.5, 3.25], [0, GUEST_H + 1.05, GUEST_Z], [-1.75, GUEST_H + 1.0, GUEST_Z], [1.75, GUEST_H + 1.0, GUEST_Z]];
+  const KEY = [[-1.62, SHELF_Y, 3.0], [1.62, SHELF_Y, 3.0], [0, 0.5, 2.95], [-1.92, 1.1, -0.6], [1.92, 1.1, 1.45], [-1.92, 1.1, 1.45], [1.92, 1.1, -0.6], [-1.55, TICKET_Y + 0.62, TICKET_Z], [1.55, TICKET_Y + 0.62, TICKET_Z]];
   const v3 = new THREE.Vector3();
   function resize(w, h, dpr, topPx, bottomPx) {
     W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
@@ -191,22 +203,22 @@ async function build(opts) {
     const top = 1 - 2 * (topPx / h), bottom = -1 + 2 * (bottomPx / h);
     // camera height follows the screen shape: steeper on tall phones, lower on wide screens; the stand sits at the bottom
     // edge and the country road fills whatever is left above
-    const asp = w / h, elev = Math.max(34, Math.min(46, 46 - (asp - 0.5) * 9));
+    const asp = w / h, elev = Math.max(27, Math.min(34, 34 - (asp - 0.56) * 6));
     let best = null;
     {
       const e = elev * Math.PI / 180;
       cam.clearViewOffset();
-      cam.position.set(0, CAM_AT.y + Math.sin(e) * 11, CAM_AT.z + Math.cos(e) * 11); cam.lookAt(CAM_AT);
+      cam.position.set(0, CAM_AT.y + Math.sin(e) * 12.5, CAM_AT.z + Math.cos(e) * 12.5); cam.lookAt(CAM_AT);
       for (let fov = 16; fov <= 84; fov += 0.5) {
         cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
         let mx = 0, minY = 1, maxY = -1;
         for (const k of KEY) { v3.set(k[0], k[1], k[2]).project(cam); mx = Math.max(mx, Math.abs(v3.x)); minY = Math.min(minY, v3.y); maxY = Math.max(maxY, v3.y); }
-        if (mx <= 0.97 && (maxY - minY) <= (top - bottom)) { best = { elev, fov, shift: minY - bottom }; break; }
+        if (mx <= 0.985 && (maxY - minY) <= (top - bottom)) { best = { elev, fov, shift: (minY + maxY) / 2 - (top + bottom) / 2 }; break; }
       }
     }
     if (!best) best = { elev, fov: 60, shift: 0 };
     const e = best.elev * Math.PI / 180;
-    cam.position.set(0, CAM_AT.y + Math.sin(e) * 11, CAM_AT.z + Math.cos(e) * 11); cam.lookAt(CAM_AT); cam.fov = best.fov;
+    cam.position.set(0, CAM_AT.y + Math.sin(e) * 12.5, CAM_AT.z + Math.cos(e) * 12.5); cam.lookAt(CAM_AT); cam.fov = best.fov;
     cam.setViewOffset(w, h, 0, -best.shift * h / 2, w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
     fitInfo = best;
   }
@@ -218,11 +230,12 @@ async function build(opts) {
     L.cellR = L.cells[0].r;
     const a = toScreen(-nCells / 4 * 0.6 - 0.65, GRID_Y, 1.0), b = toScreen(nCells / 4 * 0.6 + 0.65, GRID_Y, 1.0);
     L.plate = { x: a.x, w: b.x - a.x, y: a.y, h: 0 };
-    const gap = Math.abs(toScreen(SLOT_X[1], 0, GUEST_Z).x - toScreen(SLOT_X[0], 0, GUEST_Z).x);
+    const gap = Math.abs(toScreen(SLOT_X[1], TICKET_Y, TICKET_Z).x - toScreen(SLOT_X[0], TICKET_Y, TICKET_Z).x);
+    const tTop = toScreen(0, TICKET_Y + 0.5, TICKET_Z).y, tBot = toScreen(0, TICKET_Y - 0.5, TICKET_Z).y;
     L.cust = SLOT_X.map((x, i) => {
-      const head = toScreen(x, GUEST_H + 0.12, GUEST_Z), pl = toScreen(x, COUNTER_Y + 0.05, PLATE_Z), pe = toScreen(x + 0.36, COUNTER_Y + 0.05, PLATE_Z);
-      const bw = Math.min(gap * 0.9, 118), bh = bw * 0.74;
-      return { x: head.x, gap, plate: { x: pl.x, y: pl.y, r: pe.x - pl.x }, bubble: { x: head.x, y: head.y - bh / 2 - 9, w: bw, h: bh }, here: !!(actors[i] && actors[i].here) };
+      const tk = toScreen(x, TICKET_Y, TICKET_Z), pl = toScreen(x, COUNTER_Y + 0.05, PLATE_Z), pe = toScreen(x + 0.34, COUNTER_Y + 0.05, PLATE_Z);
+      const bw = Math.max(50, Math.min(gap * 0.92, 132)), bh = Math.max(38, Math.min(bw * 0.78, tBot - tTop));
+      return { x: tk.x, gap, plate: { x: pl.x, y: pl.y, r: pe.x - pl.x }, bubble: { x: tk.x, y: tk.y, w: bw, h: bh }, here: !!(actors[i] && actors[i].here) };
     });
     const sp = toScreen(SPARE.x, SHELF_Y + 0.08, SPARE.z), se = toScreen(SPARE.x + 0.36, SHELF_Y + 0.08, SPARE.z);
     L.spare = { x: sp.x, y: sp.y, r: se.x - sp.x };
@@ -238,7 +251,7 @@ async function build(opts) {
     const now = x.now, dt = x.dt;
     // daylight is the clock: the sun walks across and warms up toward closing
     const k = Math.min(1, G.t / x.DAY_LEN);
-    sun.position.set(-5 + k * 10, 9 - Math.abs(k - 0.5) * 3, 5);
+    sun.position.set(-5 + k * 7, 11 - Math.abs(k - 0.5) * 2, 7);
     sun.color.setRGB(1, 0.945 - 0.11 * k * k, 0.84 - 0.3 * k * k);
     scene.background.setRGB(0.75 + 0.14 * k * k, 0.89 - 0.05 * k * k, 0.96 - 0.16 * k * k); scene.fog.color.copy(scene.background);
     // griddle
@@ -293,7 +306,7 @@ async function build(opts) {
       if (c && !a) {
         a = actors[i] = makeActor(c.type); a.c = c; a.from = i === 0 ? -1 : (i === 2 ? 1 : (rnd(G.guests * 3.3) < 0.5 ? -1 : 1));
         const jump = c.enter >= 1;                                  // already standing there (first guest of the day, cover)
-        a.g.position.set(jump ? SLOT_X[i] : a.from * 5.6, 0, GUEST_Z); a.here = jump;
+        a.g.position.set(jump ? SLOT_X[i] : a.from * 5.6, GUEST_Y, GUEST_Z); a.here = jump;
       }
       const showPlate = !!c && c.st !== 'out' && c.st !== 'gone';
       showStack(plates[i].st, showPlate ? c.have : [], c ? c.jig : 0, c && c.buttered, c && x.syrup && c.st === 'happy', now);
@@ -301,11 +314,11 @@ async function build(opts) {
       const dx = SLOT_X[i] - a.g.position.x;
       if (Math.abs(dx) > 0.04 && (c.st === 'wait' || c.st === 'butter')) { a.g.position.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 4.2); anim(a, 'walk'); turn(a, Math.sign(dx) * Math.PI / 2, dt); }
       else { a.here = true; turn(a, 0, dt); anim(a, c.st === 'happy' ? 'emote-yes' : (c.st === 'gone' ? 'emote-no' : 'idle')); }
-      if (c.st === 'happy') a.g.position.y = Math.abs(Math.sin(c.t * 9)) * 0.1; else a.g.position.y = 0;
+      a.g.position.y = GUEST_Y + (c.st === 'happy' ? Math.abs(Math.sin(c.t * 9)) * 0.14 : 0);
       a.mixer.update(dt);
     }
     for (let i = leavers.length - 1; i >= 0; i--) {
-      const a = leavers[i]; a.g.position.y = 0; a.g.position.x += a.leaveDir * dt * (a.sad ? 3.4 : 2.7); a.g.position.z = Math.max(-2.6, a.g.position.z - dt * 0.9);
+      const a = leavers[i]; a.g.position.y = GUEST_Y; a.g.position.x += a.leaveDir * dt * (a.sad ? 3.4 : 2.7); a.g.position.z = Math.max(-4.8, a.g.position.z - dt * 0.9);
       anim(a, 'walk'); turn(a, a.leaveDir * Math.PI / 2, dt); a.mixer.update(dt);
       if (Math.abs(a.g.position.x) > 6.2) { dropActor(a); leavers.splice(i, 1); }
     }

@@ -3,12 +3,12 @@
 
 ## 🔁 이어받기 (매 단계마다 갱신 — 크레딧이 막혀도 다른 계정에서 바로 이어받게)
 - 마지막 저장: 2026-12-19 KST · 작업 브랜치: claude/flapjack-stand
-- 방금 끝낸 것: 규칙·조작·소리·로봇은 그대로 두고 **그리는 부분을 3D(three.js r170 + CC0 모델)로 교체**. 로봇 63/63 통과(3D 화면, 콘솔 오류 0). `docs/flapjack-stand/` 로 빌드해 main 에 올림.
-- 진행 중이던 것(끝 못 낸 것): 3D 다듬기 — 손님 몸이 판매대에 가려 머리만 보임, 빈 팬 자리 표시가 어두워 잘 안 보임, 세로 화면 위쪽 절반이 배경, 가게 간판 없음. (`playables/flapjack/view3d.js`)
+- 방금 끝낸 것: 3D 장면을 Head 의 **시험 장면 2판 구도**로 다시 짬 — KayKit 부품(체크 바닥·주문 창 벽·냉장고·조리대) + Kenney Blocky 손님, 위→아래: 차양 / 주문 말풍선 / 주문 창 너머 손님 / 창턱 접시 / 그리들 / 주황 조리대. 로봇 63/63. main 배포. Playgama 초안 id `cmxtsj8uu2lkhgy0hheb4nz9m`(양식·커버·업로드는 아직 — 승인 창 때문에 Head 에 먼저 알리고 한 묶음으로).
+- 진행 중이던 것(끝 못 낸 것): 다듬기 — 주문 말풍선을 '레일에 매달린 주문표' 모양으로, 탭마다 물체 튀는 반응, 동전이 위 숫자로 날아가기, 접시에 쌓일 때 눌림. 가로 화면(844×390)은 팬 자리 반지름 18px 로 작음.
 - **다음 할 일** (구체적으로):
-  1. 3D 다듬기(위 항목) → 로봇 재실행 → `bash playables/flapjack/build.sh` → main 반영.
-  2. Playgama: `create_application("Flapjack Stand")`(아직 초안 없음 — 지난번 호출은 승인 전에 끊김), 양식(category `management`), 임시 커버 3장(게임 화면 캡처, `playables/flapjack/covers/`), `dist/flapjack.zip` 업로드, 빌드 검사 PASSED 까지. **공개(publish_for_qualification)는 하지 않는다 — 사용자 '예' 뒤에 Head 가.**
-  3. 그다음 예상: 사용자 '느낌' 피드백(실제 폰 속도·손맛·소리) → 고치기. 커버·아이콘 그림 생성은 사용자 승인 뒤(크레딧 사용).
+  1. 위 다듬기(`playables/flapjack/view3d.js`, 오버레이는 `index.html` draw3d) → `node robot.js` → `bash build.sh` → main → 실제 주소 확인 → Head 에 한 줄.
+  2. Playgama: **호출 전에 Head 에 "양식 저장·커버 3장·업로드를 한다, 승인 창 N번" 을 send_message** → 그 뒤 update_application_form(category `management`) → 커버 3장(`playables/flapjack/covers/`, 게임 캡처 — 구도 바뀌었으니 로봇이 다시 찍은 것) → `dist/flapjack.zip` 업로드 → PASSED 확인. **공개는 하지 않는다.**
+  3. 그다음 예상: 사용자 '느낌' 피드백 → 고치기. 커버 그림 생성은 사용자 승인 뒤.
 - 사용자 대기 중인 것: 실제 폰에서 해 본 느낌(속도, 탭 반응, 소리). 헤드리스로는 확인 못 함.
 - 이어받는 세션에 붙여 넣을 말: `soulfulfillable/test-mvp 의 board/flapjack-stand.md "🔁 이어받기" 와 plans/flapjack-stand.md 를 읽고, "다음 할 일"부터 이어서 해줘.`
 
