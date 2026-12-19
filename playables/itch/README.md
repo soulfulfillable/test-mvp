@@ -1,4 +1,4 @@
-# itch.io 업로드 안내 — Mole Mash · Cozy Coloring
+# itch.io 업로드 안내 — Mole Mash · Cozy Coloring · Kitty Sudoku
 
 같은 안내를 휴대폰에서도 볼 수 있게 웹에 올려 두었다: https://soulfulfillable.github.io/test-mvp/itch/
 (zip·커버·스크린샷 다운로드 버튼과 문구 복사 버튼이 거기 있다.)
@@ -9,6 +9,7 @@
 |---|---|---|---|
 | Mole Mash | https://soulfulfillable.github.io/test-mvp/itch/molemash.zip (12 MB) | `itch/molemash/cover-630x500.png` | `itch/molemash/screenshot-1~5.png` |
 | Cozy Coloring | https://soulfulfillable.github.io/test-mvp/itch/coloring.zip (1.9 MB) | `itch/coloring/cover-630x500.png` | `itch/coloring/screenshot-1~5.png` |
+| Kitty Sudoku | https://soulfulfillable.github.io/test-mvp/itch/sudoku.zip (3.0 MB) | `itch/sudoku/cover-630x500.png` | `itch/sudoku/screenshot-1~5.png` |
 
 zip 은 Playgama 에 올린 것과 같은 빌드다. itch 에서는 Playgama 가 아니므로 Bridge 가 "mock" 으로 동작한다:
 광고 버튼은 안 보이고, 저장은 브라우저(localStorage)에, 월드 랭킹·로그인 버튼은 숨는다.
@@ -63,6 +64,23 @@ zip 은 Playgama 에 올린 것과 같은 빌드다. itch 에서는 Playgama 가
 > Your colors are saved in the browser, so you can stop and come back any time.
 > Controls: tap to paint, pinch or scroll to zoom. Works on phones and computers.
 > Made by Treasurefield Studio. Sounds and music are CC0 (credits are in the game files).
+
+### Kitty Sudoku (2026-12-19 추가 — 사용자: "잋치 저기에 스도쿠 그거는 안올라간거같은데 아까 너가 정리해준거에")
+- 제목: `Kitty Sudoku`
+- 한 줄: `Classic sudoku with a cat for company: 300 levels, small boards and a daily puzzle.`
+- 장르: Puzzle
+- 태그(10): `sudoku`, `puzzle`, `logic`, `numbers`, `cats`, `relaxing`, `casual`, `mobile`, `2d`, `html5`
+- Embed: 450 × 800, Mobile friendly(Portrait), Automatically start on page load 체크(v1.3.0 은 열자마자 판이 뜸), Fullscreen button 체크
+- 본문:
+
+> Fill the grid so every row, column and box holds each number once. The game opens straight into the next unsolved puzzle, and a little cat cheers when you get a number right.
+> 300 classic 9×9 levels that slowly get harder, 25 small 4×4 and 6×6 boards for a quick break, and one daily puzzle that is the same for everyone.
+> Pencil notes, undo and erase are there when you need them. A number only counts as a mistake when it clashes with one you can already see, and three mistakes end the attempt.
+> Controls: tap a cell, then a number. On a computer: number keys, arrow keys, Backspace to erase, N for notes, Z to undo, P to pause.
+> Your progress is saved in the browser. Made by Treasurefield Studio. Sounds and music are CC0 (credits are in the game files).
+
+zip 은 Playgama 라이브와 같은 v1.3.0. itch(mock 플랫폼)에서는 힌트·이어하기 광고 버튼이 숨는다(그래서 본문에 힌트 얘기를 넣지 않았다). 커버·스크린샷 5장은 `check.js` 가 이 zip 을 직접 열어 찍는다(`docs/itch/sudoku/`). `check.js` 23/23 (스도쿠 9개 포함: 바로 1판·힌트 광고 버튼 없음·숫자 입력·풀이 저장·새로고침 뒤 2판·콘솔 에러 0).
+스도쿠만 따로 맡길 글: `playables/itch/handoff-sudoku-only.txt`(안내 페이지 맨 위).
 
 ## 다른 도우미(에이전트)에게 맡길 때 (2026-12-19)
 사용자가 다른 도우미(Pickle)가 itch 업로드를 대신 해 준다고 해서, 통째로 복사해 보낼 글을 만들었다: `playables/itch/handoff-message.txt`(웹: 안내 페이지 맨 위 "다른 도우미에게 맡길 때"의 Copy 버튼). 같은 날 `coloring.zip` 을 v1.7.0(열자마자 바로 그림)으로 다시 묶음 — `check.js` 14/14(첫 화면 검사를 v1.7.0 에 맞게 고침). `molemash.zip` 은 2.0.0 그대로.

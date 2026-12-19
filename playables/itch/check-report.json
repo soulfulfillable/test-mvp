@@ -1,5 +1,5 @@
 {
- "when": "2026-12-19T01:13:56.195Z",
+ "when": "2026-12-19T02:03:27.675Z",
  "results": [
   {
    "n": "molemash: Bridge runs on its mock platform inside the iframe",
@@ -65,6 +65,48 @@
    "n": "coloring: zero console errors in the itch-style iframe",
    "ok": true,
    "d": ""
+  },
+  {
+   "n": "sudoku: Bridge runs on its mock platform inside the iframe",
+   "ok": true,
+   "d": "mock"
+  },
+  {
+   "n": "sudoku: no rewarded ads offered",
+   "ok": true
+  },
+  {
+   "n": "sudoku: opens straight into level 1, a 9×9 board (v1.3.0)",
+   "ok": true
+  },
+  {
+   "n": "sudoku: no \"Hint (ad)\" button",
+   "ok": true
+  },
+  {
+   "n": "sudoku: a click selects a cell and numbers go in without a mistake",
+   "ok": true,
+   "d": "{\"k\":5,\"mistakes\":0,\"sel\":9}"
+  },
+  {
+   "n": "sudoku: level 1 solved, saved in localStorage through the Bridge, no continue-ad",
+   "ok": true,
+   "d": "{\"won\":true,\"cleared\":1,\"cont\":false,\"ls\":2}"
+  },
+  {
+   "n": "sudoku: after a reload it opens level 2",
+   "ok": true,
+   "d": "2"
+  },
+  {
+   "n": "sudoku: zero console errors in the itch-style iframe",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "sudoku: five listing screenshots captured from the itch build, zero console errors",
+   "ok": true,
+   "d": "errors 0"
   }
  ]
 }
