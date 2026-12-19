@@ -518,7 +518,19 @@ function hud() { if (T - hudT < 0.1 && hudS >= 0) return; hudT = T; const mph = 
   if (f !== hudF) { hudF = f; $('fuel-fill').style.width = f + '%'; $('fuel').classList.toggle('low', f < 25); } }
 
 // ---------------------------------------------------------------- size, loop, boot
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; portrait = w / h < 1; camera.fov = cam.fov = portrait ? 62 : 48; camera.updateProjectionMatrix();
+// --- look test (opt-in, ?post=1): bloom + colour grade + vignette, to measure whether phones can afford it. ?fps=1 prints the frame time.
+let post = null; const draw = globalThis.__draw = () => { if (post) post.render(); else renderer.render(scene, camera); };
+async function initPost() { if (!Q.has('post')) return;
+  const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map((n) => import('three/addons/postprocessing/' + n + '.js')));
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.has('nomsaa') ? 0 : 4 }); post = new EffectComposer(renderer, rt);
+  post.addPass(new RenderPass(scene, camera)); post.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), +Q.get('bloom') || 0.35, 0.6, 0.82)); post.addPass(new OutputPass());
+  post.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, 1.12); c = mix(c * vec3(.94,.96,1.08), c * vec3(1.06,1.0,.92), smoothstep(.15,.75,l)); c = (c - .5) * 1.06 + .5; vec2 d = vUv - .5; c *= 1.0 - dot(d, d) * .55; gl_FragColor = vec4(c, 1.0); }' }));
+  resize(); }
+let fpsEl = null, fpsAcc = 0, fpsN = 0, fpsMax = 0;
+function fpsTick(dt) { if (!Q.has('fps')) return; if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:9;font:600 13px ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:6px;pointer-events:none'; stage.appendChild(fpsEl); }
+  fpsAcc += dt; fpsN++; fpsMax = Math.max(fpsMax, dt); if (fpsAcc >= 1) { fpsEl.textContent = (fpsN / fpsAcc).toFixed(0) + ' fps · worst ' + (fpsMax * 1000).toFixed(0) + ' ms · ' + renderer.domElement.width + 'x' + renderer.domElement.height + (post ? ' · post' : '') + ' · q' + quality.level; fpsAcc = fpsN = fpsMax = 0; } }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); if (post) { post.setPixelRatio(renderer.getPixelRatio()); post.setSize(w, h); } camera.aspect = w / h; portrait = w / h < 1; camera.fov = cam.fov = portrait ? 62 : 48; camera.updateProjectionMatrix();
   dustPts.material.uniforms.px.value = h * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)) * 0.5; }
 addEventListener('resize', resize);
 let last = 0, paused = false, frames = 0;
@@ -531,7 +543,7 @@ function watch(dt) { if (MANUAL || Q.has('dpr')) return; if (quality.wait > 0) {
 // swallows touches. The world waits behind it, so the hand demo and the first cars are not spent on a covered screen.
 let splash = false, splashEnd = 0;
 function splashGone() { if (!splash) return true; if (document.getElementById('loading-overlay') && performance.now() < splashEnd) return false; splash = false; window.__pin(); if (store.demo !== 'v1' && !Q.has('nodemo')) startDemo(); return true; }
-function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused || !splashGone()) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); renderer.render(scene, camera); frames++; watch(dt); }
+function frame(t) { if (!MANUAL) requestAnimationFrame(frame); if (paused || !splashGone()) { last = t; return; } const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t; step(dt); draw(); frames++; watch(dt); fpsTick(dt); }
 document.addEventListener('visibilitychange', () => { paused = document.hidden; audio.pause(paused); });
 
 const B_ = window.bridge || null; let bridgeReady = false, adOpen = false;
@@ -550,7 +562,7 @@ async function boot() {
   INST = { cactus: new Inst(cactus.scene, 70), bush: new Inst(bush.scene, 260, { shadow: false }), bushL: new Inst(bushL.scene, 90), rockS: new Inst(rockS.scene, 70, { color: '#b9603f' }), rockL: new Inst(rockL.scene, 40, { color: '#c2633f' }), rockT: new Inst(rockT.scene, 24, { color: '#b5573a' }) };
   await Promise.race([init, new Promise((r) => setTimeout(r, 3000))]); await loadStore(); if (store.muted) audio.mute(true);
   startLeg(1, false);
-  step(0.016); renderer.render(scene, camera);
+  await initPost(); step(0.016); draw();
   $('load').classList.add('off'); if (MANUAL) window.__pin(); splash = !MANUAL; splashEnd = performance.now() + 8000;
   if (bridgeReady) { try { B_.platform.sendMessage('game_ready');
     B_.platform.on(B_.EVENT_NAME.PAUSE_STATE_CHANGED, (p) => { paused = !!p || document.hidden; audio.pause(paused); });
@@ -563,6 +575,6 @@ window.__game = { car, cam, input, audio, camera, scene, renderer, run, cars, ca
   roadAt: (s) => roadAt(s, {}), kappa, HW, LIMIT, quality,
   probe() { camera.updateMatrixWorld(); carRoot.updateMatrixWorld(true); const v = carRoot.position.clone().setY(carRoot.position.y + 1).project(camera), a = carRoot.localToWorld(new THREE.Vector3(-1.1, 1, 0)).project(camera), b = carRoot.localToWorld(new THREE.Vector3(1.1, 1, 0)).project(camera);
     return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, w: Math.abs(a.x - b.x) / 2, dust: dust.filter((p) => p.life > 0).length, skids: skI, wheels: wheels.length, scrollTop: (document.scrollingElement || document.documentElement).scrollTop, state: run.state, fuel: run.fuel, carsNear: cars.filter((c) => c.g.visible).length, hint: !$('hint').classList.contains('off'), block: blockAt, inst: INST ? Object.fromEntries(Object.entries(INST).map(([k, v]) => [k, v.n])) : null, mesas: mesas.reduce((n, m) => n + m.count, 0), poles: poles.count }; },
-  advance(sec, fn, draw = true) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) { if (fn) fn(i / 60); step(1 / 60); } if (draw) { renderer.render(scene, camera); frames++; } },
+  advance(sec, fn, draw = true) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) { if (fn) fn(i / 60); step(1 / 60); } if (draw) { globalThis.__draw(); frames++; } },
   set paused(p) { paused = p; }, get paused() { return paused; } };
 boot().catch((e) => { console.error(e); $('load').textContent = 'Could not start 3D on this device'; });
