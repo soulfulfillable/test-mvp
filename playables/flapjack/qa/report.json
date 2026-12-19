@@ -1,0 +1,491 @@
+{
+ "startedAt": "2026-12-19T01:31:09.453Z",
+ "consoleErrors": [],
+ "pageErrors": [],
+ "externalRequests": [],
+ "checks": [
+  {
+   "name": "first visit: no title screen, the stand is open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "first visit: the hand demo is running",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "game_ready sent once",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "demo hand pours, flips, serves and the guest pays (same tapCell as the player)",
+   "ok": true,
+   "detail": "{\"pour\":true,\"flip\":true,\"serve\":true,\"paid\":true}"
+  },
+  {
+   "name": "a touch ends the demo at once and the same touch pours",
+   "ok": true,
+   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.0017999999999765356}"
+  },
+  {
+   "name": "gameplay_started sent on the first pour",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tapping a runny pancake does not flip it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "flip: the pancake is in the air, then lands on side two",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tapping right after the flip does not serve it raw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "serve: the pancake leaves the griddle and reaches the guest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "both sides in the window counts as cooked just right",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "left alone, a pancake burns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tossing a burnt pancake clears the spot and costs $1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "audio: real files decoded, music playing",
+   "ok": true,
+   "detail": "{\"n\":18,\"bgm\":true,\"ctx\":\"running\",\"audible\":true}"
+  },
+  {
+   "name": "pause freezes the day",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "resume continues",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mute silences everything and is saved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "unmute brings sound back",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "\"?\" replays the demo on the real griddle, the day is set aside",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "leaving the replay returns to the same day",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hidden page: paused and silent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Day 1 ends by itself and the guest check opens",
+   "ok": true,
+   "detail": "{\"day\":1,\"sales\":49,\"tips\":39,\"perfect\":16,\"burnt\":14,\"sold\":21,\"walked\":0,\"total\":88,\"met\":true,\"goal\":22,\"doubled\":false}"
+  },
+  {
+   "name": "Day 1 real-touch result: sold pancakes, met the goal",
+   "ok": true,
+   "detail": "$88 of $22, sold 21, perfect 16, burnt 14, left 0"
+  },
+  {
+   "name": "gameplay_stopped sent at the end of the day",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "guest check shows the totals",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "first day of a visit: no interstitial was requested",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rewarded not offered by this platform: the button stays hidden",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "shop opens with three things to buy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "buying takes the money and the stand owns it",
+   "ok": true,
+   "detail": "grid6 from $88"
+  },
+  {
+   "name": "a thing the till cannot pay for is disabled",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reload: progress kept (day 2, purchase, shop still open), no demo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Day 2 opens on the griddle with six spots",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "returning visit: opens straight on Day 2 without the demo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Day 2 (bot): ends, goal met",
+   "ok": true,
+   "detail": "$126 of $34, sold 32, perfect 22, burnt 31, left 0"
+  },
+  {
+   "name": "second day of the visit: interstitial requested at the end of the day (not on a button)",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "Day 3 (bot): ends, goal met",
+   "ok": true,
+   "detail": "$290 of $46, sold 46, perfect 42, burnt 23, left 0"
+  },
+  {
+   "name": "Day 4 (bot): ends, goal met",
+   "ok": true,
+   "detail": "$344 of $58, sold 55, perfect 38, burnt 11, left 0"
+  },
+  {
+   "name": "Day 5 (bot): ends, goal met",
+   "ok": true,
+   "detail": "$399 of $70, sold 59, perfect 51, burnt 11, left 0"
+  },
+  {
+   "name": "all three upgrades were bought along the way",
+   "ok": true,
+   "detail": "grid6,syrup,butter"
+  },
+  {
+   "name": "after Day 5 the week card opens (no Day 6)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "new week: Day 1, empty till, first griddle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "goal missed: the check says so and offers the same day again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "same day opens again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "butter order: the full plate waits for butter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tapping the plate adds butter and the guest pays $2 more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout phone-360x640 (tall, spot radius 49 / 41)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout phone-390x844 (tall, spot radius 54 / 44)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout phone-430x932 (tall, spot radius 60 / 48)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout land-844x390 (wide, spot radius 54 / 48)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout land-915x412 (wide, spot radius 57 / 52)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout tablet-768x1024 (tall, spot radius 68 / 68)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout tablet-1024x768 (wide, spot radius 68 / 68)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout square-640x640 (tall, spot radius 45 / 45)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout iframe-800x450 (wide, spot radius 62 / 43)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout iframe-1280x720 (wide, spot radius 68 / 68)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout desk-1366x768 (wide, spot radius 68 / 68)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout desk-1920x1080 (wide, spot radius 68 / 68)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout tall-9x21-390x910 (tall, spot radius 54 / 44)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout wide-21x9-910x390 (wide, spot radius 54 / 52)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "console errors: 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "page errors: 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no requests outside the archive",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pressed": [
+  "touch: griddle spot 1 during the demo (takes over + pours)",
+  "touch: a pancake that is still runny",
+  "touch: flip in the bubble window",
+  "touch: a pancake right after the flip",
+  "touch: serve in the golden window",
+  "touch: pour on spot 2 (left to burn)",
+  "touch: toss the burnt pancake",
+  "touch: pause button",
+  "touch: Back to the griddle",
+  "touch: sound button (off)",
+  "touch: sound button (on)",
+  "touch: \"?\" during the day",
+  "touch: anywhere, to leave the replay",
+  "touch: Back to the griddle (after hidden)",
+  "touch: 831 taps on the griddle through Day 1 (pour, flip, serve)",
+  "touch: Grow the stand",
+  "touch: buy grid6",
+  "touch: Open Day 2",
+  "touch: guest check → next (day 2)",
+  "touch: buy syrup",
+  "touch: buy butter",
+  "touch: Open Day 3",
+  "touch: guest check → next (day 3)",
+  "touch: Open Day 4",
+  "touch: guest check → next (day 4)",
+  "touch: Open Day 5",
+  "touch: guest check → next (day 5)",
+  "touch: Start a new week",
+  "touch: Try Day 1 again",
+  "touch: the plate that waits for butter"
+ ],
+ "screenshots": [
+  "01-first-screen.png",
+  "02-demo-flip.png",
+  "03-demo-served.png",
+  "04-flip-strip.png",
+  "05-burnt.png",
+  "06-paused.png",
+  "07-day1-busy.png",
+  "08-guest-check.png",
+  "09-shop.png",
+  "10-day2.png",
+  "12-day4-butter-order.png",
+  "11-shop-later.png",
+  "13-week.png",
+  "14-goal-missed.png",
+  "15-tap-for-butter.png",
+  "size-phone-360x640.png",
+  "size6-phone-360x640.png",
+  "size-phone-390x844.png",
+  "size6-phone-390x844.png",
+  "size-phone-430x932.png",
+  "size6-phone-430x932.png",
+  "size-land-844x390.png",
+  "size6-land-844x390.png",
+  "size-land-915x412.png",
+  "size6-land-915x412.png",
+  "size-tablet-768x1024.png",
+  "size6-tablet-768x1024.png",
+  "size-tablet-1024x768.png",
+  "size6-tablet-1024x768.png",
+  "size-square-640x640.png",
+  "size6-square-640x640.png",
+  "size-iframe-800x450.png",
+  "size6-iframe-800x450.png",
+  "size-iframe-1280x720.png",
+  "size6-iframe-1280x720.png",
+  "size-desk-1366x768.png",
+  "size6-desk-1366x768.png",
+  "size-desk-1920x1080.png",
+  "size6-desk-1920x1080.png",
+  "size-tall-9x21-390x910.png",
+  "size6-tall-9x21-390x910.png",
+  "size-wide-21x9-910x390.png",
+  "size6-wide-21x9-910x390.png"
+ ],
+ "tuning": {
+  "day1_touch": {
+   "day": 1,
+   "sales": 49,
+   "tips": 39,
+   "perfect": 16,
+   "burnt": 14,
+   "sold": 21,
+   "walked": 0,
+   "total": 88,
+   "met": true,
+   "goal": 22,
+   "doubled": false
+  },
+  "day2_good": {
+   "day": 2,
+   "sales": 65,
+   "tips": 61,
+   "perfect": 22,
+   "burnt": 31,
+   "sold": 32,
+   "walked": 0,
+   "total": 126,
+   "met": true,
+   "goal": 34,
+   "doubled": false
+  },
+  "day3_good": {
+   "day": 3,
+   "sales": 127,
+   "tips": 163,
+   "perfect": 42,
+   "burnt": 23,
+   "sold": 46,
+   "walked": 0,
+   "total": 290,
+   "met": true,
+   "goal": 46,
+   "doubled": false
+  },
+  "day4_good": {
+   "day": 4,
+   "sales": 176,
+   "tips": 168,
+   "perfect": 38,
+   "burnt": 11,
+   "sold": 55,
+   "walked": 0,
+   "total": 344,
+   "met": true,
+   "goal": 58,
+   "doubled": false
+  },
+  "day5_good": {
+   "day": 5,
+   "sales": 192,
+   "tips": 207,
+   "perfect": 51,
+   "burnt": 11,
+   "sold": 59,
+   "walked": 0,
+   "total": 399,
+   "met": true,
+   "goal": 70,
+   "doubled": false,
+   "weekDone": true
+  },
+  "day1_sloppy": {
+   "day": 1,
+   "sales": 47,
+   "tips": 30,
+   "perfect": 8,
+   "burnt": 19,
+   "sold": 22,
+   "walked": 0,
+   "total": 77,
+   "met": true,
+   "goal": 22,
+   "doubled": false
+  },
+  "day5_sloppy": {
+   "day": 5,
+   "sales": 206,
+   "tips": 143,
+   "perfect": 24,
+   "burnt": 8,
+   "sold": 62,
+   "walked": 0,
+   "total": 349,
+   "met": true,
+   "goal": 70,
+   "doubled": false,
+   "weekDone": true
+  }
+ },
+ "summary": "61/62"
+}
