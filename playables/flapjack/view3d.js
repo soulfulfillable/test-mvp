@@ -322,15 +322,20 @@ async function build(opts) {
       }
       const showPlate = !!c && c.st !== 'out' && c.st !== 'gone';
       showStack(plates[i].st, showPlate ? c.have : [], c ? c.jig : 0, c && c.buttered, c && x.syrup && c.st === 'happy', now);
+      plates[i].g.scale.setScalar(c && c.jig > 0 ? 1 + 0.07 * Math.sin(Math.min(1, c.jig) * Math.PI) : 1);
       if (!a) continue;
       const dx = SLOT_X[i] - a.g.position.x;
       if (Math.abs(dx) > 0.04 && (c.st === 'wait' || c.st === 'butter')) { a.g.position.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 4.2); anim(a, 'walk'); turn(a, Math.sign(dx) * Math.PI / 2, dt); }
       else { a.here = true; turn(a, 0, dt); anim(a, c.st === 'happy' ? 'emote-yes' : (c.st === 'gone' ? 'emote-no' : 'idle')); }
       a.g.position.y = GUEST_Y + (c.st === 'happy' ? Math.abs(Math.sin(c.t * 9)) * 0.14 : 0);
+      // running out of patience shows on the person, not only on the ticket: they start to sway and fidget
+      { const low = (c.st === 'wait' || c.st === 'butter') && a.here ? Math.max(0, 1 - (c.pat / c.patMax) / 0.35) : 0;
+        a.g.rotation.z = low > 0 ? Math.sin(now / (150 - 60 * low)) * 0.1 * low : 0;
+        if (c.st === 'gone') a.g.rotation.z = Math.sin(now / 70) * 0.09; }
       a.mixer.update(dt);
     }
     for (let i = leavers.length - 1; i >= 0; i--) {
-      const a = leavers[i]; a.g.position.y = GUEST_Y; a.g.position.x += a.leaveDir * dt * (a.sad ? 3.4 : 2.7); a.g.position.z = Math.max(-4.8, a.g.position.z - dt * 0.9);
+      const a = leavers[i]; a.g.position.y = GUEST_Y; a.g.rotation.z = 0; a.g.position.x += a.leaveDir * dt * (a.sad ? 3.4 : 2.7); a.g.position.z = Math.max(-4.8, a.g.position.z - dt * 0.9);
       anim(a, 'walk'); turn(a, a.leaveDir * Math.PI / 2, dt); a.mixer.update(dt);
       if (Math.abs(a.g.position.x) > 6.2) { dropActor(a); leavers.splice(i, 1); }
     }

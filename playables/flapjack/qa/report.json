@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T03:34:01.932Z",
+ "startedAt": "2026-12-19T04:50:17.814Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -27,7 +27,7 @@
   {
    "name": "a touch ends the demo at once and the same touch pours",
    "ok": true,
-   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.007399999999997818}"
+   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":-0.515699999999997}"
   },
   {
    "name": "gameplay_started sent on the first pour",
@@ -182,7 +182,7 @@
   {
    "name": "Day 3 (bot): ends, goal met",
    "ok": true,
-   "detail": "$301 of $60, sold 44, perfect 44, burnt 0, left 0"
+   "detail": "$302 of $60, sold 44, perfect 44, burnt 0, left 0"
   },
   {
    "name": "second day of the visit: interstitial asked for when the day ends (not on a button)",
@@ -197,7 +197,7 @@
   {
    "name": "Day 5 (bot): ends, goal met",
    "ok": true,
-   "detail": "$382 of $100, sold 54, perfect 54, burnt 0, left 0"
+   "detail": "$385 of $100, sold 54, perfect 56, burnt 0, left 0"
   },
   {
    "name": "all three upgrades were bought along the way",
@@ -427,12 +427,12 @@
   "day3_good": {
    "day": 3,
    "sales": 144,
-   "tips": 157,
+   "tips": 158,
    "perfect": 44,
    "burnt": 0,
    "sold": 44,
    "walked": 0,
-   "total": 301,
+   "total": 302,
    "met": true,
    "goal": 60,
    "doubled": false
@@ -453,12 +453,12 @@
   "day5_good": {
    "day": 5,
    "sales": 186,
-   "tips": 196,
-   "perfect": 54,
+   "tips": 199,
+   "perfect": 56,
    "burnt": 0,
    "sold": 54,
    "walked": 0,
-   "total": 382,
+   "total": 385,
    "met": true,
    "goal": 100,
    "doubled": false,
@@ -466,10 +466,10 @@
   },
   "day1_sloppy": {
    "day": 1,
-   "sales": 55,
-   "tips": 34,
-   "perfect": 12,
-   "burnt": 11,
+   "sales": 52,
+   "tips": 37,
+   "perfect": 11,
+   "burnt": 14,
    "sold": 22,
    "walked": 0,
    "total": 89,
@@ -480,12 +480,12 @@
   "day5_sloppy": {
    "day": 5,
    "sales": 195,
-   "tips": 138,
-   "perfect": 25,
+   "tips": 133,
+   "perfect": 26,
    "burnt": 0,
    "sold": 57,
    "walked": 0,
-   "total": 333,
+   "total": 328,
    "met": true,
    "goal": 100,
    "doubled": false,
