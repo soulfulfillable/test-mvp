@@ -1,0 +1,7 @@
+3D look test for Flapjack Stand (not the game).
+
+Models (all CC0 / public domain):
+- KayKit : Restaurant Bits 1.0 — Kay Lousberg, www.kaylousberg.com (CC0)
+- Mini Characters — Kenney, www.kenney.nl (CC0)
+- Trees and bushes — Quaternius, quaternius.com (CC0), via @netforge/asset-library-files (optimized copies)
+Rendering: three.js r170 (MIT). Pancakes, griddle, stand, sign: made in code.
