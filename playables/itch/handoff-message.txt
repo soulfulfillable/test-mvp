@@ -1,0 +1,50 @@
+itch.io 에 HTML5 게임 2개를 올려 줘. 계정은 treasurefieldstudio 이고 이미 가입돼 있어. 파일·그림·문구는 전부 아래 주소에 있어(내려받아서 써 줘).
+
+안내 페이지: https://soulfulfillable.github.io/test-mvp/itch/
+
+━━ 1. Mole Mash ━━
+이미 만들어 둔 초안이 있어. 새로 만들지 말고 내 대시보드의 Mole Mash 초안을 열어서 빠진 칸만 채워 줘(zip 은 올라가 있음. 없으면 아래 zip 을 올려 줘).
+- zip: https://soulfulfillable.github.io/test-mvp/itch/molemash.zip
+- Title: Mole Mash
+- Short description: Whack moles, dodge bombs, and see how many levels you can last.
+- Kind of project: HTML / Release status: Released / Pricing: No payments
+- 올린 zip 옆 "This file will be played in the browser" 체크
+- Embed options: 450 x 800, Mobile friendly 체크(Orientation: Portrait), Automatically start on page load 체크, Fullscreen button 체크
+- Genre: Action
+- Tags: whack-a-mole, arcade, casual, mobile, score-attack, reflex, cute, 2d, short, html5
+- Description:
+Moles pop out of nine holes. Tap them before they sink back down.
+Each level lasts 30 seconds, and the next one is faster with more bombs. Hit a bomb or let a mole get away and you lose a heart; clear a level and you get one back.
+Golden moles are worth extra, alarm clocks give you more time, and a full gift box hands you a new hammer.
+Controls: tap or click the moles, or press 1–9 on the keyboard. P pauses.
+Made by Treasurefield Studio. Sounds and music are CC0 (credits are in the game files).
+- Cover image: https://soulfulfillable.github.io/test-mvp/itch/molemash/cover-630x500.png
+- Screenshots: https://soulfulfillable.github.io/test-mvp/itch/molemash/screenshot-1.png 부터 screenshot-5.png 까지 5장
+
+━━ 2. Cozy Coloring ━━
+새 프로젝트로 만들어 줘.
+- zip: https://soulfulfillable.github.io/test-mvp/itch/coloring.zip
+- Title: Cozy Coloring
+- Short description: A calm color-by-number book: 20 low-poly pictures to fill in.
+- Kind of project: HTML / Release status: Released / Pricing: No payments
+- 올린 zip 옆 "This file will be played in the browser" 체크
+- Embed options: 450 x 800, Mobile friendly 체크(Orientation: Portrait), Fullscreen button 체크
+- Genre: Puzzle
+- Tags: coloring, color-by-number, relaxing, cozy, casual, mobile, art, cute, 2d, html5
+- Description:
+Pick a number from the palette and tap the matching pieces to paint them. Every finished picture opens the next one, from a little ladybug to a big sunflower.
+Pinch or use the + and − buttons to zoom in on small pieces, and hold the eye button to peek at the finished picture.
+Your colors are saved in the browser, so you can stop and come back any time.
+Controls: tap to paint, pinch or scroll to zoom. Works on phones and computers.
+Made by Treasurefield Studio. Sounds and music are CC0 (credits are in the game files).
+- Cover image: https://soulfulfillable.github.io/test-mvp/itch/coloring/cover-630x500.png
+- Screenshots: https://soulfulfillable.github.io/test-mvp/itch/coloring/screenshot-1.png 부터 screenshot-5.png 까지 5장
+
+━━ 두 게임 공통 ━━
+- AI generation disclosure: Yes 를 고르고 Graphics, Text & Dialog, Code 를 체크(Sounds 는 체크하지 않음).
+  Statement of AI usage: The code, the code-drawn graphics and the in-game text were made with an AI coding assistant. Sounds and music are CC0 recordings made by people (credits are in the game files).
+- "Click to launch in fullscreen" 은 체크하지 않기. App store links, Custom noun 은 비워 두기.
+- 먼저 Draft 로 저장하고, 미리보기에서 게임이 실제로 뜨고 눌리는지 확인한 다음 Public 으로 바꿔 줘.
+- 끝나면 두 게임의 공개 주소를 알려 줘.
+
+지킬 것: 유료 설정이나 결제 정보는 넣지 않기. 계정 설정은 바꾸지 않기. 페이지 어디에도 실명·회사 이름·이메일을 쓰지 않기(만든 이 표기는 Treasurefield Studio 하나만).

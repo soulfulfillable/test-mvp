@@ -45,6 +45,9 @@ async function framed(browser, gameUrl, w, h) {
       check('molemash: best score survives a reload', best === 17, String(best));
     } else {
       await page.waitForTimeout(500);
+      // v1.7.0 opens straight into a picture (first visit: the first one), so the gallery is one tap away
+      check('coloring: opens straight into a picture (v1.7.0)', await f.evaluate(() => !window.__game.home && !!window.__game.cur && window.__game.cur.pic.id === window.__game.PICS[0].id));
+      await f.evaluate(() => window.__game.goHome()); await page.waitForTimeout(500);
       check('coloring: gallery shows, no "Unlock now (ad)" button', await f.evaluate(() => window.__game.home && !document.getElementById('unlock-btn')));
       await f.evaluate(() => window.__game.open(window.__game.PICS[0].id)); await page.waitForTimeout(500);
       await f.evaluate(() => { const g = window.__game, rg = g.cur.pic.rg; for (let i = 0; i < 12 && i < rg.length; i++) { g.select(rg[i].c - 1); g.tap(i); } });

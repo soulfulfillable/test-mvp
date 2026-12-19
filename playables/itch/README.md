@@ -64,5 +64,8 @@ zip 은 Playgama 에 올린 것과 같은 빌드다. itch 에서는 Playgama 가
 > Controls: tap to paint, pinch or scroll to zoom. Works on phones and computers.
 > Made by Treasurefield Studio. Sounds and music are CC0 (credits are in the game files).
 
+## 다른 도우미(에이전트)에게 맡길 때 (2026-12-19)
+사용자가 다른 도우미(Pickle)가 itch 업로드를 대신 해 준다고 해서, 통째로 복사해 보낼 글을 만들었다: `playables/itch/handoff-message.txt`(웹: 안내 페이지 맨 위 "다른 도우미에게 맡길 때"의 Copy 버튼). 같은 날 `coloring.zip` 을 v1.7.0(열자마자 바로 그림)으로 다시 묶음 — `check.js` 14/14(첫 화면 검사를 v1.7.0 에 맞게 고침). `molemash.zip` 은 2.0.0 그대로.
+
 ## 다시 만들 때
 `playables/itch/build.sh` → `node playables/itch/check.js` (커버도 다시 그림) → `docs/itch/` 커밋·main 푸시.

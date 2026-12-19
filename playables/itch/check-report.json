@@ -1,5 +1,5 @@
 {
- "when": "2026-11-21T01:12:13.040Z",
+ "when": "2026-12-19T01:13:56.195Z",
  "results": [
   {
    "n": "molemash: Bridge runs on its mock platform inside the iframe",
@@ -44,13 +44,17 @@
    "ok": true
   },
   {
+   "n": "coloring: opens straight into a picture (v1.7.0)",
+   "ok": true
+  },
+  {
    "n": "coloring: gallery shows, no \"Unlock now (ad)\" button",
    "ok": true
   },
   {
    "n": "coloring: painting works, no \"Fill this color (ad)\" button",
    "ok": true,
-   "d": "{\"filled\":12,\"boost\":false,\"ls\":1,\"id\":\"ladybug\"}"
+   "d": "{\"filled\":12,\"boost\":false,\"ls\":2,\"id\":\"ladybug\"}"
   },
   {
    "n": "coloring: painted pieces survive a reload",
