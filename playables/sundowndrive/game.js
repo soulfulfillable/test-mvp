@@ -152,7 +152,7 @@ const rPos = new Float32Array(ROWS * 2 * 3), rUv = new Float32Array(ROWS * 2 * 2
 { const idx = []; for (let r = 0; r < ROWS - 1; r++) { const a = r * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   for (let i = 0; i < ROWS * 2; i++) rNor[i * 3 + 1] = 1;
   rGeo.setIndex(idx); rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3)); rGeo.setAttribute('uv', new THREE.BufferAttribute(rUv, 2)); rGeo.setAttribute('normal', new THREE.BufferAttribute(rNor, 3)); }
-const road = new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({ map: roadTexture(), roughness: 0.57, metalness: 0, side: THREE.DoubleSide }));
+const road = new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({ map: roadTexture(), roughness: 0.7, metalness: 0, side: THREE.DoubleSide }));
 road.receiveShadow = true; road.frustumCulled = false; scene.add(road);
 
 // ---------------------------------------------------------------- scenery: instanced CC0 models + code-built mesas and poles
@@ -331,10 +331,10 @@ function canMesh() {
   for (const x of [-0.3, 0.3]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.1), red); p.position.set(x * 0.9, 1.36, 0); g.add(p); }
   const bar = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.12, 0.14, 2, 0.05), red); bar.position.y = 1.54; g.add(bar);
   const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.36, 10), dark); sp.position.set(0.42, 1.38, 0); sp.rotation.z = -0.6; g.add(sp);
-  const x1 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.09, 0.53), dark); x1.position.y = 0.62; x1.rotation.z = 0.75; const x2 = x1.clone(); x2.rotation.z = -0.75; g.add(x1, x2);
+  { const drop = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshStandardMaterial({ color: '#fff3d6', roughness: 0.4, emissive: '#ffcf70', emissiveIntensity: 0.5 })); drop.scale.set(1, 1.25, 0.2); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 10), drop.material); tip.scale.z = 0.2; tip.position.y = 0.3; drop.add(tip); for (const z of [0.26, -0.26]) { const d = drop.clone(); d.position.set(0, 0.56, z); g.add(d); } }      // a fuel drop on each face: something to pick up, not something to avoid
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffb44a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); ring.scale.set(4.2, 4.2, 1); ring.position.y = 0.8; g.add(ring);
-  const holder = new THREE.Group(); holder.add(g); g.scale.setScalar(1.35); holder.visible = false; scene.add(holder); return { holder, spin: g };
+  const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffb44a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); ring.scale.set(2.6, 2.6, 1); ring.position.y = 0.7; g.add(ring);
+  const holder = new THREE.Group(); holder.add(g); g.scale.setScalar(1.0); holder.visible = false; scene.add(holder); return { holder, spin: g };
 }
 const canPool = [];
 // the gas station (code, in the scenery's colours): canopy, two pumps, a little store, and a tall sign you see from far off
@@ -403,7 +403,6 @@ function startLeg(n, fresh) {
   { const tg = document.querySelector('#dist .tg'); if (tg) tg.textContent = FREE ? '' : n === LAST ? ' to home' : ' to gas'; }
   if (n === LAST && !FREE) { const cut = Math.ceil((car.s + 720) / STEP); if (NX.length > cut + 1) NX.length = NZ.length = NY.length = cut + 1;      // forget the road past what is on screen, and lay it again straighter
     STR.a = cut * STEP + 10; STR.b = run.s1 + 260; }
-  if (n === LAST && !FREE) caption('Last stretch', 'One light on the hill, a long way off.', 6); run.fuel = 1; run.passed = run.close = run.scrapes = run.cans = 0; run.boost = 0; run.t = 0; run.dist0 = car.dist; run.state = 'drive'; run.card = ''; run.warned = false;
   if (fresh) { car.d = car.target = 0; car.dv = 0; car.v = 16; car.slip = 0; car.spinA = car.spinV = 0; run.wide = false; }
   if (FREE) { run.s1 = 1e9; home.visible = false; station.visible = signPost.visible = apron.visible = false; return; }
   if (!trafficSrc.length) { placeStation(run.s1); blockAt = -1; return; }
@@ -550,7 +549,7 @@ function step(dt) {
   carRoot.position.set(x, gy, z); carRoot.rotation.set(-Math.atan(slope), Math.PI - (P.th + car.yaw), 0, 'YXZ');
   chassis.rotation.set(car.pitch + car.bv * 0.012, 0, car.roll); chassis.position.y = car.bounce;
   for (const w of wheels) { w.rotation.x = car.spin; w.rotation.y = w.name[6] === 'F' ? car.steer : 0; }
-  const braking = st === 'arrive' || st === 'crash' || aLong < -2.5, ts = braking ? 2.3 + night * 0.4 : 0.5 + night * 0.7; car.lamp = damp(car.lamp || 0.5, ts, braking ? 30 : 6, dt); for (const l of myLights) l.scale.set(car.lamp * 0.62, car.lamp * 0.62, 1);
+  const braking = st === 'arrive' || st === 'crash' || aLong < -2.5, ts = braking ? 2.3 + night * 0.4 : 0.5 + night * 0.7; car.lamp = damp(car.lamp || 0.5, ts, braking ? 30 : 6, dt); for (const l of myLights) l.scale.set(car.lamp * 0.34, car.lamp * 0.34, 1);
   blob.position.set(x, gy + 0.04, z); blob.rotation.set(-Math.PI / 2 + Math.atan(slope), 0, P.th + car.yaw, 'YXZ'); { const k = 1 - night * 0.72; for (const m of carMats) m.envMapIntensity = (m.name === 'Glass' ? 1.9 : m.name === 'Chrome' ? 1.3 : 1.1) * k; for (const m of myLamps) m.emissiveIntensity = car.lamp * 1.6; }
   head.intensity = night * 1500; for (const m of lamps) m.emissiveIntensity = 0.3 + night * 1.6;
   // --- dust, tyre marks
@@ -606,7 +605,7 @@ let post = null; const draw = globalThis.__draw = () => { if (post) post.render(
 async function initPost() { if (Q.get('post') === '0' || (MANUAL && !Q.has('post'))) return;
   const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map((n) => import('three/addons/postprocessing/' + n + '.js')));
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.has('nomsaa') ? 0 : 4 }); post = new EffectComposer(renderer, rt);
-  post.addPass(new RenderPass(scene, camera)); post.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), +Q.get('bloom') || 0.35, 0.6, 0.82)); post.addPass(new OutputPass());
+  post.addPass(new RenderPass(scene, camera)); post.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), +Q.get('bloom') || 0.28, 0.55, 0.9)); post.addPass(new OutputPass());
   post.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, 1.12); c = mix(c * vec3(.94,.96,1.08), c * vec3(1.06,1.0,.92), smoothstep(.15,.75,l)); c = (c - .5) * 1.06 + .5; vec2 d = vUv - .5; c *= 1.0 - dot(d, d) * .55; gl_FragColor = vec4(c, 1.0); }' }));
   resize(); }
@@ -654,7 +653,7 @@ async function boot() {
   if (!MANUAL) requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
   window.__ready = true;
 }
-window.__game = { car, cam, input, audio, camera, scene, renderer, run, cars, cans, TUNE, store, demo, startLeg, cardGo, startDemo, setTime, get tod() { return tod; }, LANE, station, get frames() { return frames; }, get splash() { return splash; }, get bridgeReady() { return bridgeReady; },
+window.__game = { get dadP() { return dad.p; }, get free() { return FREE; }, homeNdc() { camera.updateMatrixWorld(); const v = beacon.getWorldPosition(new THREE.Vector3()).project(camera); return [v.x, v.y, home.visible]; }, car, cam, input, audio, camera, scene, renderer, run, cars, cans, TUNE, store, demo, startLeg, cardGo, startDemo, setTime, get tod() { return tod; }, LANE, station, get frames() { return frames; }, get splash() { return splash; }, get bridgeReady() { return bridgeReady; },
   roadAt: (s) => roadAt(s, {}), kappa, HW, LIMIT, quality,
   probe() { camera.updateMatrixWorld(); carRoot.updateMatrixWorld(true); const v = carRoot.position.clone().setY(carRoot.position.y + 1).project(camera), a = carRoot.localToWorld(new THREE.Vector3(-1.1, 1, 0)).project(camera), b = carRoot.localToWorld(new THREE.Vector3(1.1, 1, 0)).project(camera);
     return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, w: Math.abs(a.x - b.x) / 2, dust: dust.filter((p) => p.life > 0).length, skids: skI, wheels: wheels.length, scrollTop: (document.scrollingElement || document.documentElement).scrollTop, state: run.state, fuel: run.fuel, carsNear: cars.filter((c) => c.g.visible).length, hint: !$('hint').classList.contains('off'), block: blockAt, inst: INST ? Object.fromEntries(Object.entries(INST).map(([k, v]) => [k, v.n])) : null, mesas: mesas.reduce((n, m) => n + m.count, 0), poles: poles.count }; },
