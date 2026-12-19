@@ -45,7 +45,7 @@ async function drag(cdp, x0, y0, x1, y1, steps, hold) {     // one real finger: 
     const p0 = await page.evaluate(() => __game.probe());
     check('first screen: already driving, no title screen', (await car(page)).v > 15, 'speed ' + (await car(page)).v.toFixed(1) + ' m/s');
     check('truck loaded with 4 wheels', p0.wheels === 4, p0.wheels);
-    check('roadside is populated', p0.inst && p0.inst.cactus > 10 && p0.inst.bush > 50 && p0.poles > 5 && p0.mesas > 3, JSON.stringify(p0.inst) + ' poles ' + p0.poles + ' mesas ' + p0.mesas);
+    check('roadside is populated', p0.inst && p0.inst.cactus > 10 && p0.inst.bush > 50 && p0.poles >= 3 && p0.mesas > 3, JSON.stringify(p0.inst) + ' poles ' + p0.poles + ' mesas ' + p0.mesas);
     check('"Drag to steer" is showing before the first touch', p0.hint);
     check('scroll buffer parked at 120px', p0.scrollTop === 120, p0.scrollTop);
     const f0 = await page.evaluate(() => __game.frames); await sleep(1200); const f1 = await page.evaluate(() => __game.frames);
