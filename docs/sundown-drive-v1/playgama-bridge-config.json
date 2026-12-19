@@ -1,0 +1,9 @@
+{
+    "advertisement": {
+        "interstitial": {
+            "preloadOnStart": "leg_end",
+            "placementFallback": "leg_end",
+            "placements": [ { "id": "leg_end" } ]
+        }
+    }
+}

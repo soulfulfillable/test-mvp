@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Playgama Bridge SDK must be the first script in <head>, loaded normally (local copy, see CREDITS.md). -->
+<script src="playgama-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sundown Drive</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --accent: #ff5a3c; }
+  /* In-app browser sheets (iOS): keep a 240px scroll buffer under a fixed stage so a finger that drifts
+     downward scrolls the buffer instead of dragging the sheet closed. The stage stays touch-action: pan-y. */
+  html { height: 100%; overflow: auto; overscroll-behavior: none; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body {
+    height: calc(100% + 240px); overflow: hidden; overscroll-behavior: none; background: #1b1626;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+  #stage { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y; background: #f0a36b; }
+  #view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none;
+    padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+    color: #fff; text-shadow: 0 1px 10px rgba(40, 14, 30, .55); }
+  #speed { font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .unit { font-size: 13px; font-weight: 600; opacity: .85; margin-left: 4px; letter-spacing: .2px; }
+  .grow { flex: 1; }
+  #dist { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 6px; white-space: nowrap; }
+  @media (max-width: 350px) { .tg { display: none; } }
+  .btn { pointer-events: auto; width: 40px; height: 40px; border: 0; border-radius: 20px; background: rgba(30, 16, 34, .34);
+    color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn:active { background: rgba(30, 16, 34, .55); }
+  #hint { position: absolute; left: 0; right: 0; bottom: calc(15% + env(safe-area-inset-bottom)); text-align: center; color: #fff;
+    font-size: 17px; font-weight: 600; text-shadow: 0 1px 10px rgba(40, 14, 30, .6); pointer-events: none; transition: opacity .5s; }
+  #hint.off { opacity: 0; }
+  #fuel { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  #fuel svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 4px rgba(40, 14, 30, .5)); }
+  #fuel .bar { width: 96px; height: 6px; border-radius: 3px; background: rgba(30, 16, 34, .38); overflow: hidden; }
+  #fuel-fill { display: block; height: 100%; width: 100%; background: #fff; border-radius: 3px; transition: width .25s linear; }
+  #fuel.low #fuel-fill { background: var(--accent); animation: low .7s ease-in-out infinite alternate; }
+  #fuel.low svg { stroke: var(--accent); }
+  @keyframes low { to { opacity: .45; } }
+  #pop { position: absolute; left: 0; right: 0; top: 30%; text-align: center; color: #fff; font-size: 28px; font-weight: 700; letter-spacing: .2px; opacity: 0; pointer-events: none; text-shadow: 0 2px 14px rgba(40, 14, 30, .6); }
+  #pop.show { animation: pop .9s ease-out; }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 18% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+  #hand { position: absolute; left: -24px; top: -14px; width: 64px; height: 80px; opacity: 0; pointer-events: none; transition: opacity .35s; will-change: transform; }
+  #hand.show { opacity: 1; }
+  #card { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 10, 26, .28); transition: opacity .3s; padding: 0 14px calc(22px + env(safe-area-inset-bottom)); }
+  #card.off { opacity: 0; pointer-events: none; }
+  .sheet { width: 100%; max-width: 380px; border-radius: 22px; padding: 20px 20px 16px; color: #fff; background: rgba(38, 24, 44, .72); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); transition: transform .35s cubic-bezier(.2, .9, .3, 1); }
+  #card.off .sheet { transform: translateY(30px); }
+  .noblur .sheet, .noblur .btn { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* test robot: software GL takes ~25 s to blur one frame */
+  #card-kicker { font-size: 13px; font-weight: 600; opacity: .7; }
+  #card-title { font-size: 28px; font-weight: 700; letter-spacing: -.3px; margin: 2px 0 12px; }
+  .rows > div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: .5px solid rgba(255, 255, 255, .18); font-size: 17px; }
+  .rows span { opacity: .8; } .rows b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #card-go { width: 100%; height: 50px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+  #card-go:active { opacity: .75; }
+  @media (orientation: landscape) { #card { align-items: center; justify-content: flex-end; padding: 0 calc(4vw + env(safe-area-inset-right)) 0 0; } .sheet { max-width: 320px; } }
+  @media (orientation: landscape) and (max-height: 500px) { .sheet { padding: 14px 18px 12px; } #card-title { font-size: 22px; margin-bottom: 6px; } .rows > div { padding: 6px 0; font-size: 15px; } #card-go { height: 44px; margin-top: 8px; } }
+  @media (orientation: landscape) { #hint { bottom: calc(5% + env(safe-area-inset-bottom)); } }
+  #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
+    font-weight: 600; background: linear-gradient(#3b3463, #c75a6a 55%, #f0a36b); transition: opacity .6s; }
+  #load.off { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <div>
+      <div><span id="speed">0</span><span class="unit">mph</span></div>
+      <div id="fuel" aria-label="Fuel"><svg viewBox="0 0 24 24"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M7.5 8h4M14 11h1.5a1.5 1.5 0 0 1 1.5 1.5v3a1.3 1.3 0 0 0 2.6 0V9.5L17.5 7"/></svg><div class="bar"><i id="fuel-fill"></i></div></div>
+    </div>
+    <div class="grow"></div>
+    <div id="dist">0.0<span class="unit">mi<span class="tg"> to gas</span></span></div>
+    <button class="btn" id="help" aria-label="How to steer"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1"/><path d="M12 17.2v.1"/></svg></button>
+    <button class="btn" id="mute" aria-label="Sound">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="mute-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path id="mute-off" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg>
+    </button>
+  </div>
+  <div id="pop"></div>
+  <div id="hint">Drag to steer</div>
+  <div id="hand"><svg viewBox="0 0 64 80"><circle cx="24" cy="14" r="12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M24 12c3 0 5 2 5 5v17l14 3c4 1 7 4 7 9v10c0 9-6 16-15 16h-6c-6 0-10-3-13-8L6 46c-2-3 2-7 6-4l7 6V17c0-3 2-5 5-5z" fill="#fff" fill-opacity=".72" stroke="#3a2030" stroke-opacity=".35" stroke-width="1.5"/></svg></div>
+  <div id="card" class="off"><div class="sheet">
+    <div id="card-kicker">Leg 1</div><h2 id="card-title">Tank filled</h2>
+    <div class="rows"><div><span>Distance</span><b id="st-dist">0</b></div><div><span>Cars passed</span><b id="st-pass">0</b></div><div><span>Close passes</span><b id="st-close">0</b></div></div>
+    <button id="card-go">Keep driving</button>
+  </div></div>
+  <div id="load">Sundown Drive</div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
