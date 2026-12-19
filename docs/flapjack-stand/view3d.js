@@ -7,16 +7,18 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
-const PEOPLE = ['blocky_c', 'blocky_k', 'blocky_f', 'blocky_a', 'blocky_e'];
-const SLOT_X = [-0.86, 0, 0.86], GUEST_Z = -3.85, GUEST_H = 2.7, GUEST_Y = -0.12, WALL_Z = -3;
-const PLATE_Z = -2.5, GRID_Y = 1.112, SHELF_Y = 0.82, SHELF_Z = 2.6, TICKET_Y = 4.2, TICKET_Z = -2.58;
+const PEOPLE = ['blocky_c', 'blocky_e', 'blocky_k', 'blocky_f', 'blocky_i', 'blocky_n', 'blocky_a', 'blocky_j'];
+const SLOT_X = [-1.0, 0, 1.0], GUEST_Z = -3.85, GUEST_H = 2.45, GUEST_Y = -0.12, WALL_Z = -3;
+const PLATE_Z = -2.5, GRID_Y = 1.112, SHELF_Y = 0.82, SHELF_Z = 2.6, TICKET_Y = 3.98, TICKET_Z = -2.58;
 let COUNTER_Y = 1.5;                               // the window sill: measured on the wall model once it has loaded
-const PR = 0.38, PH = 0.085;                       // pancake radius and thickness
+const PR = 0.38, PH = 0.12;                       // pancake radius and thickness
 const SPARE = { x: 1.12, z: SHELF_Z }, BUTTER = { x: -0.3, z: SHELF_Z + 0.03 }, SYRUP = { x: 0.42, z: SHELF_Z }, BOWL = { x: -1.12, z: SHELF_Z - 0.02 };
 const C = { orange: '#dd7733', teal: '#1fa58b', cream: '#f1dcb8', red: '#cf3a2e', steel: '#aab3b9', dark: '#2c2f34', white: '#f4f1ea' };
 
 async function build(opts) {
-  const tone = opts.tone, WIN_LO = opts.WIN_LO, WIN_HI = opts.WIN_HI, BURN = opts.BURN;
+  const T3 = [[0, [251, 233, 183]], [0.3, [246, 221, 160]], [0.52, [226, 164, 80]], [0.72, [205, 130, 48]], [0.88, [176, 98, 32]], [1.0, [120, 66, 24]], [1.2, [40, 27, 21]]];
+  const tone = (v) => { v = Math.max(0, Math.min(1.2, v)); for (let i = 1; i < T3.length; i++) if (v <= T3[i][0]) { const a = T3[i - 1], b = T3[i], k = (v - a[0]) / (b[0] - a[0]); return 'rgb(' + Math.round(a[1][0] + (b[1][0] - a[1][0]) * k) + ',' + Math.round(a[1][1] + (b[1][1] - a[1][1]) * k) + ',' + Math.round(a[1][2] + (b[1][2] - a[1][2]) * k) + ')'; } return 'rgb(40,27,21)'; };
+  const WIN_LO = opts.WIN_LO, WIN_HI = opts.WIN_HI, BURN = opts.BURN;
   const canvas = opts.canvas;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -39,10 +41,10 @@ async function build(opts) {
   // striped awning over the order window, and the rail the order tickets hang from
   for (let i = -9; i <= 9; i++) {
     const col = M(i % 2 ? C.red : C.white);
-    const a = add(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.1, 1.5, 2, 0.04), col), i * 0.66, 5.34, -2.25); a.rotation.x = 0.5;
-    const v = add(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 20, 1, false, 0, Math.PI), col), i * 0.66, 4.98, -1.6); v.rotation.set(Math.PI / 2, Math.PI / 2, 0);
+    const a = add(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.1, 1.5, 2, 0.04), col), i * 0.66, 5.08, -2.25); a.rotation.x = 0.5;
+    const v = add(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 20, 1, false, 0, Math.PI), col), i * 0.66, 4.72, -1.6); v.rotation.set(Math.PI / 2, Math.PI / 2, 0);
   }
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.6, 10), steel), 0, 4.74, -2.6).rotation.z = Math.PI / 2;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.6, 10), steel), 0, 4.52, -2.6).rotation.z = Math.PI / 2;
   // griddle station in the pack's colours: steel body, red base, dark front with knobs
   add(new THREE.Mesh(new RoundedBoxGeometry(4.0, 0.86, 2.2, 4, 0.05), steel), 0, 0.57, 0.46);
   add(new THREE.Mesh(new RoundedBoxGeometry(4.04, 0.2, 2.24, 3, 0.04), M(C.red)), 0, 0.1, 0.46);
@@ -72,8 +74,8 @@ async function build(opts) {
     for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i), pos.getZ(i)) < PR * 0.5) sum += nor.getY(i);
     if (sum * want < 0) { for (let i = 0; i < nor.count; i++) nor.setXYZ(i, -nor.getX(i), -nor.getY(i), -nor.getZ(i)); nor.needsUpdate = true; }
   }
-  const faceTexUp = gradTex([[0, '#c9c9c9'], [0.16, '#dcdcdc'], [0.3, '#f4f4f4'], [1, '#ffffff']]);      // v runs rim → centre on the upper shell
-  const faceTexLow = gradTex([[0, '#ffffff'], [0.7, '#f4f4f4'], [0.84, '#dcdcdc'], [1, '#c9c9c9']]);    // centre → rim on the lower shell
+  const faceTexUp = gradTex([[0, '#a8a8a8'], [0.14, '#bdbdbd'], [0.26, '#e6e6e6'], [0.36, '#ffffff'], [1, '#f4f4f4']]);      // v runs rim → centre on the upper shell
+  const faceTexLow = gradTex([[0, '#f4f4f4'], [0.64, '#ffffff'], [0.74, '#e6e6e6'], [0.86, '#bdbdbd'], [1, '#a8a8a8']]);    // centre → rim on the lower shell
   const bubbleGeo = new THREE.SphereGeometry(1, 10, 8);
   function rnd(seed) { const x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); }
   function makePancake() {
@@ -157,7 +159,7 @@ async function build(opts) {
       const c = s.cakes[i], it = list[i]; c.g.visible = !!it; if (!it) continue;
       const sway = jig > 0 ? Math.sin(now / 45 + i * 0.9) * jig * 0.02 * (i + 1) : 0;
       c.g.position.set((i % 2 ? 0.012 : -0.012) + sway, 0.03 + PH * 0.42 + i * step, 0);
-      { const tv = Math.min(it.tone, 0.5 + (it.tone - 0.5) * 0.55); c.up.material.color.set(tone(tv)); c.low.material.color.set(tone(tv + 0.1)); }
+      { const tv = Math.min(it.tone, 0.78); c.up.material.color.set(tone(tv)); c.low.material.color.set(tone(tv + 0.08)); }
     }
     { const q = jig > 0 ? Math.sin(Math.min(1, jig) * Math.PI) * 0.22 : 0; s.g.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5); }   // a new pancake lands: the stack squashes, then springs back
     const n = Math.min(list.length, s.cakes.length), top = 0.03 + n * step + 0.012;
@@ -178,7 +180,7 @@ async function build(opts) {
   // ---- people ----
   const actors = [null, null, null], leavers = [], strollers = [];
   function makeActor(type) {
-    const gl = people[type % people.length], g = cloneSkinned(gl.scene);
+    const gl = people[((type % people.length) + people.length) % people.length], g = cloneSkinned(gl.scene);
     g.scale.setScalar(GUEST_H / gl.userData.h);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     const mixer = new THREE.AnimationMixer(g), acts = {};
@@ -196,7 +198,7 @@ async function build(opts) {
 
   // ---- camera fit: the whole stand, guests and their order bubbles, on any screen shape ----
   let W = 1, H = 1, fitInfo = null;
-  const KEY = [[-1.62, SHELF_Y, 3.0], [1.62, SHELF_Y, 3.0], [0, 0.5, 2.95], [-1.92, 1.1, -0.6], [1.92, 1.1, 1.45], [-1.92, 1.1, 1.45], [1.92, 1.1, -0.6], [-1.55, TICKET_Y + 0.62, TICKET_Z], [1.55, TICKET_Y + 0.62, TICKET_Z]];
+  const KEY = [[-1.62, SHELF_Y, 3.0], [1.62, SHELF_Y, 3.0], [0, 0.5, 2.95], [-1.92, 1.1, -0.6], [1.92, 1.1, 1.45], [-1.92, 1.1, 1.45], [1.92, 1.1, -0.6], [-1.55, TICKET_Y + 0.56, TICKET_Z], [1.55, TICKET_Y + 0.56, TICKET_Z]];
   const v3 = new THREE.Vector3();
   function resize(w, h, dpr, topPx, bottomPx) {
     W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
@@ -305,7 +307,8 @@ async function build(opts) {
       const c = G.cust[i]; let a = actors[i];
       if (a && a.c !== c) { leavers.push(a); a.leaveDir = a.g.position.x >= 0 ? 1 : -1; if (i === 1) a.leaveDir = a.from; a.sad = a.c.mood === 'grumpy'; actors[i] = a = null; }
       if (c && !a) {
-        a = actors[i] = makeActor(c.type); a.c = c; a.from = i === 0 ? -1 : (i === 2 ? 1 : (rnd(G.guests * 3.3) < 0.5 ? -1 : 1));
+        let model = (c.type + 4 * (G.guests % 2)) % people.length; while (actors.some((o) => o && o.model === model)) model = (model + 1) % people.length;
+        a = actors[i] = makeActor(model); a.model = model; a.c = c; a.from = i === 0 ? -1 : (i === 2 ? 1 : (rnd(G.guests * 3.3) < 0.5 ? -1 : 1));
         const jump = c.enter >= 1;                                  // already standing there (first guest of the day, cover)
         a.g.position.set(jump ? SLOT_X[i] : a.from * 5.6, GUEST_Y, GUEST_Z); a.here = jump;
       }
@@ -336,7 +339,7 @@ async function build(opts) {
       const t = Math.min(1, Math.max(0, f.t)), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       m.g.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e + Math.sin(t * Math.PI) * 0.9, from.z + (to.z - from.z) * e);
       m.g.scale.setScalar(1 - 0.16 * e); m.body.rotation.x = e * Math.PI * 2;
-      { const tv = Math.min(f.tone, 0.5 + (f.tone - 0.5) * 0.55); m.up.material.color.set(tone(tv)); m.low.material.color.set(tone(tv + 0.1)); }
+      { const tv = Math.min(f.tone, 0.78); m.up.material.color.set(tone(tv)); m.low.material.color.set(tone(tv + 0.08)); }
     }
     renderer.render(scene, cam);
   }

@@ -895,8 +895,22 @@
       g.fillStyle = 'rgba(60,40,20,.18)'; rr(g, -b.w / 2 + 1, -b.h / 2 + 3, b.w, b.h, 7 * UI); g.fill();
       g.fillStyle = '#fffdf6'; rr(g, -b.w / 2, -b.h / 2, b.w, b.h, 7 * UI); g.fill();
       g.fillStyle = '#cf3a2e'; rr(g, -b.w * 0.13, -b.h / 2 - 5, b.w * 0.26, 12, 4); g.fill();
-      barH = Math.max(5, b.h * 0.09); iw = Math.min(b.w * 0.66, (b.h - barH - 30) / 0.8);
-      stackIcon(g, 0, b.h * 0.5 - barH - 15 - iw * 0.13, iw, c.need, c.have.length, c.butter, glow);
+      barH = Math.max(5, b.h * 0.09);
+      // the order drawn as food: golden pancakes still to come, the served ones ticked off, butter on top, and how many are left
+      var left = c.need - c.have.length, aw = b.w - 12, ah = b.h - barH - 26, pw = Math.min(aw * 0.62, ah / 0.95), th = pw * 0.3, gap = th * 0.78;
+      var px = -aw / 2 + pw / 2 + 2, base = b.h / 2 - barH - 12 - th / 2;
+      for (var kk = 0; kk < c.need; kk++) {
+        var py = base - kk * gap, got = kk < c.have.length;
+        g.globalAlpha = a * (got ? 0.3 : 1);
+        g.fillStyle = '#b8691f'; g.beginPath(); g.ellipse(px, py + th * 0.2, pw / 2, th / 2, 0, 0, 7); g.fill();
+        g.fillStyle = '#b8691f'; g.fillRect(px - pw / 2, py - th * 0.05, pw, th * 0.25);
+        g.fillStyle = '#e9a94f'; g.beginPath(); g.ellipse(px, py - th * 0.05, pw / 2, th / 2, 0, 0, 7); g.fill();
+        g.fillStyle = '#f6cf86'; g.beginPath(); g.ellipse(px, py - th * 0.07, pw * 0.36, th * 0.3, 0, 0, 7); g.fill();
+      }
+      g.globalAlpha = a;
+      if (c.butter) { var ty = base - (c.need - 1) * gap - th * 0.42; g.fillStyle = '#fff1a8'; rr(g, px - pw * 0.15, ty - th * 0.3, pw * 0.3, th * 0.5, 2); g.fill(); g.strokeStyle = '#d9b13c'; g.lineWidth = 1.2; g.stroke(); }
+      g.fillStyle = glow ? '#cf3a2e' : '#3a2a1c'; g.font = '800 ' + Math.round(Math.min(ah * 0.5, aw * 0.3)) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('\u00d7' + Math.max(left, 0), aw / 2 - aw * 0.17, base - (c.need - 1) * gap / 2);
     } else {
     g.fillStyle = '#fff'; rr(g, -b.w / 2, -b.h / 2, b.w, b.h, 11 * UI); g.fill();
     g.beginPath(); g.moveTo(-7, b.h / 2 - 1); g.lineTo(0, b.h / 2 + 8); g.lineTo(7, b.h / 2 - 1); g.fill();
