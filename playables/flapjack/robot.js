@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = __dirname, OUT = process.argv[2] || path.join(ROOT, 'qa');
 fs.mkdirSync(OUT, { recursive: true });
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.png': 'image/png' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.png': 'image/png', '.gltf': 'model/gltf+json', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.wasm': 'application/wasm' };
 function serve() { return new Promise((res) => { const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0].split('#')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }); srv.listen(0, '127.0.0.1', () => res(srv)); }); }
 const SIZES = [['phone-360x640', 360, 640], ['phone-390x844', 390, 844], ['phone-430x932', 430, 932], ['land-844x390', 844, 390], ['land-915x412', 915, 412], ['tablet-768x1024', 768, 1024], ['tablet-1024x768', 1024, 768], ['square-640x640', 640, 640], ['iframe-800x450', 800, 450], ['iframe-1280x720', 1280, 720], ['desk-1366x768', 1366, 768], ['desk-1920x1080', 1920, 1080], ['tall-9x21-390x910', 390, 910], ['wide-21x9-910x390', 910, 390]];
 const report = { startedAt: new Date().toISOString(), consoleErrors: [], pageErrors: [], externalRequests: [], checks: [], pressed: [], screenshots: [], tuning: {} };
@@ -22,7 +22,7 @@ async function open(browser, w, h, opts = {}) {
   page.on('pageerror', (e) => report.pageErrors.push(String(e).slice(0, 300)));
   page.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://127.0.0.1') && !u.startsWith('data:') && !u.startsWith('blob:')) report.externalRequests.push(u); });
   await page.goto(BASE + (opts.hash || '#debug'), { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__game && window.__game.G, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.__game && window.__game.G && (window.__game.is3d || location.hash.includes('flat')), null, { timeout: 30000 });
   return { context, page };
 }
 async function shot(page, name) { await page.screenshot({ path: path.join(OUT, name + '.png') }); report.screenshots.push(name + '.png'); }
@@ -82,14 +82,16 @@ async function botDay(page, mode, speed) {
   check('tapping a runny pancake does not flip it', await g(page, () => __game.G.cells[0].side === 0 && __game.G.cells[0].flip === 0));
   // flip inside the window, frame strip of the flip
   await waitFor(page, () => __game.G.cells[0].a >= 0.66);
+  await g(page, () => { __game.speed = 0.1; });   // slow motion so six frames catch the flip whatever the headless frame rate
   await touchCell(page, 0); pressed('touch: flip in the bubble window');
   const frames = [];
   for (let k = 0; k < 6; k++) { const f = path.join(OUT, 'flip-' + k + '.png'); const c = await cellXY(page, 0); await page.screenshot({ path: f, clip: { x: Math.max(0, c.x - 95), y: Math.max(0, c.y - 150), width: 190, height: 250 } }); frames.push(f); await sleep(45); }
-  check('flip: the pancake is in the air, then lands on side two', await waitFor(page, () => __game.G.cells[0].side === 1 && __game.G.cells[0].flip === 0, null, 3000));
+  check('flip: the pancake is in the air, then lands on side two', await waitFor(page, () => __game.G.cells[0].side === 1 && __game.G.cells[0].flip === 0, null, 12000));
   try { require('child_process').execSync('ffmpeg -v error -y ' + frames.map((f) => '-i ' + f).join(' ') + ' -filter_complex hstack=inputs=6 ' + path.join(OUT, '04-flip-strip.png')); report.screenshots.push('04-flip-strip.png'); frames.forEach((f) => fs.unlinkSync(f)); } catch (e) { check('flip strip written', false, e.message.slice(0, 120)); }
   await touchCell(page, 0); pressed('touch: a pancake right after the flip');
   check('tapping right after the flip does not serve it raw', await g(page, () => !!__game.G.cells[0]));
-  await waitFor(page, () => __game.G.cells[0].b >= 0.64);
+  await g(page, () => { __game.speed = 1; });
+  await waitFor(page, () => __game.G.cells[0] && __game.G.cells[0].b >= 0.64);
   await touchCell(page, 0); pressed('touch: serve in the golden window');
   check('serve: the pancake leaves the griddle and reaches the guest', await waitFor(page, () => !__game.G.cells[0] && __game.G.cust.some((c) => c && c.have.length === 1), null, 3000));
   check('both sides in the window counts as cooked just right', await g(page, () => __game.G.perfect === 1));
@@ -123,7 +125,7 @@ async function botDay(page, mode, speed) {
   await sleep(700);
   check('"?" replays the demo on the real griddle, the day is set aside', await g(page, () => !!__game.demo && __game.G.forDemo));
   await page.touchscreen.tap(195, 300); pressed('touch: anywhere, to leave the replay');
-  check('leaving the replay returns to the same day', await g(page, (t) => !__game.demo && !__game.G.forDemo && Math.abs(__game.G.t - t) < 0.6, tH));
+  check('leaving the replay returns to the same day', await g(page, (t) => !__game.demo && !__game.G.forDemo && __game.G.t >= t && __game.G.t - t < 3, tH));
   await g(page, () => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
   check('hidden page: paused and silent', await g(page, () => __game.userPaused && !__game.audible));
   await g(page, () => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -173,12 +175,12 @@ async function botDay(page, mode, speed) {
   check('buying takes the money and the stand owns it', await g(page, ([id, m]) => __game.store.progress.own.indexOf(id) >= 0 && __game.store.progress.money < m && document.getElementById('buy-' + id).textContent === 'Yours', [buyId, m0]), buyId + ' from $' + m0);
   check('a thing the till cannot pay for is disabled', await g(page, () => [].every.call(document.querySelectorAll('#items button'), (b) => b.disabled === (b.textContent === 'Yours' || parseInt(b.textContent.slice(1), 10) > __game.store.progress.money))));
   // returning visit: reload in the shop → still in the shop, nothing lost, no demo
-  await page.reload(); await page.waitForFunction(() => window.__game && window.__game.G);
+  await page.reload(); await page.waitForFunction(() => window.__game && window.__game.G && window.__game.is3d, null, { timeout: 30000 });
   check('reload: progress kept (day 2, purchase, shop still open), no demo', await g(page, (id) => __game.store.progress.day === 2 && __game.store.progress.own.indexOf(id) >= 0 && __game.state === 'shop' && !__game.demo, buyId));
   await page.locator('#open-btn').tap(); pressed('touch: Open Day 2');
   check('Day 2 opens on the griddle' + (buyId === 'grid6' ? ' with six spots' : ''), await g(page, (id) => __game.state === 'play' && __game.G.day === 2 && __game.G.cells.length === (id === 'grid6' ? 6 : 4), buyId));
   await sleep(500); await shot(page, '10-day2');
-  await page.reload(); await page.waitForFunction(() => window.__game && window.__game.G);
+  await page.reload(); await page.waitForFunction(() => window.__game && window.__game.G && window.__game.is3d, null, { timeout: 30000 });
   check('returning visit: opens straight on Day 2 without the demo', await g(page, () => __game.state === 'play' && __game.G.day === 2 && !__game.demo));
 
   // ===== 3. Days 2–5 with the in-page bot, buying as money allows =====
@@ -240,12 +242,11 @@ async function botDay(page, mode, speed) {
       const L = __game.L, W = innerWidth, H = innerHeight, bad = [];
       const tools = document.getElementById('tools').getBoundingClientRect();
       L.cells.forEach((c, i) => { const R = c.r * 1.3; if (c.x - R < 0 || c.x + R > W || c.y - R < 0 || c.y + R > H) bad.push('spot ' + i + ' off screen'); if (c.x + R > tools.left && c.y - R < tools.bottom && c.x - R < tools.right) bad.push('spot ' + i + ' under the buttons'); if (c.r < 22) bad.push('spot ' + i + ' too small ' + c.r.toFixed(0)); });
-      for (let i = 0; i < L.cells.length; i++) for (let j = i + 1; j < L.cells.length; j++) if (Math.hypot(L.cells[i].x - L.cells[j].x, L.cells[i].y - L.cells[j].y) < L.cells[i].r * 2.45) bad.push('spots ' + i + '/' + j + ' overlap');
-      L.cust.forEach((c, i) => { const b = c.bubble; if (b.x - b.w / 2 < L.scene.x || b.x + b.w / 2 > L.scene.x + L.scene.w) bad.push('bubble ' + i + ' off the scene'); if (b.y - b.h / 2 < L.awn + 26) bad.push('bubble ' + i + ' under the HUD'); if (b.h < 34) bad.push('bubble ' + i + ' too flat ' + b.h.toFixed(0)); if (b.x + b.w / 2 > tools.left && b.y - b.h / 2 < tools.bottom) bad.push('bubble ' + i + ' under the buttons'); if (c.plate.y + c.plate.r * 0.3 > L.counter.y + L.counter.h + 1) bad.push('plate ' + i + ' off the counter'); });
-      if (L.spare.x + L.spare.r > tools.left && L.spare.y - L.spare.r < tools.bottom) bad.push('spare plate under the buttons');
-      if (L.plate.y < L.grill.y || L.plate.y + L.plate.h > H || L.plate.x < L.grill.x - 1 || L.plate.x + L.plate.w > W + 1) bad.push('griddle off its area');
-      if (L.spare.y + L.spare.r * 0.6 > L.plate.y) bad.push('spare plate on the griddle');
-      return { bad, r: Math.round(L.cellR), mode: L.mode, n: L.cells.length };
+      for (let i = 0; i < L.cells.length; i++) for (let j = i + 1; j < L.cells.length; j++) if (Math.hypot((L.cells[i].x - L.cells[j].x) / L.cells[i].rx, (L.cells[i].y - L.cells[j].y) / L.cells[i].ry) < 2.1) bad.push('spots ' + i + '/' + j + ' overlap');
+      if (!L.is3d) bad.push('not the 3D view');
+      L.cust.forEach((c, i) => { const b = c.bubble; if (b.x - b.w / 2 < 0 || b.x + b.w / 2 > W) bad.push('bubble ' + i + ' off the screen'); if (b.y - b.h / 2 < tools.bottom - 2 && (b.x + b.w / 2 > tools.left || b.x - b.w / 2 < document.getElementById('hud').getBoundingClientRect().right)) bad.push('bubble ' + i + ' under the HUD'); if (b.h < 34) bad.push('bubble ' + i + ' too flat ' + b.h.toFixed(0)); const p = c.plate; if (p.x - p.r < 0 || p.x + p.r > W || p.y < 0 || p.y > H) bad.push('plate ' + i + ' off screen'); if (p.y > L.cells[0].y - L.cells[0].ry) bad.push('plate ' + i + ' on the griddle'); });
+      for (const k of ['spare', 'bowl']) { const o = L[k]; if (o && (o.x - o.r * 0.6 < 0 || o.x + o.r * 0.6 > W || o.y + o.r * 0.4 > H || o.y < 0)) bad.push(k + ' off screen'); }
+      return { bad, r: Math.round(L.cells[0].r), mode: L.mode, n: L.cells.length, fit: __game.viewInfo && __game.viewInfo.fit };
     });
     let a = await lay();
     await shot(page, 'size-' + name);

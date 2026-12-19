@@ -51,7 +51,18 @@ seamless cut.
 `playgama-bridge.js` — Playgama Bridge SDK 2.5.3, from npm `@playgama/bridge@2.5.3` (`dist/playgama-bridge.js`),
 license in the package. Refresh it with `npm pack @playgama/bridge` before each upload.
 
+## 3D models and renderer
+
+| What | Source | License |
+|---|---|---|
+| Plates, bowl (`kk/`) | KayKit Restaurant Bits 1.0 by Kay Lousberg — github.com/KayKit-Game-Assets/kaykit-restaurant-bits-1.0 | CC0 1.0 |
+| Guests (`nf/mini_*.glb`, with idle / walk / emote animations) | Kenney Mini Characters — kenney.nl, taken from npm `@netforge/asset-library-files` | CC0 1.0 |
+| Trees, bushes (`nf/tree_*.glb`, `nf/bush*.glb`) | Quaternius nature models, taken from npm `@netforge/asset-library-files` | CC0 1.0 |
+| `lib/` | three.js r170 (module build, GLTFLoader, meshopt decoder, RoundedBoxGeometry, SkeletonUtils, BufferGeometryUtils) | MIT |
+
+The stand, griddle, pancakes, bunting, butter and syrup are built in code (`view3d.js`).
+
 ## Everything else
 
-Code, art (canvas drawings) and text: © 2026 Soulfulfill / Treasurefield Studio. Fonts: system fonts only,
+Code, the scene built in code and text: © 2026 Soulfulfill / Treasurefield Studio. Fonts: system fonts only,
 nothing bundled.

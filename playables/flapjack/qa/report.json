@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T01:36:51.988Z",
+ "startedAt": "2026-12-19T02:04:34.741Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -27,7 +27,7 @@
   {
    "name": "a touch ends the demo at once and the same touch pours",
    "ok": true,
-   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":-0.006899999999953252}"
+   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.02270000000000073}"
   },
   {
    "name": "gameplay_started sent on the first pour",
@@ -112,12 +112,12 @@
   {
    "name": "Day 1 ends by itself and the guest check opens",
    "ok": true,
-   "detail": "{\"day\":1,\"sales\":62,\"tips\":52,\"perfect\":21,\"burnt\":1,\"sold\":21,\"walked\":0,\"total\":114,\"met\":true,\"goal\":25,\"doubled\":false}"
+   "detail": "{\"day\":1,\"sales\":62,\"tips\":51,\"perfect\":21,\"burnt\":1,\"sold\":21,\"walked\":0,\"total\":113,\"met\":true,\"goal\":25,\"doubled\":false}"
   },
   {
    "name": "Day 1 real-touch result: sold pancakes, met the goal",
    "ok": true,
-   "detail": "$114 of $25, sold 21, perfect 21, burnt 1, left 0"
+   "detail": "$113 of $25, sold 21, perfect 21, burnt 1, left 0"
   },
   {
    "name": "gameplay_stopped sent at the end of the day",
@@ -147,7 +147,7 @@
   {
    "name": "buying takes the money and the stand owns it",
    "ok": true,
-   "detail": "grid6 from $114"
+   "detail": "grid6 from $113"
   },
   {
    "name": "a thing the till cannot pay for is disabled",
@@ -172,7 +172,7 @@
   {
    "name": "Day 2 (bot): ends, goal met",
    "ok": true,
-   "detail": "$175 of $40, sold 32, perfect 32, burnt 0, left 0"
+   "detail": "$171 of $40, sold 31, perfect 31, burnt 0, left 0"
   },
   {
    "name": "first day after a reload: still no interstitial",
@@ -182,7 +182,7 @@
   {
    "name": "Day 3 (bot): ends, goal met",
    "ok": true,
-   "detail": "$316 of $60, sold 46, perfect 46, burnt 0, left 0"
+   "detail": "$301 of $60, sold 44, perfect 44, burnt 0, left 0"
   },
   {
    "name": "second day of the visit: interstitial asked for when the day ends (not on a button)",
@@ -192,12 +192,12 @@
   {
    "name": "Day 4 (bot): ends, goal met",
    "ok": true,
-   "detail": "$385 of $80, sold 55, perfect 55, burnt 0, left 0"
+   "detail": "$386 of $80, sold 55, perfect 55, burnt 0, left 0"
   },
   {
    "name": "Day 5 (bot): ends, goal met",
    "ok": true,
-   "detail": "$412 of $100, sold 59, perfect 59, burnt 0, left 0"
+   "detail": "$380 of $100, sold 54, perfect 54, burnt 0, left 0"
   },
   {
    "name": "all three upgrades were bought along the way",
@@ -235,72 +235,72 @@
    "detail": ""
   },
   {
-   "name": "layout phone-360x640 (tall, spot radius 49 / 41)",
+   "name": "layout phone-360x640 (tall, spot radius 26 / 26)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout phone-390x844 (tall, spot radius 54 / 44)",
+   "name": "layout phone-390x844 (tall, spot radius 28 / 28)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout phone-430x932 (tall, spot radius 60 / 48)",
+   "name": "layout phone-430x932 (tall, spot radius 31 / 31)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout land-844x390 (wide, spot radius 54 / 48)",
+   "name": "layout land-844x390 (wide, spot radius 26 / 26)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout land-915x412 (wide, spot radius 57 / 52)",
+   "name": "layout land-915x412 (wide, spot radius 28 / 28)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tablet-768x1024 (tall, spot radius 68 / 68)",
+   "name": "layout tablet-768x1024 (tall, spot radius 55 / 55)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tablet-1024x768 (wide, spot radius 68 / 68)",
+   "name": "layout tablet-1024x768 (wide, spot radius 52 / 52)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout square-640x640 (tall, spot radius 45 / 45)",
+   "name": "layout square-640x640 (tall, spot radius 41 / 41)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout iframe-800x450 (wide, spot radius 62 / 43)",
+   "name": "layout iframe-800x450 (wide, spot radius 31 / 31)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout iframe-1280x720 (wide, spot radius 68 / 68)",
+   "name": "layout iframe-1280x720 (wide, spot radius 51 / 51)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout desk-1366x768 (wide, spot radius 68 / 68)",
+   "name": "layout desk-1366x768 (wide, spot radius 56 / 56)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout desk-1920x1080 (wide, spot radius 68 / 68)",
+   "name": "layout desk-1920x1080 (wide, spot radius 80 / 80)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tall-9x21-390x910 (tall, spot radius 54 / 44)",
+   "name": "layout tall-9x21-390x910 (tall, spot radius 28 / 28)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout wide-21x9-910x390 (wide, spot radius 54 / 52)",
+   "name": "layout wide-21x9-910x390 (wide, spot radius 26 / 26)",
    "ok": true,
    "detail": ""
   },
@@ -335,7 +335,7 @@
   "touch: \"?\" during the day",
   "touch: anywhere, to leave the replay",
   "touch: Back to the griddle (after hidden)",
-  "touch: 74 taps on the griddle through Day 1 (pour, flip, serve)",
+  "touch: 61 taps on the griddle through Day 1 (pour, flip, serve)",
   "touch: Grow the stand",
   "touch: buy grid6",
   "touch: Open Day 2",
@@ -401,38 +401,38 @@
   "day1_touch": {
    "day": 1,
    "sales": 62,
-   "tips": 52,
+   "tips": 51,
    "perfect": 21,
    "burnt": 1,
    "sold": 21,
    "walked": 0,
-   "total": 114,
+   "total": 113,
    "met": true,
    "goal": 25,
    "doubled": false
   },
   "day2_good": {
    "day": 2,
-   "sales": 96,
-   "tips": 79,
-   "perfect": 32,
+   "sales": 93,
+   "tips": 78,
+   "perfect": 31,
    "burnt": 0,
-   "sold": 32,
+   "sold": 31,
    "walked": 0,
-   "total": 175,
+   "total": 171,
    "met": true,
    "goal": 40,
    "doubled": false
   },
   "day3_good": {
    "day": 3,
-   "sales": 150,
-   "tips": 166,
-   "perfect": 46,
+   "sales": 144,
+   "tips": 157,
+   "perfect": 44,
    "burnt": 0,
-   "sold": 46,
+   "sold": 44,
    "walked": 0,
-   "total": 316,
+   "total": 301,
    "met": true,
    "goal": 60,
    "doubled": false
@@ -440,25 +440,25 @@
   "day4_good": {
    "day": 4,
    "sales": 187,
-   "tips": 198,
+   "tips": 199,
    "perfect": 55,
    "burnt": 0,
    "sold": 55,
    "walked": 0,
-   "total": 385,
+   "total": 386,
    "met": true,
    "goal": 80,
    "doubled": false
   },
   "day5_good": {
    "day": 5,
-   "sales": 203,
-   "tips": 209,
-   "perfect": 59,
+   "sales": 186,
+   "tips": 194,
+   "perfect": 54,
    "burnt": 0,
-   "sold": 59,
+   "sold": 54,
    "walked": 0,
-   "total": 412,
+   "total": 380,
    "met": true,
    "goal": 100,
    "doubled": false,
@@ -466,26 +466,26 @@
   },
   "day1_sloppy": {
    "day": 1,
-   "sales": 48,
-   "tips": 28,
-   "perfect": 6,
-   "burnt": 18,
+   "sales": 53,
+   "tips": 30,
+   "perfect": 8,
+   "burnt": 13,
    "sold": 22,
    "walked": 0,
-   "total": 76,
+   "total": 83,
    "met": true,
    "goal": 25,
    "doubled": false
   },
   "day5_sloppy": {
    "day": 5,
-   "sales": 206,
-   "tips": 137,
-   "perfect": 25,
-   "burnt": 8,
-   "sold": 62,
+   "sales": 195,
+   "tips": 138,
+   "perfect": 27,
+   "burnt": 0,
+   "sold": 57,
    "walked": 0,
-   "total": 343,
+   "total": 333,
    "met": true,
    "goal": 100,
    "doubled": false,
