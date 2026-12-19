@@ -8,8 +8,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 const PEOPLE = ['blocky_c', 'blocky_e', 'blocky_k', 'blocky_f', 'blocky_i', 'blocky_n', 'blocky_a', 'blocky_j'];
-const SLOT_X = [-1.0, 0, 1.0], GUEST_Z = -3.85, GUEST_H = 2.45, GUEST_Y = -0.12, WALL_Z = -3;
-const PLATE_Z = -2.5, GRID_Y = 1.112, SHELF_Y = 0.82, SHELF_Z = 2.6, TICKET_Y = 3.98, TICKET_Z = -2.58;
+const SLOT_X = [-1.0, 0, 1.0], GUEST_Z = -3.85, GUEST_H = 2.45, GUEST_Y = 0.2, WALL_Z = -3;
+const PLATE_Z = -2.5, GRID_Y = 1.112, SHELF_Y = 0.82, SHELF_Z = 2.6, TICKET_Y = 4.1, TICKET_Z = -2.58;
 let COUNTER_Y = 1.5;                               // the window sill: measured on the wall model once it has loaded
 const PR = 0.38, PH = 0.12;                       // pancake radius and thickness
 const SPARE = { x: 1.12, z: SHELF_Z }, BUTTER = { x: -0.3, z: SHELF_Z + 0.03 }, SYRUP = { x: 0.42, z: SHELF_Z }, BOWL = { x: -1.12, z: SHELF_Z - 0.02 };
@@ -44,7 +44,14 @@ async function build(opts) {
     const a = add(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.1, 1.5, 2, 0.04), col), i * 0.66, 5.08, -2.25); a.rotation.x = 0.5;
     const v = add(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 20, 1, false, 0, Math.PI), col), i * 0.66, 4.72, -1.6); v.rotation.set(Math.PI / 2, Math.PI / 2, 0);
   }
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.6, 10), steel), 0, 4.52, -2.6).rotation.z = Math.PI / 2;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.6, 10), steel), 0, 4.62, -2.6).rotation.z = Math.PI / 2;
+  // the stand's name on a board under the window sill
+  { const c = document.createElement('canvas'); c.width = 768; c.height = 176; const g = c.getContext('2d');
+    g.fillStyle = C.red; g.beginPath(); g.roundRect(0, 0, 768, 176, 34); g.fill();
+    g.strokeStyle = '#fff3dc'; g.lineWidth = 8; g.beginPath(); g.roundRect(16, 16, 736, 144, 22); g.stroke();
+    g.fillStyle = '#fff3dc'; g.font = '800 104px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FLAPJACKS', 384, 94);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.64), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, transparent: true })); m.position.set(0, 0.8, WALL_Z + 0.34); m.receiveShadow = true; scene.add(m); }
   // griddle station in the pack's colours: steel body, red base, dark front with knobs
   add(new THREE.Mesh(new RoundedBoxGeometry(4.0, 0.86, 2.2, 4, 0.05), steel), 0, 0.57, 0.46);
   add(new THREE.Mesh(new RoundedBoxGeometry(4.04, 0.2, 2.24, 3, 0.04), M(C.red)), 0, 0.1, 0.46);
@@ -191,7 +198,8 @@ async function build(opts) {
   function anim(a, name) { if (a.cur === name || !a.acts[name]) return; const next = a.acts[name]; next.reset().fadeIn(0.16).play(); if (a.cur) a.acts[a.cur].fadeOut(0.16); a.cur = name; }
   function dropActor(a) { scene.remove(a.g); a.mixer.stopAllAction(); }
   function turn(a, ry, dt) { let d = ry - a.g.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; a.g.rotation.y += d * Math.min(1, dt * 12); }
-  [[3, -6.5, -6.3, 1], [4, 6.5, -7.1, -1]].forEach(([type, x, z, dir]) => { const a = makeActor(type); a.g.position.set(x, 0, z); a.g.scale.multiplyScalar(1.08); a.g.rotation.y = dir * Math.PI / 2; a.dir = dir; anim(a, 'walk'); a.mixer.setTime(Math.random()); strollers.push(a); });
+  // no passers-by: through the window only their legs showed, and they read as guests falling over
+  [].forEach(([type, x, z, dir]) => { const a = makeActor(type); a.g.position.set(x, 0, z); a.g.scale.multiplyScalar(1.08); a.g.rotation.y = dir * Math.PI / 2; a.dir = dir; anim(a, 'walk'); a.mixer.setTime(Math.random()); strollers.push(a); });
 
   // ---- flying pancakes ----
   const flyers = []; for (let i = 0; i < 6; i++) { const p = makePancake(); p.g.visible = false; scene.add(p.g); flyers.push(p); }

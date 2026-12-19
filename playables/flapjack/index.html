@@ -1142,6 +1142,7 @@
     if (!COVER) drawHudDom();
     for (i = 0; i < 3; i++) drawBubble(i);
     if (!COVER) for (i = 0; i < G.cells.length; i++) if (G.cells[i] && G.cells[i].burnt) pill(L.cells[i].x, L.cells[i].y, 'Tap to toss', 13);
+    if (!COVER && !demo && store.progress.day === 1 && !G.spare.length && !flying.length) pill(L.spare.x, L.spare.y, 'Extras wait here', 11);
     drawParts();
     drawBanner();
     if (COVER) drawCoverTitle();

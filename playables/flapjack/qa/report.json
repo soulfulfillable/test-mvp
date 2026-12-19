@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T03:17:41.432Z",
+ "startedAt": "2026-12-19T03:34:01.932Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -27,7 +27,7 @@
   {
    "name": "a touch ends the demo at once and the same touch pours",
    "ok": true,
-   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":-4.728856195512776e-14}"
+   "detail": "{\"demo\":false,\"p0\":true,\"running\":true,\"sales\":0,\"seenFlag\":\"v1\",\"t\":0.007399999999997818}"
   },
   {
    "name": "gameplay_started sent on the first pour",
@@ -172,7 +172,7 @@
   {
    "name": "Day 2 (bot): ends, goal met",
    "ok": true,
-   "detail": "$170 of $40, sold 31, perfect 31, burnt 0, left 0"
+   "detail": "$171 of $40, sold 31, perfect 31, burnt 0, left 0"
   },
   {
    "name": "first day after a reload: still no interstitial",
@@ -182,7 +182,7 @@
   {
    "name": "Day 3 (bot): ends, goal met",
    "ok": true,
-   "detail": "$304 of $60, sold 44, perfect 44, burnt 0, left 0"
+   "detail": "$301 of $60, sold 44, perfect 44, burnt 0, left 0"
   },
   {
    "name": "second day of the visit: interstitial asked for when the day ends (not on a button)",
@@ -197,7 +197,7 @@
   {
    "name": "Day 5 (bot): ends, goal met",
    "ok": true,
-   "detail": "$406 of $100, sold 57, perfect 57, burnt 0, left 0"
+   "detail": "$382 of $100, sold 54, perfect 54, burnt 0, left 0"
   },
   {
    "name": "all three upgrades were bought along the way",
@@ -260,12 +260,12 @@
    "detail": ""
   },
   {
-   "name": "layout tablet-768x1024 (tall, spot radius 53 / 53)",
+   "name": "layout tablet-768x1024 (tall, spot radius 52 / 52)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout tablet-1024x768 (wide, spot radius 40 / 40)",
+   "name": "layout tablet-1024x768 (wide, spot radius 39 / 39)",
    "ok": true,
    "detail": ""
   },
@@ -275,22 +275,22 @@
    "detail": ""
   },
   {
-   "name": "layout iframe-800x450 (wide, spot radius 23 / 23)",
+   "name": "layout iframe-800x450 (wide, spot radius 22 / 22)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout iframe-1280x720 (wide, spot radius 38 / 38)",
+   "name": "layout iframe-1280x720 (wide, spot radius 37 / 37)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout desk-1366x768 (wide, spot radius 41 / 41)",
+   "name": "layout desk-1366x768 (wide, spot radius 40 / 40)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "layout desk-1920x1080 (wide, spot radius 59 / 59)",
+   "name": "layout desk-1920x1080 (wide, spot radius 58 / 58)",
    "ok": true,
    "detail": ""
   },
@@ -414,12 +414,12 @@
   "day2_good": {
    "day": 2,
    "sales": 93,
-   "tips": 77,
+   "tips": 78,
    "perfect": 31,
    "burnt": 0,
    "sold": 31,
    "walked": 0,
-   "total": 170,
+   "total": 171,
    "met": true,
    "goal": 40,
    "doubled": false
@@ -427,12 +427,12 @@
   "day3_good": {
    "day": 3,
    "sales": 144,
-   "tips": 160,
+   "tips": 157,
    "perfect": 44,
    "burnt": 0,
    "sold": 44,
    "walked": 0,
-   "total": 304,
+   "total": 301,
    "met": true,
    "goal": 60,
    "doubled": false
@@ -452,13 +452,13 @@
   },
   "day5_good": {
    "day": 5,
-   "sales": 195,
-   "tips": 211,
-   "perfect": 57,
+   "sales": 186,
+   "tips": 196,
+   "perfect": 54,
    "burnt": 0,
-   "sold": 57,
+   "sold": 54,
    "walked": 0,
-   "total": 406,
+   "total": 382,
    "met": true,
    "goal": 100,
    "doubled": false,
@@ -466,26 +466,26 @@
   },
   "day1_sloppy": {
    "day": 1,
-   "sales": 52,
-   "tips": 31,
-   "perfect": 7,
-   "burnt": 14,
+   "sales": 55,
+   "tips": 34,
+   "perfect": 12,
+   "burnt": 11,
    "sold": 22,
    "walked": 0,
-   "total": 83,
+   "total": 89,
    "met": true,
    "goal": 25,
    "doubled": false
   },
   "day5_sloppy": {
    "day": 5,
-   "sales": 194,
-   "tips": 144,
-   "perfect": 29,
-   "burnt": 1,
+   "sales": 195,
+   "tips": 138,
+   "perfect": 25,
+   "burnt": 0,
    "sold": 57,
    "walked": 0,
-   "total": 338,
+   "total": 333,
    "met": true,
    "goal": 100,
    "doubled": false,
