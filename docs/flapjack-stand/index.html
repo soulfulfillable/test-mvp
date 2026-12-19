@@ -320,6 +320,7 @@
   }
   function cellCount() { return owns('grid6') || (COVER) ? 6 : 4; }
   function layout() {
+    hudAt = null;
     UI = clamp(Math.min(W, H) / 390, 0.8, 1.25);
     if (View) {
       var topPx = (COVER ? Math.min(W, H) * 0.2 : 50) + SA.top, botPx = 6 + SA.bottom;
@@ -424,7 +425,7 @@
   // ---------- taps ----------
   function cellAt(x, y) {
     // the nearest spot wins, with room to spare around it: a thumb is not a mouse
-    var best = -1, bd = 1.5;
+    var best = -1, bd = L.cells[0] && L.cells[0].r < 24 ? 1.95 : 1.5;   // small screens get a wider catch area
     for (var i = 0; i < L.cells.length; i++) { var c = L.cells[i], d = Math.hypot((x - c.x) / (c.rx || c.r), (y - c.y) / (c.ry || c.r)); if (d < bd) { bd = d; best = i; } }
     return best;
   }
@@ -514,7 +515,8 @@
     if (wow) { play('wow'); say(s.x, s.bubble.y, 'Perfect stack', '#fff7c9', true); buzz(30); }
     else play('done', 1, 0.3);
   }
-  function coins(x, y, n) { if (REDUCED) n = Math.min(n, 3); for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.5, v = 90 + Math.random() * 120; parts.push({ k: 'coin', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.7 + Math.random() * 0.3, r: 4 + Math.random() * 2 }); } }
+  var hudAt = null, hudBump = 0, hudBumpShown = 0;
+  function coins(x, y, n) { if (REDUCED) n = Math.min(n, 3); for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.5, v = 90 + Math.random() * 120; parts.push({ k: 'coin', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.75 + Math.random() * 0.25, r: 4 + Math.random() * 2, home: !!View && !COVER }); } }
   function sparkle(x, y, r) { if (REDUCED) return; for (var i = 0; i < 9; i++) { var a = i / 9 * Math.PI * 2 + Math.random() * 0.3; parts.push({ k: 'spark', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.9, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 20, t: 0, life: 0.45 + Math.random() * 0.2, r: 2.5 + Math.random() * 2 }); } }
   function puff(x, y, n, col) { for (var i = 0; i < n; i++) parts.push({ k: 'smoke', x: x + (Math.random() - 0.5) * 20, y: y, vx: (Math.random() - 0.5) * 26, vy: -30 - Math.random() * 40, t: 0, life: 0.9 + Math.random() * 0.5, r: 6 + Math.random() * 7, col: col }); }
 
@@ -564,7 +566,7 @@
   function update(dt) {
     var i, p;
     for (i = floats.length - 1; i >= 0; i--) { floats[i].t += dt; if (floats[i].t > 1.1) floats.splice(i, 1); }
-    for (i = parts.length - 1; i >= 0; i--) { p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'coin') p.vy += 420 * dt; if (p.t > p.life) parts.splice(i, 1); }
+    for (i = parts.length - 1; i >= 0; i--) { p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'coin') { if (p.home && p.t > 0.28) { if (!hudAt) { var hr = $('hud-money').getBoundingClientRect(); hudAt = { x: hr.left + hr.width / 2, y: hr.top + hr.height / 2 }; } var hk = Math.min(1, dt * (6 + p.t * 16)); p.vx = p.vy = 0; p.x += (hudAt.x - p.x) * hk; p.y += (hudAt.y - p.y) * hk; if (Math.hypot(hudAt.x - p.x, hudAt.y - p.y) < 10) { p.t = p.life + 1; hudBump = 1; } } else p.vy += 420 * dt; } if (p.t > p.life) { if (p.k === 'coin' && p.home) hudBump = 1; parts.splice(i, 1); } }
     if (frozen() || !G) { setSizzle(0); return; }
     dt *= speed;
     if (demo) updateDemo(dt);
@@ -1056,7 +1058,7 @@
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i], k = p.t / p.life;
       if (p.k === 'smoke') { if (L.is3d) continue; g.globalAlpha = 0.5 * (1 - k); g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k), 0, 7); g.fill(); }
-      else if (p.k === 'coin') { g.globalAlpha = 1 - k * k; g.fillStyle = '#f2c230'; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * Math.abs(Math.cos(p.t * 14)) + 1, 0, 0, 7); g.fill(); g.strokeStyle = '#b98a10'; g.lineWidth = 1; g.stroke(); }
+      else if (p.k === 'coin') { g.globalAlpha = p.home ? 1 : 1 - k * k; g.fillStyle = '#f2c230'; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * Math.abs(Math.cos(p.t * 14)) + 1, 0, 0, 7); g.fill(); g.strokeStyle = '#b98a10'; g.lineWidth = 1; g.stroke(); }
       else { g.globalAlpha = 1 - k; g.fillStyle = '#ffe9a0'; g.save(); g.translate(p.x, p.y); g.rotate(p.t * 6); g.fillRect(-p.r, -p.r * 0.3, p.r * 2, p.r * 0.6); g.fillRect(-p.r * 0.3, -p.r, p.r * 0.6, p.r * 2); g.restore(); }
     }
     g.globalAlpha = 1;
@@ -1126,6 +1128,8 @@
   }
   var hudKey = '', frameDt = 0;
   function drawHudDom() {
+    // the money readout pops each time a coin lands on it
+    if (hudBump > 0 || hudBumpShown) { hudBumpShown = hudBump; $('hud-money').style.display = 'inline-block'; $('hud-money').style.transform = hudBump > 0 ? 'scale(' + (1 + 0.22 * Math.sin(hudBump * Math.PI)).toFixed(3) + ')' : ''; hudBump = Math.max(0, hudBump - frameDt * 4.5); }
     var k = clamp(today() / goal(), 0, 1), left = clamp(1 - G.t / DAY_LEN, 0, 1), late = G.t > DAY_LEN - 10 && !G.over;
     var key = G.day + '|' + today() + '|' + Math.round(left * 60) + '|' + late + '|' + W;
     if (key === hudKey) return; hudKey = key;
@@ -1236,7 +1240,7 @@
       get is3d() { return !!View; }, get viewInfo() { return View ? View.info() : null; }, get viewError() { return window.__viewError || ''; },
       get state() { return state; }, get G() { return G; }, get L() { return L; }, get store() { return store; }, get demo() { return demo; },
       get frozen() { return frozen(); }, get userPaused() { return userPaused; }, get bridgeReady() { return bridgeReady; }, get readySent() { return readySent; },
-      get speed() { return speed; }, set speed(v) { speed = v; }, get result() { return result; }, get flying() { return flying.length; },
+      get speed() { return speed; }, set speed(v) { speed = v; }, get result() { return result; }, get flying() { return flying.length; }, get coinInfo() { var cs = parts.filter(function (q) { return q.k === 'coin'; }); return { n: cs.length, near: hudAt && cs.length ? Math.round(Math.min.apply(null, cs.map(function (q) { return Math.hypot(q.x - hudAt.x, q.y - hudAt.y); }))) : -1, bump: hudBump }; },
       get audible() { return snd.audible; }, get reasons() { return snd.reasons; }, get bufs() { return Object.keys(snd.bufs); }, get bgmPlaying() { return !!snd.bgm; }, get sizzle() { return sizLevel; }, get ctxState() { return snd.ctx ? snd.ctx.state : 'none'; },
       get sessionDays() { return sessionDays; }, get adsAsked() { return adsAsked; }, get rewardPending() { return rewardPending; }, get adOpen() { return adOpen; },
       tapCell: tapCell, tapGuest: tapGuest, startDemo: startDemo, endDemo: endDemo, endDay: endDay, pauseGame: pauseGame, resumeGame: resumeGame,
