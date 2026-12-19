@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T04:26:31.131Z",
+ "startedAt": "2026-12-19T04:59:48.264Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -37,7 +37,7 @@
   {
    "name": "drag right → the truck moves right",
    "ok": true,
-   "detail": "d=5.83"
+   "detail": "d=6.22"
   },
   {
    "name": "hint goes away on the first touch",
@@ -57,7 +57,7 @@
   {
    "name": "drag left → the truck moves left",
    "ok": true,
-   "detail": "d=-2.85"
+   "detail": "d=-3.38"
   },
   {
    "name": "grab anywhere: a drag at the top of the screen steers too",
@@ -77,7 +77,7 @@
   {
    "name": "back on the tarmac it picks speed up again",
    "ok": true,
-   "detail": "v=28.1"
+   "detail": "v=28.2"
   },
   {
    "name": "a drag that drifts downward still steers",
@@ -157,7 +157,7 @@
   {
    "name": "sliding throws dust and leaves tyre marks",
    "ok": true,
-   "detail": "dust 130, mark quads 52"
+   "detail": "dust 170, mark quads 52"
   },
   {
    "name": "the truck never leaves the screen",
@@ -337,7 +337,7 @@
   {
    "name": "home: the door opens, the driver gets out, the two stand together (under 1 m apart) before any card",
    "ok": true,
-   "detail": "{\"hug\":1.0333333333333345,\"door\":0.999999999456686,\"sonOut\":true,\"apart\":0.7234582244049509,\"pose\":[\"holding-both\",\"holding-both\"],\"state\":\"arrive\"}"
+   "detail": "{\"hug\":1.0333333333333345,\"door\":0.999999999456686,\"sonOut\":true,\"apart\":0.3502888439256914,\"pose\":[\"holding-both\",\"holding-both\"],\"state\":\"arrive\"}"
   },
   {
    "name": "home: then \"Welcome home.\" — no steering hint on it, and the trip is marked finished",
@@ -348,6 +348,21 @@
    "name": "\"Drive on\": the open road afterwards — no traffic, no fuel to watch, back on the tarmac",
    "ok": true,
    "detail": "{\"state\":\"drive\",\"free\":true,\"cars\":0,\"fuel\":1,\"v\":38.23306054251908,\"d\":3.6234257546763806}"
+  },
+  {
+   "name": "open stretches have guardrail, fence, reflector posts and a billboard; two signs count the miles home, the second lower than the first",
+   "ok": true,
+   "detail": "{\"seen\":{\"rail\":159,\"fence\":105,\"refl\":47,\"boards\":1},\"sign\":[[420,202],[1422,179]],\"miles\":[[420,202],[1422,179]]}"
+  },
+  {
+   "name": "a billboard comes up along the way",
+   "ok": true,
+   "detail": "{\"rail\":99,\"fence\":79,\"refl\":46,\"boards\":1,\"boardAhead\":93.84141555670385,\"miles\":[[420,202],[1422,179]]}"
+  },
+  {
+   "name": "slow phone: the glow pass is dropped first, then resolution and shadows step down",
+   "ok": true,
+   "detail": "[[true,0],[false,0],[false,1],[false,2],[false,3],[false,3]]"
   },
   {
    "name": "phone-360x640: truck on screen, sensible size, HUD inside",
@@ -552,6 +567,9 @@
   "home-3-running.png",
   "home-4-together.png",
   "home-5-card.png",
+  "side-1-mile-sign.png",
+  "side-2-billboard.png",
+  "side-3-no-post.png",
   "size-phone-360x640.png",
   "card-phone-360x640.png",
   "size-phone-375x667.png",
@@ -588,5 +606,5 @@
   "vibration",
   "iOS in-app browser sheet behaviour (only the scroll buffer mechanics are checked)"
  ],
- "summary": "100/100"
+ "summary": "103/103"
 }

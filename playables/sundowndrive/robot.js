@@ -205,6 +205,14 @@ async function drag(cdp, x0, y0, x1, y1, steps, hold) {     // one real finger: 
     await context.close(); }
 
   // ---------- 5. every screen size
+  // ---------- roadside of the open stretches, the mile signs, and what a slow phone drops first
+  { const { context, page } = await open(browser, 390, 844, 'manual=1&nosound=1&dpr=1&nodemo=1&post=1', true);
+    const rs = await page.evaluate(() => { const g = __game; g.cars.forEach((c) => { c.s += 1e6; }); const seen = { rail: 0, fence: 0, refl: 0, boards: 0 }; let k = 0, sign = null; while (g.run.state === 'drive' && k++ < 700) { g.advance(0.1, () => { g.run.fuel = 1; }, false); const sd = g.side; for (const n in seen) seen[n] = Math.max(seen[n], sd[n]); if (!sign && sd.miles[0] && Math.abs(sd.miles[0][0] - (g.car.s - g.run.s0) - 30) < 6) { sign = sd.miles; break; } } g.advance(0.02); return { seen, sign, miles: g.side.miles }; });
+    check('open stretches have guardrail, fence, reflector posts and a billboard; two signs count the miles home, the second lower than the first', rs.seen.rail > 20 && rs.seen.fence > 20 && rs.seen.refl > 10 && rs.miles[0] && rs.miles[1] && rs.miles[0][1] < 212 && rs.miles[1][1] < rs.miles[0][1] && rs.miles[1][1] > 164, JSON.stringify(rs)); await shot(page, 'side-1-mile-sign');
+    const bb = await page.evaluate(() => { const g = __game; let k = 0; while (!(g.side.boardAhead < 95) && g.run.state === 'drive' && k++ < 900) g.advance(0.1, () => { g.run.fuel = 1; }, false); g.advance(0.02); return g.side; }); await shot(page, 'side-2-billboard'); check('a billboard comes up along the way', bb.boards >= 1, JSON.stringify(bb));
+    const q = await page.evaluate(() => __game.slow());
+    check('slow phone: the glow pass is dropped first, then resolution and shadows step down', q[0][0] === true && q[0][1] === 0 && q[1][0] === false && q[1][1] === 0 && q[2][1] === 1 && q[4][1] === 3, JSON.stringify(q)); await shot(page, 'side-3-no-post');
+    await context.close(); }
   for (const [name, w, h] of SIZES) { if (process.env.ONLY && !name.includes(process.env.ONLY)) continue; const { context, page } = await open(browser, w, h, 'manual=1&nosound=1&dpr=1&nodemo=1', w < 1100);
     const r = await page.evaluate(() => { __game.advance(6, (t) => { __game.car.target = Math.sin(t) * 3; }); const p = __game.probe(), W = innerWidth, H = innerHeight;
       const box = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }; const sp = box('speed'), di = box('dist'), mu = box('mute');
