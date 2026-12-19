@@ -63,3 +63,10 @@
 
 ## 진행 기록
 - 12-19: 기획서 작성, 개발 세션 시작(Head) — `session_01GVpU8f9Y9gsP7TfdY9uWNE`, 브랜치 `claude/sundown-drive`.
+- 12-19 개발 1차(`session_01GVpU8f9Y9gsP7TfdY9uWNE`, 브랜치 `claude/sundown-drive`):
+  - **1단계 a**: 끝없는 굽은 사막 길(완만한 오르내림) + 픽업트럭(Kenney Car Kit) + 선인장·바위·덤불·전신주(전선 포함)·메사 + 노을 하늘 + 따라가는 카메라 + 직접 구운 소리(엔진·바람·타이어·자갈). 첫 판을 main 에 올리고 실제 주소 확인.
+  - **1단계 b**: 같은 방향 3차로의 느린 차들(CC0 차 9종, 꼬리등), 스치듯 추월(Close pass → 짧은 가속), 옆을 긁으면 감속·밀려남, 뒤를 세게 박으면 그 판 끝(Wrecked), 기름 게이지·기름통, 주유소 도착 = 구간 끝(카메라가 옆으로 돌아 주유소 장면) → 결과 카드(거리·추월·스침) → 다음 구간(더 빠르고 차가 많고 하늘이 노을→붉은 해→땅거미→밤, 전조등), 기름 떨어지면 Out of gas. 첫 방문에 반투명 손이 실제 조작 경로로 좌우 시범, "?" 로 다시 보기. BGM(CC0), 음소거, 저장(Bridge storage / 밖에서는 localStorage), 구간 사이 전면 광고 자리(leg_end).
+  - 코드 `playables/sundowndrive/`(index.html·game.js), 로봇 `robot.js`, 빌드 `build.sh` → `docs/sundown-drive/` + `dist/sundowndrive.zip`. `?free=1` 은 차·기름 없는 '달리기만' 판(느긋한 드라이브 쪽 씨앗).
+  - 기획서와 다르게 한 것 1개: 차체는 꺾는 쪽이 아니라 **바깥쪽으로** 기운다(실제 차의 무게 이동).
+  - 확인 못 한 것: 실제 폰 프레임·손맛·소리가 어떻게 들리는지(BGM 곡 선택 포함)·진동·iOS 인앱 시트.
+

@@ -76,6 +76,21 @@ def thump():
     x = np.sin(2 * np.pi * (95 * np.exp(-t * 9) + 45) * t) * np.exp(-t * 11) + lowpass(rng.standard_normal(n), 900) * np.exp(-t * 30) * .6
     return norm(x, .85)
 
+def pickup():      # two quick rising notes with a soft bell tail
+    n = int(SR * .5); t = np.arange(n) / SR; x = np.zeros(n)
+    for f, t0 in [(880, 0), (1318.5, .09)]:
+        tt = np.maximum(t - t0, 0); e = np.exp(-tt * 9) * (t >= t0)
+        x += (np.sin(2 * np.pi * f * tt) + .35 * np.sin(2 * np.pi * f * 2 * tt) + .12 * np.sin(2 * np.pi * f * 3.01 * tt)) * e
+    return norm(x, .7)
+
+def crash():       # a heavy hit: low body, a crunch of noise, bits settling
+    n = int(SR * 1.1); t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * (70 * np.exp(-t * 6) + 38) * t) * np.exp(-t * 5)
+    crunch = highpass(lowpass(rng.standard_normal(n), 2600), 250) * np.exp(-t * 7) * (1 + .6 * np.sin(2 * np.pi * 31 * t))
+    bits = (rng.random(n) > .9985) * rng.uniform(.3, 1, n); bits = lowpass(highpass(bits * 30, 800), 5000) * np.exp(-np.maximum(t - .15, 0) * 4) * (t > .15)
+    return norm(np.tanh((body * 1.2 + crunch * .9) * 1.6) + bits * .5, .9)
+
 os.makedirs(OUT, exist_ok=True)
+save('pickup', pickup()); save('crash', crash())
 save('engine', engine(), True); save('wind', wind(), True); save('skid', skid(), True); save('gravel', gravel(), True)
 save('whoosh', whoosh()); save('thump', thump())
