@@ -10,6 +10,7 @@ const [w, h, name, secs, query] = [+(process.argv[2] || 390), +(process.argv[3] 
   await pg.goto(`http://127.0.0.1:${srv.address().port}/?manual=1&nosound=1&dpr=1${query}`);
   await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 }).catch((e) => errs.push('never ready'));
   const t0 = Date.now(); await pg.waitForTimeout(+(process.env.WAIT || 0)); const st = await pg.evaluate((s) => { window.__br = __game.bridgeReady; __game.advance(s); const c = __game.car; return { s: c.s, v: c.v, d: c.d, slip: c.slip, aLat: c.aLat, br: window.__br, calls: __game.renderer.info.render.calls, tris: __game.renderer.info.render.triangles }; }, secs).catch((e) => ({ err: String(e) }));
-  await pg.screenshot({ path: path.join(__dirname, name + '.png') }); console.log(JSON.stringify(st), 'advance ms', Date.now() - t0, errs);
+  if (process.env.SCRIPT) console.log(JSON.stringify(await pg.evaluate(process.env.SCRIPT)));
+  await pg.screenshot({ path: path.join(__dirname, name + '.png') }); console.log(JSON.stringify(st), 'advance ms', Date.now() - t0, errs.filter((e) => !/ReadPixels/.test(e)));
   await b.close(); srv.close();
 })();
