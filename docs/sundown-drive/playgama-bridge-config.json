@@ -1,14 +1,9 @@
 {
     "advertisement": {
         "interstitial": {
-            "preloadOnStart": "day_end",
-            "placementFallback": "day_end",
-            "placements": [ { "id": "day_end" } ]
-        },
-        "rewarded": {
-            "preloadOnStart": "double_tips",
-            "placementFallback": "double_tips",
-            "placements": [ { "id": "double_tips" } ]
+            "preloadOnStart": "leg_end",
+            "placementFallback": "leg_end",
+            "placements": [ { "id": "leg_end" } ]
         }
     }
 }

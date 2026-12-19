@@ -21,9 +21,10 @@ def save(name, x, loop=False):
     x = np.clip(x, -1, 1); p = os.path.join(OUT, name + '.wav')
     with wave.open(p, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libvorbis', '-q:a', '4', os.path.join(OUT, name + '.ogg')], check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libmp3lame', '-q:a', '4', os.path.join(OUT, name + '.mp3')], check=True)
-    if not loop: os.remove(p)   # loops keep the .wav: mp3/ogg padding would click at the loop point
+    if loop:   # loops ship as 22 kHz .wav: mp3/ogg padding would click at the loop point
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', '22050', p + '.tmp.wav'], check=True); os.replace(p + '.tmp.wav', p)
+    else:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libmp3lame', '-q:a', '4', os.path.join(OUT, name + '.mp3')], check=True); os.remove(p)
 
 # --- engine: a V8-ish burble. 4 s, whole number of firing cycles so it loops exactly; the game changes playbackRate.
 def engine():
@@ -75,6 +76,21 @@ def thump():
     x = np.sin(2 * np.pi * (95 * np.exp(-t * 9) + 45) * t) * np.exp(-t * 11) + lowpass(rng.standard_normal(n), 900) * np.exp(-t * 30) * .6
     return norm(x, .85)
 
+def pickup():      # two quick rising notes with a soft bell tail
+    n = int(SR * .5); t = np.arange(n) / SR; x = np.zeros(n)
+    for f, t0 in [(880, 0), (1318.5, .09)]:
+        tt = np.maximum(t - t0, 0); e = np.exp(-tt * 9) * (t >= t0)
+        x += (np.sin(2 * np.pi * f * tt) + .35 * np.sin(2 * np.pi * f * 2 * tt) + .12 * np.sin(2 * np.pi * f * 3.01 * tt)) * e
+    return norm(x, .7)
+
+def crash():       # a heavy hit: low body, a crunch of noise, bits settling
+    n = int(SR * 1.1); t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * (70 * np.exp(-t * 6) + 38) * t) * np.exp(-t * 5)
+    crunch = highpass(lowpass(rng.standard_normal(n), 2600), 250) * np.exp(-t * 7) * (1 + .6 * np.sin(2 * np.pi * 31 * t))
+    bits = (rng.random(n) > .9985) * rng.uniform(.3, 1, n); bits = lowpass(highpass(bits * 30, 800), 5000) * np.exp(-np.maximum(t - .15, 0) * 4) * (t > .15)
+    return norm(np.tanh((body * 1.2 + crunch * .9) * 1.6) + bits * .5, .9)
+
 os.makedirs(OUT, exist_ok=True)
+save('pickup', pickup()); save('crash', crash())
 save('engine', engine(), True); save('wind', wind(), True); save('skid', skid(), True); save('gravel', gravel(), True)
 save('whoosh', whoosh()); save('thump', thump())
