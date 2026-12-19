@@ -274,6 +274,7 @@ function dress(g, hero) { const lamps = [];
     else if (n === 'Headlights') nm = new THREE.MeshStandardMaterial({ map: m.map, roughness: 0.3, emissive: '#fff0c8', emissiveMap: m.map, emissiveIntensity: 0.25 });
     else { m.metalness = 0; m.roughness = n === 'Wheel' ? 0.6 : 0.75; return; }
     nm.name = n; o.material = nm; if (n !== 'Taillights' && n !== 'Headlights') carMats.push(nm); });
+  const sh = []; g.traverse((o) => { if (o.name === 'Shadow') sh.push(o); }); for (const o of sh) o.removeFromParent();
   return lamps; }
 let myLamps = [];
 async function buildCar() {
@@ -287,14 +288,14 @@ async function buildCar() {
   const rack = M('#2a2a30', 0.5); for (const z of [-1.55, -0.2]) add(new THREE.BoxGeometry(1.5, 0.05, 0.06), rack, 0, 0.03, z); for (const x of [-0.72, 0.72]) add(new THREE.BoxGeometry(0.05, 0.05, 1.5), rack, x, 0.03, -0.87);
   add(new RoundedBoxGeometry(0.78, 0.3, 1.02, 3, 0.06), M('#8a5a3a'), -0.26, 0.2, -1.0, 0.05); add(new THREE.BoxGeometry(0.8, 0.31, 0.06), M('#3a2a22'), -0.26, 0.2, -0.8, 0.05); add(new THREE.BoxGeometry(0.8, 0.31, 0.06), M('#3a2a22'), -0.26, 0.2, -1.2, 0.05);
   add(new RoundedBoxGeometry(0.5, 0.34, 0.86, 3, 0.15), M('#4f6a5a'), 0.38, 0.22, -1.12, -0.08); { const b = add(new THREE.CylinderGeometry(0.15, 0.15, 1.2, 12), M('#c8463a', 0.95), 0.05, 0.2, -0.3, 0, Math.PI / 2); add(new THREE.CylinderGeometry(0.156, 0.156, 0.1, 12), M('#f0e2c8'), -0.3, 0.2, -0.3, 0, Math.PI / 2); add(new THREE.CylinderGeometry(0.156, 0.156, 0.1, 12), M('#f0e2c8'), 0.4, 0.2, -0.3, 0, Math.PI / 2); }
-  myLights = tailLights(carRoot, chassis);
+  myLights = [];      // no glow sprites on our own car: the lamps themselves light up (a sprite behind the bumper drifts off the car when it yaws)
 }
 // dust: soft points, thrown up by the rear wheels when they slide or leave the tarmac
 const DUST = 170, dPos = new Float32Array(DUST * 3), dDat = new Float32Array(DUST * 2), dust = [];
 for (let i = 0; i < DUST; i++) dust.push({ life: 0, max: 1, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, size: 1 });
 const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); dGeo.setAttribute('dat', new THREE.BufferAttribute(dDat, 2));
 const dustPts = new THREE.Points(dGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, col: { value: new THREE.Color('#e9bb8c') } },
-  vertexShader: 'attribute vec2 dat; uniform float px; varying float a; void main(){ a = dat.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = dat.x * px / -mv.z; }',
+  vertexShader: 'attribute vec2 dat; uniform float px; varying float a; void main(){ a = dat.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = dat.x * px * 0.62 / -mv.z; }',
   fragmentShader: 'uniform vec3 col; varying float a; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float k = smoothstep(1.0, 0.0, r); gl_FragColor = vec4(col, k * k * a * 0.55); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }' }));
 dustPts.frustumCulled = false; scene.add(dustPts); let dustI = 0;
 function puff(x, y, z, vx, vz, size, life) { const p = dust[dustI = (dustI + 1) % DUST]; p.x = x; p.y = y; p.z = z; p.vx = vx + (Math.random() - 0.5) * 2; p.vz = vz + (Math.random() - 0.5) * 2; p.vy = 0.8 + Math.random() * 1.4; p.size = size * (0.7 + Math.random() * 0.6); p.life = p.max = life * (0.7 + Math.random() * 0.6); }
@@ -393,13 +394,14 @@ async function loadPeople() {
     const p = { holder, mixer, acts, cur: '', play(n) { if (this.cur === n || !acts[n]) return; const a = acts[n]; a.reset().fadeIn(0.25).play(); if (this.cur) acts[this.cur].fadeOut(0.25); this.cur = n; } }; p.play('idle'); return p; };
   people.dad = mkp(dg, 1.78); people.son = mkp(sg, 1.74); home.add(people.dad.holder); scene.add(people.son.holder); people.son.holder.visible = false; people.dad.holder.position.copy(seq.porch); people.dad.holder.rotation.y = -Math.PI / 2; }
 const _hv = new THREE.Vector3(), _hw = new THREE.Vector3();
+const camC = new THREE.Vector3(), _qc = new THREE.Quaternion(), _qd = new THREE.Quaternion();
 function homeReset() { seq.run = 0; seq.stop = -1; seq.door = 0; seq.son = 0; seq.hug = 0; seq.P.length = 0; const d = chassis.getObjectByName('Door_L'); if (d) d.rotation.y = 0; if (people.son) people.son.holder.visible = false; if (people.dad) { people.dad.holder.position.copy(seq.porch); people.dad.holder.rotation.y = -Math.PI / 2; people.dad.play('idle'); } }
 function homeStep(dt, left, st) { if (!home.visible || !people.dad) return; const dad = people.dad, son = people.son; dad.mixer.update(dt); son.mixer.update(dt);
   const dist = home.position.distanceTo(camera.position), sc = 3 + dist * 0.03; beacon.scale.set(sc, sc, 1); halo.scale.set(sc * 3.2, sc * 3.2, 1); beacon.material.depthTest = halo.material.depthTest = dist < 160; homeLamp.intensity = 26;
   const arriving = (st === 'arrive' && left < 62) || (st === 'card' && run.card === 'arrive'); if (!arriving) return;
   if (!seq.P.length) {      // where they will meet: just ahead of the car's nose. His way there: porch → down the drive → across the lot
     roadAt(run.s1, A); const fx = Math.sin(A.th), fz = -Math.cos(A.th), cx = A.x + A.rx * (HW + 6.2), cz = A.z + A.rz * (HW + 6.2), W = (r, f, y) => new THREE.Vector3(cx + A.rx * r + fx * f, A.y + y, cz + A.rz * r + fz * f);
-    seq.meetSon = W(0.15, 4.6, 0.08); seq.sonPath = [W(-1.3, 0.5, 0.08), W(-1.25, 3.4, 0.08), seq.meetSon]; const meetDad = home.worldToLocal(W(0.82, 4.6, 0.08));
+    seq.R = new THREE.Vector3(A.rx, 0, A.rz); seq.F = new THREE.Vector3(fx, 0, fz); seq.meetSon = W(0.3, 4.45, 0.08); seq.sonPath = [W(-1.3, 0.5, 0.08), W(-1.2, 3.3, 0.08), seq.meetSon]; const meetDad = home.worldToLocal(W(0.3, 5.2, 0.08));      // face to face along the road, so from the side you see them both, with the house behind
     seq.P.push(seq.porch.clone()); for (let i = 16; i >= 0; i--) { const x = lerp(HW + 9, HX - 9.5, i / 16), z = 2.4 + Math.sin(i / 16 * 3.1) * 2.2; seq.P.push(new THREE.Vector3(x, hillY(x, z) + 0.1, z)); } seq.P.push(meetDad);
     seq.L = 0; seq.D = [0]; for (let i = 1; i < seq.P.length; i++) { seq.L += seq.P[i].distanceTo(seq.P[i - 1]); seq.D.push(seq.L); } }
   // he runs
@@ -607,6 +609,9 @@ function step(dt) {
     camA.copy(camera.position); _qa.copy(camera.quaternion);
     camB.set(x - P.rx * side - fx * back, gy + (portrait ? 4.2 : 2.8), z - P.rz * side - fz * back); camera.position.copy(camB); const off = portrait ? 0.5 : -4.2;      // landscape: the card sits on the right, so the truck is framed to the left
     camera.lookAt(x + P.rx * 1.5 + fx * (off + homeK * 2.0), gy + (portrait ? -1.2 : 1.6) + (run.leg === LAST && !FREE ? (portrait ? 3.6 : 1.2) : 0), z + P.rz * 1.5 + fz * (off + homeK * 2.0));
+    if (homeK > 0 && seq.meetSon) { const k2 = smooth(1.6, 5.6, seq.stop); if (k2 > 0) { _qc.copy(camera.quaternion); const m = seq.meetSon, D = portrait ? 6.6 : 5.4;      // …and then closes on the two of them, the house light above
+        camC.set(m.x - seq.R.x * D + seq.F.x * 0.4, m.y + 1.3, m.z - seq.R.z * D + seq.F.z * 0.4); camera.position.copy(camC); camera.lookAt(m.x + seq.R.x * 20 - seq.F.x * (portrait ? 0.6 : 6), m.y + (portrait ? 2.6 : 2.6), m.z + seq.R.z * 20 - seq.F.z * (portrait ? 0.6 : 6));
+        _qd.copy(camera.quaternion); camB.lerp(camC, k2); camera.position.copy(camB); camera.quaternion.slerpQuaternions(_qc, _qd, k2); } }
     camera.position.lerpVectors(camA, camB, e); _qb.copy(camera.quaternion); camera.quaternion.slerpQuaternions(_qa, _qb, e); }
   if (Math.abs(camera.fov - cam.fov) > 0.02) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position); far.position.set(camera.position.x, P.y - 9, camera.position.z);
@@ -679,7 +684,7 @@ async function boot() {
   if (!MANUAL) requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
   window.__ready = true;
 }
-window.__game = { get seq() { return seq; }, get people() { return people; }, get free() { return FREE; }, homeNdc() { camera.updateMatrixWorld(); const w = beacon.getWorldPosition(new THREE.Vector3()), v = w.clone().project(camera), o = roadAt(car.s + 400, {}), hz = new THREE.Vector3(o.x, o.y, o.z).project(camera); return [v.x, v.y, home.visible, v.y - hz.y]; }, car, cam, input, audio, camera, scene, renderer, run, cars, cans, TUNE, store, demo, startLeg, cardGo, startDemo, setTime, get tod() { return tod; }, LANE, station, get frames() { return frames; }, get splash() { return splash; }, get bridgeReady() { return bridgeReady; },
+window.__game = { get myLights() { return myLights.map((l) => l.position.toArray().map((x) => +x.toFixed(2))); }, get seq() { return seq; }, get people() { return people; }, get free() { return FREE; }, homeNdc() { camera.updateMatrixWorld(); const w = beacon.getWorldPosition(new THREE.Vector3()), v = w.clone().project(camera), o = roadAt(car.s + 400, {}), hz = new THREE.Vector3(o.x, o.y, o.z).project(camera); return [v.x, v.y, home.visible, v.y - hz.y]; }, car, cam, input, audio, camera, scene, renderer, run, cars, cans, TUNE, store, demo, startLeg, cardGo, startDemo, setTime, get tod() { return tod; }, LANE, station, get frames() { return frames; }, get splash() { return splash; }, get bridgeReady() { return bridgeReady; },
   roadAt: (s) => roadAt(s, {}), kappa, HW, LIMIT, quality,
   probe() { camera.updateMatrixWorld(); carRoot.updateMatrixWorld(true); const v = carRoot.position.clone().setY(carRoot.position.y + 1).project(camera), a = carRoot.localToWorld(new THREE.Vector3(-1.1, 1, 0)).project(camera), b = carRoot.localToWorld(new THREE.Vector3(1.1, 1, 0)).project(camera);
     return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, w: Math.abs(a.x - b.x) / 2, dust: dust.filter((p) => p.life > 0).length, skids: skI, wheels: wheels.length, scrollTop: (document.scrollingElement || document.documentElement).scrollTop, state: run.state, fuel: run.fuel, carsNear: cars.filter((c) => c.g.visible).length, hint: !$('hint').classList.contains('off'), block: blockAt, inst: INST ? Object.fromEntries(Object.entries(INST).map(([k, v]) => [k, v.n])) : null, mesas: mesas.reduce((n, m) => n + m.count, 0), poles: poles.count }; },
