@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-19T04:15:05.069Z",
+ "startedAt": "2026-12-19T04:26:31.131Z",
  "consoleErrors": [],
  "pageErrors": [],
  "externalRequests": [],
@@ -32,7 +32,7 @@
   {
    "name": "frames keep coming",
    "ok": true,
-   "detail": "9 frames in 1.2 s (headless)"
+   "detail": "10 frames in 1.2 s (headless)"
   },
   {
    "name": "drag right → the truck moves right",
@@ -57,7 +57,7 @@
   {
    "name": "drag left → the truck moves left",
    "ok": true,
-   "detail": "d=-2.88"
+   "detail": "d=-2.85"
   },
   {
    "name": "grab anywhere: a drag at the top of the screen steers too",
@@ -157,7 +157,7 @@
   {
    "name": "sliding throws dust and leaves tyre marks",
    "ok": true,
-   "detail": "dust 133, mark quads 52"
+   "detail": "dust 130, mark quads 52"
   },
   {
    "name": "the truck never leaves the screen",
@@ -332,12 +332,12 @@
   {
    "name": "home: he is already running down the drive before the car has stopped",
    "ok": true,
-   "detail": "{\"run\":12.545318886490257,\"L\":55.37257963754938,\"state\":\"arrive\",\"v\":16.370800555858242}"
+   "detail": "{\"run\":12.545318886490257,\"L\":56.09856123382596,\"state\":\"arrive\",\"v\":16.370800555858242}"
   },
   {
    "name": "home: the door opens, the driver gets out, the two stand together (under 1 m apart) before any card",
    "ok": true,
-   "detail": "{\"hug\":1.0333333333333345,\"door\":0.999999999456686,\"sonOut\":true,\"apart\":0.6770077593189299,\"pose\":[\"holding-both\",\"holding-both\"],\"state\":\"arrive\"}"
+   "detail": "{\"hug\":1.0333333333333345,\"door\":0.999999999456686,\"sonOut\":true,\"apart\":0.7234582244049509,\"pose\":[\"holding-both\",\"holding-both\"],\"state\":\"arrive\"}"
   },
   {
    "name": "home: then \"Welcome home.\" — no steering hint on it, and the trip is marked finished",
