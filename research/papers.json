@@ -5266,5 +5266,96 @@
       "traditional chinese medicine syndrome differentiation decision tree"
     ],
     "first_seen": "2026-12-18"
+  },
+  {
+    "id": "epmc:PMC/PMC13878430",
+    "title": "Genome-wide methylation study on subtypes of depressive disorder based on Traditional Chinese Medicine syndrome differentiation",
+    "authors": [
+      "BI X",
+      "ZHANG X",
+      "YU T",
+      "HU L",
+      "LIU F",
+      "JIANG X",
+      "ZHANG X",
+      "CUI A",
+      "WANG C",
+      "LUN X",
+      "WANG T",
+      "QIAO D."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://europepmc.org/article/PMC/PMC13878430",
+    "abstract": "",
+    "matched_queries": [
+      "TCM body constitution classification machine learning"
+    ],
+    "first_seen": "2026-12-20"
+  },
+  {
+    "id": "epmc:PMC/PMC13878438",
+    "title": "Construction of an artificial intelligence tongue diagnosis framework based on foundation model and real-world data",
+    "authors": [
+      "ZHANG Z",
+      "JIANG C",
+      "QIAO L",
+      "YU Z",
+      "WANG W",
+      "ZHOU X."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://europepmc.org/article/PMC/PMC13878438",
+    "abstract": "",
+    "matched_queries": [
+      "large language model traditional chinese medicine diagnosis dialogue"
+    ],
+    "first_seen": "2026-12-20"
+  },
+  {
+    "id": "doi:10.1001/jamanetworkopen.2026.49482",
+    "title": "Traditional Chinese Medicine for Insomnia, Depressive, and Anxiety Symptoms Within Primary Care: A Randomized Clinical Trial.",
+    "authors": [
+      "Yu DJ",
+      "Tang HT",
+      "Fang H",
+      "Zhou K",
+      "Chan NY",
+      "Yu AP",
+      "Chan RN",
+      "Lei B",
+      "Yeung AS",
+      "Cheung CH",
+      "Yang J",
+      "Bian Z."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1001/jamanetworkopen.2026.49482",
+    "abstract": "<h4>Importance</h4>Insomnia and mood symptoms are globally prevalent, burdening health care systems. Although growing evidence supports the efficacy of traditional Chinese medicine (TCM) for treating insomnia, depression, and anxiety, large-scale, primary care evaluations in a clinical setting remain lacking.<h4>Objective</h4>To evaluate the effectiveness of a TCM-driven stepped-care intervention for reducing mild to moderate insomnia, depression, and anxiety symptoms in a primary care setting.<h4>Design, setting, and participants</h4>This stepped-wedge cluster randomized clinical trial was conducted across 18 geographic districts (clusters) in Hong Kong between May 1, 2024, and July 1, 2025, with a follow-up duration ranging from 12 to 36 weeks. Participants included adults (aged 18 to 65 years) who presented with mild to moderate symptoms of insomnia (Insomnia Severity Index [ISI] score, 8-21), depression (module 9 of the Patient Health Questionnaire [PHQ-9] score, 5-19), or anxiety (7-item Generalized Anxiety Disorder [GAD-7] score, 5-14).<h4>Interventions</h4>Clusters were randomly assigned to different sequences for crossover from the waiting list control to the 3-level TCM-driven stepped-care intervention. Treatment intensity escalated from standardized symptom-based herbal medicine (level 1) to syndrome differentiation-based herbal medicine (level 2) and then to personalized herbal medicine combined with psychotherapy (level 3), depending on symptom severity at baseline and treatment response.<h4>Main outcomes and measures</h4>Primary outcomes were symptom severity of insomnia measured by the ISI, depression measured by the PHQ-9, and anxiety measured by the GAD-7. Analyses followed the intention-to-treat principle.<h4>Results</h4>A total of 788 participants (mean [SD] age, 45.1 [13.3] years; 599 [76.0%] female) enrolled in the study. Compared with the waiting list control period, the intervention led to significant reductions in ISI (mean difference [MD], -1.30 [95% CI, -1.60 to -1.00]; P < .001), PHQ-9 (MD, -1.08 [95% CI, -1.32 to -0.83]; P < .001), and GAD-7 (MD, -0.89 [95% CI, -1.13 to -0.65]; P < .001) scores. No serious adverse events occurred. The mean (SD) overall treatment adherence rate was 86.3% (17.9%).<h4>Conclusions and relevance</h4>In this randomized clinical trial of adults with mild to moderate insomnia, depression, or anxiety, the TCM-driven stepped-care intervention was a safe, effective, and acceptable strategy for symptom management. These findings support the implementation of this intervention within primary care settings.<h4>Trial registration</h4>ChiCTR Identifier: ChiCTR2400083685.",
+    "matched_queries": [
+      "TCM clinical decision support syndrome differentiation"
+    ],
+    "first_seen": "2026-12-20"
+  },
+  {
+    "id": "doi:10.1002/ibra.70037",
+    "title": "Narrative medicine-informed integration of traditional Chinese and Western medicine for psychotic treatment-resistant depression: A case report.",
+    "authors": [
+      "Bai J",
+      "Luc O",
+      "Chen J",
+      "Yi R",
+      "Cui F."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1002/ibra.70037",
+    "abstract": "Psychotic treatment-resistant depression (TRD) is a challenging psychiatric condition that may respond inadequately to conventional pharmacological treatment. Integrating traditional Chinese medicine (TCM) and narrative medicine may provide a holistic, patient-centered approach to its management. We report the case of a female patient with recurrent depressive episodes accompanied by psychotic symptoms, including auditory hallucinations, persecutory delusions, and suicidal ideation. Despite treatment with two selective serotonin reuptake inhibitors and one serotonin-norepinephrine reuptake inhibitor, her depressive symptoms persisted, with a Hamilton Depression Rating Scale-17 (HAMD-17) score of 14. Guided by Rita Charon's narrative medicine framework of Attention, Representation, and Affiliation, the patient's life narrative was explored to identify relevant childhood experiences, family relationships, and emotional stressors. Based on the Chinese narrative medicine and narrative-informed TCM syndrome differentiation, which indicated combined spleen and kidney deficiencies, liver qi stagnation, and internal dampness accumulation, individualized herbal prescriptions and electroacupuncture were incorporated into her treatment. Following clinical improvement, narrative medicine-informed psychotherapy was introduced to facilitate emotional regulation, cognitive restructuring, and psychological recovery. During 2 years of outpatient follow-up, the patient's HAMD-17 score decreased from 20 at baseline to 4 at 1 year after symptom resolution, with substantial improvement in psychotic symptoms, daily functioning, and social participation. This case illustrates a potential integrative approach to psychotic TRD through the coordinated application of Western medicine for symptom management, TCM for individualized holistic regulation, and narrative medicine for psychological empowerment.",
+    "matched_queries": [
+      "TCM clinical decision support syndrome differentiation"
+    ],
+    "first_seen": "2026-12-20"
   }
 ]
