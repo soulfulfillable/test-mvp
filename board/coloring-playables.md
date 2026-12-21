@@ -87,6 +87,7 @@
 - 데일리 만다라만 매일 vs 다른 모티프(동물·풍경)도 날짜 시드로 — 사용자 반응 보고.
 
 ## 부스트 기록
+- **12-21 01:30Z(기획 세션, 읽기만 — 12-19 에 약속한 '이틀 뒤 확인')**: 12-19 이후 들어온 사람 **2명**(12-19 하루에 2번 접속, 그림 열기 3회; 12-20 은 집계에 없음 — 집계가 12-20 02:03Z 에 마지막으로 돌아 그 뒤 방문은 아직 안 잡혔을 수 있다, '없음'이 0명이라는 뜻은 아님). publishState `QUALIFICATION`, catalogAvailable `false`, contentCheck `PASSED` → **아직 심사로 넘어가지 않음**. 사용자가 스레드 글(https://soulfulfillable.github.io/test-mvp/coloring-posts.html)을 올렸는지는 확인 못 함. 다음 수: 지인에게 링크를 직접 보내기 / 유료 20달러 홍보는 콘솔에서 사용자가 직접. 새 게시·캠페인·제출·결제는 하지 않았다.
 - **12-19(기획 세션, 읽기만)**: 라이브 = **v1.7.0 '바로 그림'**(아카이브 `cmx15a6ae2p2in70hmz1dnex0`, 11-29 01:43Z 게시, contentCheck PASSED). 사용자가 콘솔에서 본 것: 목표까지 **13명 남음**. 12-05~19 텔레메트리 0건(유입 없음). 두 번째 무료 런 `cmwvcpj261d2rii0hwlwkpo9h`(11-24 23:54Z~11-25, progress 0.285)이 기록에 있음. 스레드에 올릴 글 5개 페이지: https://soulfulfillable.github.io/test-mvp/coloring-posts.html
 - 11-21 01:21Z (기획 세션, 사용자가 트레저필드 Threads 에 색칠 글을 올리고 링크 줌: https://www.threads.com/share/BAYhQMFEYk): **조직 마지막 무료 부스트** 시작 → run `cmwpq1zqe0mq9mm0h6vyztiyi`, FREE, PENDING, 11-21 01:21Z → **11-24 01:21Z**. 링크 1개 더(최대 2) 추가 가능 — 두 번째 공개 글(예: Reddit)이 생기면 같은 캠페인에 붙여 예산·기간 확장.
 - 11-21 02:00Z (기획 세션): 사용자가 올린 두 번째 Threads 글 https://www.threads.com/share/BAUrDdEJxU 를 같은 캠페인에 추가 → budget 6→12, endsAt **11-24 02:00Z**, creativeCount 26. 링크 2개 한도 채움(더 추가 불가). 종료 확인 예약은 11-24 02:30Z 로 옮김.

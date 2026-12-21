@@ -2,6 +2,7 @@
 마지막 갱신: 2026-11-08 11:40 (KST)
 
 ## 🔁 이어받기
+- **12-21 01:30Z(기획 세션, 읽기만 — 12-19 에 약속한 '이틀 뒤 확인')**: 12-19 이후 들어온 사람 **2명**(12-19 03:26~03:39Z 에 3번 접속, 판 시작 3회, 30초 넘게 한 건 1회; 12-20 은 집계에 없음 — 집계가 12-20 02:03Z 에 마지막으로 돌아 그 뒤 방문은 아직 안 잡혔을 수 있다). publishState `QUALIFICATION`, catalogAvailable `false`, contentCheck `PASSED` → **아직 심사로 넘어가지 않음**. 사용자가 스레드 글(https://soulfulfillable.github.io/test-mvp/sudoku-posts.html)을 올렸는지는 확인 못 함. 다음 수: 지인에게 링크를 직접 보내기 / 유료 20달러 홍보는 콘솔에서 사용자가 직접. 새 게시·캠페인·제출·결제는 하지 않았다.
 - **12-19(기획 세션)**: itch.io 용 묶음 추가 — `docs/itch/sudoku.zip`(v1.3.0 그대로, mock 플랫폼이라 힌트·이어하기 광고 버튼 숨음), 표지·스크린샷 `docs/itch/sudoku/`, 안내 https://soulfulfillable.github.io/test-mvp/itch/ ("스도쿠만 추가로 맡길 때" 글). 검사 `playables/itch/check.js` 23/23. 공개 주소는 아직 없음(사용자가 다른 도우미에게 업로드를 맡기는 중).
 - **12-19(기획 세션, 읽기만)**: 라이브 = **v1.3.0 '바로 판'**(아카이브 `cmx157ztw2mnrn50he9m5ycib`, 11-29 01:43Z 게시, contentCheck PASSED). 12-01 부터 유입 0명. 무료 부스트 0회(유료 20달러는 콘솔에서). 사용자 요청으로 스레드에 올릴 글 5개 페이지 만듦: https://soulfulfillable.github.io/test-mvp/sudoku-posts.html
 - 마지막 저장: 2026-11-08 11:40 KST · 작업 브랜치 `claude/sudoku-playables`(main 에 ff 반영) · 경로 `playables/sudoku/`, 웹 `docs/sudoku-playables/`
