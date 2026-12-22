@@ -5357,5 +5357,25 @@
       "TCM clinical decision support syndrome differentiation"
     ],
     "first_seen": "2026-12-20"
+  },
+  {
+    "id": "doi:10.2196/96615",
+    "title": "Parent-Administered Pediatric Tuina With Routine Care Versus Routine Care Alone for Pediatric Functional Dyspepsia: Protocol for a Pilot Randomized Controlled Trial.",
+    "authors": [
+      "Chen S",
+      "Zhang J",
+      "Ren G",
+      "Wu C",
+      "Li H",
+      "Yeung WF."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.2196/96615",
+    "abstract": "<h4>Background</h4>Pediatric functional dyspepsia (FD) is a common disorder of gut-brain interaction in children and is associated with persistent upper abdominal symptoms, impaired quality of life, and increased family burden. Although routine management includes education, dietary and lifestyle modification, psychological support, and medication when needed, treatment outcomes are often suboptimal. Pediatric tuina, a traditional Chinese medicine (TCM) manual therapy, has shown potential benefit for gastrointestinal symptoms in children, but evidence for parent-administered pediatric tuina (PPT) remains limited.<h4>Objective</h4>This pilot randomized controlled trial aims to evaluate the feasibility, acceptability, adherence, safety, and preliminary effects of PPT plus routine care (RC) compared with RC alone for children with pediatric FD.<h4>Methods</h4>This is a 2-arm, parallel, open-label pilot randomized controlled trial. A total of 50 parent-child dyads will be recruited from the community in Hong Kong. Eligible children aged 3 to 7 years who meet the Rome IV criteria for pediatric FD will be randomized 1:1 to the PPT group or the RC group. Parents in the PPT group will attend two 2-hour training sessions delivered by a registered TCM practitioner and will subsequently administer 30-minute tuina sessions at home every 2 days for 8 weeks according to an individualized prescription based on TCM pattern differentiation. The RC group will continue usual care during the study period. Primary outcomes are feasibility, acceptability, adherence, and safety. Exploratory clinical outcomes include pediatric FD symptoms, eating behavior, sleep quality, quality of life, and parental stress, assessed at baseline, week 4, and week 8. Quantitative data will be analyzed using linear mixed-effects models, and qualitative process data will be analyzed using thematic analysis.<h4>Results</h4>Funding for this study was awarded in August 2025. Ethics approval was obtained on November 20, 2025, and the trial was registered on January 18, 2026. Participant recruitment and data collection began in January 2026. As of manuscript submission in March 2026, 36 parent-child dyads had been recruited. Data collection is expected to be completed before July 2027, and the findings are expected to be published in spring 2028.<h4>Conclusions</h4>This pilot trial will provide preliminary evidence on the feasibility, acceptability, safety, and potential effects of PPT for children with FD. The findings will inform the design of a future definitive trial and may help clarify whether PPT is a practical home-based complementary approach for long-term symptom management in young children with FD.<h4>Trial registration</h4>ClinicalTrials.gov NCT07369687; https://clinicaltrials.gov/study/NCT07369687.<h4>International registered report identifier (irrid)</h4>DERR1-10.2196/96615.",
+    "matched_queries": [
+      "TCM clinical decision support syndrome differentiation"
+    ],
+    "first_seen": "2026-12-22"
   }
 ]
