@@ -5377,5 +5377,25 @@
       "TCM clinical decision support syndrome differentiation"
     ],
     "first_seen": "2026-12-22"
+  },
+  {
+    "id": "doi:10.1097/md.0000000000051952",
+    "title": "Visual analysis of research status and hotspots of acupuncture from 1996 to 2024: A bibliometric review.",
+    "authors": [
+      "Lian K",
+      "Meng L",
+      "Lei J",
+      "Deng Y",
+      "Li L",
+      "Hu Z."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1097/md.0000000000051952",
+    "abstract": "<h4>Background</h4>Acupuncture, a typical Chinese medicine technique, is a treatment option for various conditions, involving the placement of small needles into certain acupoints as a form of therapy. It is considered to be generally safe and clinically efficacious, with few adverse reactions. Countries like the US, South Korea, England, Germany, and Japan have shown a growing interest in acupuncture, leading to a substantial rise in related research studies, with China often considered the leading source of acupuncture research due to its origins in traditional Chinese medicine. However, few comprehensive summaries and rounded reviews are available, and relevant studies are scattered and fragmented. Thus, in this study, data were retrieved and analyzed from published literature to investigate hotspots and frontiers as a means to determine the progress made in this field.<h4>Methods</h4>We searched and retrieved acupuncture-related literature from the Web of Science Core Collection database. CiteSpace, Microsoft Excel, and VOSviewer were utilized in this study to visually analyze annual publishing trends, publishing countries/regions, institutions, as well as authors, journals, keywords, and references in the field.<h4>Results</h4>The papers included were 10,043 in total. Published papers in this field increased annually, particularly in 2022. South Korea, the USA, and China are frontrunners. Most publications were from Beijing University of Chinese Medicine. Medicine, this journal published the most papers. The most prolific author is Lee Myeong Soo. Keywords with the highest frequency were randomized controlled trial, electroacupuncture, systematic review, pain, management, stimulation, and quality of life. Eight clusters and 28 burst keywords were generated.<h4>Conclusions</h4>To date, the research focus in this field has primarily focused on 3 aspects: investigation of target diseases and therapeutic effects, mechanism of action and pathway target research, and different acupuncture methods and evaluation indexes. Moreover, research on microscopization, normalization, standardization, and objectification of acupuncture has also been developing.",
+    "matched_queries": [
+      "traditional chinese medicine knowledge graph syndrome differentiation"
+    ],
+    "first_seen": "2026-12-23"
   }
 ]
