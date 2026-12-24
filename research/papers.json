@@ -5397,5 +5397,46 @@
       "traditional chinese medicine knowledge graph syndrome differentiation"
     ],
     "first_seen": "2026-12-23"
+  },
+  {
+    "id": "doi:10.1002/ptr.70504",
+    "title": "Emerging Approaches for Phytoconstituent Delivery in the Management of Rheumatoid Arthritis: Bridging Nature and Nanotechnology.",
+    "authors": [
+      "Khairnar Y",
+      "Priya S",
+      "Rajpara M",
+      "Rao VKP",
+      "Bhatt G",
+      "Singhvi G."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1002/ptr.70504",
+    "abstract": "Rheumatoid arthritis (RA) is an autoimmune condition marked by joint inflammation, cartilage destruction, and bone damage. Conventional treatments, including NSAIDs and DMARDs, have shown effectiveness in slowing down disease progression, but prolonged exposure to such medications results in adverse effects and lack of tolerance among patients. In recent times, plant extracts, which are components of traditional medicine practices like Ayurveda and Chinese medicine, have gained interest as potential treatment modalities due to their anti-inflammatory, antioxidant, and immunomodulatory activities. Many phytochemicals have been found to inhibit molecular mechanisms involved in the development of RA, including cytokine signaling, oxidative stress, and immune cell activation. However, their clinical application is hindered by their low aqueous solubility, poor bioavailability, and rapid metabolism. The present review takes a methodical approach for the integration of traditional knowledge with current treatments for RA. It starts with an overview of important plant components with regard to experimentally proven pharmacological modes of action and targets. Thereafter, modern advancements in nano-delivery systems and their use for improving stability, bioavailability, and targeted delivery to inflamed tissues are briefly described. The existing scientific and clinical data on recent developments in this field, along with the latest patents, are also provided. Overall, this review summarizes the journey from traditional phytotherapy to modern approaches in delivery systems, with an indication of research lacunae that have yet to be bridged.",
+    "matched_queries": [
+      "traditional chinese medicine syndrome differentiation decision tree"
+    ],
+    "first_seen": "2026-12-24"
+  },
+  {
+    "id": "doi:10.1002/ptr.70442",
+    "title": "Multi-Target Pharmacological Mechanisms of Salvia miltiorrhiza Bunge in Metabolic Syndrome and Cardiovascular Diseases: A Comprehensive Review Based on the Theory of \"Same Treatment for Different Diseases\".",
+    "authors": [
+      "Jia Z",
+      "Wu K",
+      "Qi J",
+      "Huang N",
+      "Liu Y",
+      "Gao X",
+      "Sun R."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.1002/ptr.70442",
+    "abstract": "Metabolic syndrome (MetS) represents a clinical disorder characterized by the clustering of conditions including obesity, elevated blood sugar levels, and high lipid levels, which are intricately linked to the onset of cardiovascular diseases (CVDs), such as atherosclerosis, myocardial ischemia-reperfusion injury (MIRI), and heart failure (HF). Salvia miltiorrhiza Bunge (SM), recognized as a blood-regulating herb in traditional Chinese medicine (TCM), is renowned for its effects in activating blood and resolving stasis. By summarizing the pharmacological research progress and clinical efficacy of SM and its active components in the management of MetS and CVDs, this review analyzes its multi-dimensional pharmacological characteristics and multi-target action pathways, and identifies common pharmacological effects and target networks. Through a comprehensive computational integration of network pharmacology, bioinformatics analyses, ADMET profiling, PASS online bioactivity prediction, and molecular docking, candidate targets and shared signaling pathways underlying the therapeutic potential of SM in MetS and CVDs were explored. These findings were then interpreted in the context of an integrated appraisal of clinical evidence for various SM preparations in managing MetS and CVDs, together with a thorough examination of pharmacological data on SM and its major bioactive compounds. The reviewed clinical and experimental evidence indicates that SM-containing formulations and major SM constituents may modulate several pathophysiological mechanisms shared by MetS and CVDs, particularly inflammation, metabolic dysregulation, oxidative stress, and tissue remodeling. The exploratory computational integration further prioritized PIK3CG, IKBKB, JAK2, STAT3, and IL1B as candidate shared targets associated with NF-κB, PI3K/Akt, MAPK, and AGE/RAGE signaling. SM and its active components have shown potential multi-target, multi-pathway, and multi-action effects in MetS and CVDs, providing preliminary evidence for the treatment principle of \"same treatment for different diseases.\"",
+    "matched_queries": [
+      "adaptive symptom questionnaire traditional chinese medicine"
+    ],
+    "first_seen": "2026-12-24"
   }
 ]
