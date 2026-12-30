@@ -5438,5 +5438,28 @@
       "adaptive symptom questionnaire traditional chinese medicine"
     ],
     "first_seen": "2026-12-24"
+  },
+  {
+    "id": "doi:10.3389/fdgth.2026.1754706",
+    "title": "Machine learning-based prediction model of MASLD severity combined with tongue-pulse objectification data.",
+    "authors": [
+      "Zhou L",
+      "Yan Q",
+      "Cheng S",
+      "Li H",
+      "Zhao X",
+      "Teng Q",
+      "Zhao Y",
+      "Tan X",
+      "Chen X."
+    ],
+    "year": "2026",
+    "source": "Europe PMC",
+    "url": "https://doi.org/10.3389/fdgth.2026.1754706",
+    "abstract": "<h4>Objective</h4>The aim of this work was to develop a machine learning-based model for predicting the severity of metabolic dysfunction-associated steatotic liver disease (MASLD).<h4>Methods</h4>A total of 319 patients with MASLD were prospectively recruited from China and classified into mild-moderate and severe groups. Prediction models for MASLD severity were constructed using machine learning approaches, with 223 subjects allocated to the training set and 96 to the testing set. By integrating quantitative tongue and pulse image features, clinical information, and serological indexes, we employed three machine learning algorithms-logistic regression (LR), support vector machine (SVM), and gradient boosting decision tree (GBDT)-to build predictive models. Model performance was assessed using four key evaluation metrics-area under the receiver operating characteristic curve (AUC), accuracy, sensitivity, and specificity-to identify the optimal fusion model for MASLD severity prediction.<h4>Results</h4>Univariate analysis identified significant differences between mild-moderate and severe MASLD patients in three tongue image parameters (tongue coating lightness, full tongue lightness, and moss thickness) and two pulse image parameters (tight pulse and moderate pulse). The multimodal GBDT model, integrating quantitative tongue-pulse features with clinical and serological indexes, demonstrated superior overall performance compared with LR and SVM models. Although the clinical GBDT model showed a comparable AUC (0.977 vs. 0.972), the multimodal model achieved the highest Matthews correlation coefficient (0.83), and significantly improved risk reclassification (NRI = 1.481, <i>P</i> < 0.001) and integrated discrimination (IDI = 0.123, <i>P</i> = 0.004). The optimal multimodal GBDT model achieved an AUC of 0.972 (95% CI: 0.933-1.000), with an accuracy of 93%, sensitivity of 92%, and specificity of 93%.<h4>Conclusion</h4>The GBDT model incorporating tongue-pulse image features, clinical information, and serological indexes demonstrated robust predictive performance for MASLD severity. Although formal statistical comparison indicated that adding tongue-pulse features did not significantly increase the global AUC over clinical indicators alone (DeLong <i>P</i> = 0.703), it provided significant incremental value in risk stratification and decision balance (positive NRI and IDI). These findings suggest that tongue-pulse data serves as a valuable non-invasive, low-cost complementary tool to enhance diagnostic precision, particularly in settings where laboratory access is limited. External validation in larger, multicenter cohorts is required before broad clinical application.",
+    "matched_queries": [
+      "TCM body constitution classification machine learning"
+    ],
+    "first_seen": "2026-12-30"
   }
 ]
